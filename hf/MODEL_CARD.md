@@ -11,29 +11,32 @@ tags:
 
 # Sundog — Cloudflare-Native Local Models & Adapters
 
-**Sundog** is a versioned family of compact local models and `19–38 MB` MoE LoRA adapters trained for real Cloudflare engineering: live `cf` CLI operations, strict-TypeScript Cloudflare Workers, and Forge MCP schemas.
+**Sundog** is a versioned family of compact local models, `19–38 MB` MoE LoRA adapters, and a `16.63 KB` fixed-point `INT8` recurrent guardrail (**Sundog Warden**) trained for real Cloudflare engineering: live `cf` CLI operations, strict-TypeScript Cloudflare Workers, and Forge MCP schemas.
 
-Code, zero-mock harnesses, verifiable receipts, interactive showcase, and **Sundog Warden** (`<21 KB` recurrent `INT8` guardrail + LoRA router): **https://github.com/acoyfellow/sundog**
+- **GitHub (code, harnesses, 17 zero-mock receipts, Warden):** https://github.com/acoyfellow/sundog
+- **Live showcase & benchmark receipts:** https://sundog.customer0.dev
 
 ## Releases in This Pack
 
-| Release | Artifact | Base Model | Size | Live `cf` CLI (12) | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
+| Release | Folder | Base Model | Size | Live `cf` CLI (12) | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|
-| **Sundog 0.1** | `v0.1/mlx-4bit` | Qwen3.5-4B (fused) | 2.2 GB | 1/12 | 2/18 | 35/80 (43.8%) | 98/100 |
-| **Sundog 0.2** | `v0.2/mlx-lora` | Qwen3.5-35B-A3B | 19 MB | **10/12 (83.3%)** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
-| **Sundog 0.3-alpha** | `v0.3-alpha/mlx-lora` | Gemma-4-26B-A4B | 28 MB | 5/12 | **8/18 (44.4%)** | — | — |
-| **Sundog 0.3-beta** | `v0.3-beta/mlx-lora` | Gemma-4-26B-A4B | 38 MB | 7/12 | 5/18 | 53/80 (66.3%) | **99/100** |
-| **Sundog 0.3** | `v0.3/mlx-lora` | Gemma-4-26B-A4B | 28 MB | 5/12 | 5/18 | **61/80 (76.3%)** | 98/100 |
+| **Sundog 0.2** | `sundog-0.2-cli/` | Qwen3.5-35B-A3B | 19 MB | **10/12 (83.3%)** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
+| **Sundog 0.3** | `sundog-0.3-workers/` | Gemma-4-26B-A4B | 28 MB | 5/12 | 5/18 | **61/80 (76.3%)** | 98/100 |
+| **Sundog 0.4-Build** | `sundog-0.4-build/` | Qwen3.5-35B-A3B | 19 MB | 8/12 | **10/18 (55.6%)** | 50/80 (`16/16` repair) | — |
+| **Sundog 0.4-Soup** | `sundog-0.4-soup/` | Qwen3.5-35B-A3B | 19 MB | **10/12 (83.3%)** | 8/18 | — | — |
+| **Sundog 0.4-Soup-Build** | `sundog-0.4-soup-build/` | Qwen3.5-35B-A3B | 19 MB | — | **10/18 (55.6%)** | — | — |
+| **Sundog 0.4-Forge** | `sundog-0.4-forge/` | Gemma-4-26B-A4B | 28 MB | — | 6/18 | 56/80 | **99/100 (99.0%)** |
+| **Sundog Warden** | `warden/` | Fixed-point `INT8` RNN | **16.63 KB** | `0/1,000` false denials · `100%` evasion recall · `97.4%` LoRA routing · `10.17 us` | — | — | — |
 
-Every live `cf` CLI run completed with **`0` leftovers**. Every coding benchmark ran real `wrangler`, `tsc --noEmit --strict`, and `vitest`.
+Every live `cf` CLI run completed with **`0` leftovers**. Every coding benchmark ran real `wrangler`, `tsc --noEmit --strict`, and `vitest` with `0` contamination. `Sundog 0.4-Build` and `Sundog 0.4-Soup-Build` match Cloudflare Workers AI FP8 (`10/18`) locally in 4-bit.
 
 ## Quick Download & Run (Apple Silicon MLX)
 
 ```bash
-hf download acoyfellow/sundog --include "v0.2/*" --local-dir ./adapters
+hf download acoyfellow/sundog --include "sundog-0.4-build/*" --local-dir ./adapters
 python3 -m mlx_lm server \
   --model mlx-community/Qwen3.5-35B-A3B-4bit \
-  --adapter-path ./adapters/v0.2/mlx-lora \
+  --adapter-path ./adapters/sundog-0.4-build \
   --host 127.0.0.1 --port 8199 --temp 0.0
 ```
 

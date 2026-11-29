@@ -87,12 +87,17 @@ const CHAPTERS: ReadonlyArray<{ seconds: number; code: string; label: string }> 
 const SUNDOG_IDS = new Set([
   "cf35b_a3b_v3",
   "cf35b_a3b_v3_s150",
+  "cf35b_a3b_v4",
+  "cf35b_a3b_soup_v34",
+  "cf35b_a3b_soup_v45",
   "cf_gemma4_26b_v1",
   "cf_gemma4_26b_v1_s200",
   "cf_gemma4_26b_v2",
   "cf_gemma4_26b_v3_think",
   "cf_gemma4_26b_v4_think",
-  "cf_gemma4_26b_v5"
+  "cf_gemma4_26b_v5",
+  "cf_gemma4_26b_v6",
+  "cf_gemma4_26b_soup_v56"
 ])
 
 const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
@@ -408,7 +413,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
           h.div.class("flex items-center gap-3 whitespace-nowrap").children(
             h.span.class("inline-block w-2 h-2 bg-[#f38020] shrink-0"),
             h.span.class("font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]").children("SUNDOG"),
-            h.span.class("hidden md:inline font-mono text-[11px] text-[#52585e] pl-3 border-l border-[#cfd2c9]").children("REV 0.1–0.3 · LOCAL MLX ADAPTERS")
+            h.span.class("hidden md:inline font-mono text-[11px] text-[#52585e] pl-3 border-l border-[#cfd2c9]").children("REV 0.1–0.4 · LOCAL MLX ADAPTERS")
           ),
           h.nav.class("flex items-center gap-x-4 sm:gap-x-6 flex-nowrap overflow-x-auto max-w-full text-[11px] sm:text-xs font-mono text-[#52585e] pb-0.5 sm:pb-0").children(
             h.a.attr("href", "#demo").class("hover:text-[#171a1c] transition whitespace-nowrap").children("01 Demo"),
@@ -478,10 +483,10 @@ const ShowcaseAppBase = ShowcaseDef.make({
             h.article.class("bg-[#f6f6f2] p-5").children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#70777e]").children("Blind cf-build-bench · 18"),
               h.div.class("mt-2 flex items-baseline gap-2").children(
-                h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("8/18"),
-                h.span.class("font-mono text-xs text-[#c45508] font-medium").children("44.4%")
+                h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("10/18"),
+                h.span.class("font-mono text-xs text-[#1c6b4d] font-medium").children("55.6%")
               ),
-              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.3-alpha · 13/18 tsc on 0.2")
+              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.4-Build · ties Workers AI FP8")
             ),
             h.article.class("bg-[#f6f6f2] p-5").children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#70777e]").children("Forge MCP Schema · 100"),
@@ -489,7 +494,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
                 h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("99/100"),
                 h.span.class("font-mono text-xs text-[#1c6b4d] font-medium").children("99.0%")
               ),
-              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.3-beta · 28–38 MB")
+              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.4-Forge · 28 MB LoRA")
             )
           )
         ),

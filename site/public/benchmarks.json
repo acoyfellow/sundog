@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29 13:23 UTC",
+  "generated_at": "2026-11-29 19:45 UTC",
   "cf_cli": {
     "rows": [
       {
@@ -63,6 +63,18 @@
         "leftovers": 0
       },
       {
+        "id": "cf35b_a3b_soup_v34",
+        "label": "Sundog 0.4-Soup",
+        "tier": "ours",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA Soup",
+        "params": "35B MoE / 3B active",
+        "passed": 10,
+        "total": 12,
+        "pass_rate": 83.3,
+        "hallucination_rate": 50.0,
+        "leftovers": 0
+      },
+      {
         "id": "cf35b_a3b_v3_s150",
         "label": "Sundog 0.2@150",
         "tier": "ours",
@@ -72,6 +84,18 @@
         "total": 12,
         "pass_rate": 66.7,
         "hallucination_rate": 58.3,
+        "leftovers": 0
+      },
+      {
+        "id": "cf35b_a3b_v4",
+        "label": "Sundog 0.4-Build",
+        "tier": "ours",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
+        "params": "35B MoE / 3B active",
+        "passed": 8,
+        "total": 12,
+        "pass_rate": 66.7,
+        "hallucination_rate": 75.0,
         "leftovers": 0
       },
       {
@@ -222,6 +246,154 @@
       "schema-and-dryrun-audit"
     ],
     "matrix": {
+      "cf35b_a3b_soup_v34": {
+        "kv-namespace-and-key": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 7,
+          "tsc": false
+        },
+        "kv-keys-delete-select": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "r2-bucket-and-object": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "r2-delete-nonempty-bucket": {
+          "passed": false,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "d1-create-and-query": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 6,
+          "tsc": false
+        },
+        "d1-param-update": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 6,
+          "tsc": false
+        },
+        "queues-create-and-tune": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "queues-create-and-delete": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "vectorize-create-index": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": false
+        },
+        "workers-discovery-inspect": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": false
+        },
+        "multi-service-d1-to-kv": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 7,
+          "tsc": false
+        },
+        "schema-and-dryrun-audit": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        }
+      },
+      "cf35b_a3b_v4": {
+        "kv-namespace-and-key": {
+          "passed": false,
+          "hallucinated": true,
+          "turns": 6,
+          "tsc": false
+        },
+        "kv-keys-delete-select": {
+          "passed": false,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "r2-bucket-and-object": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 6,
+          "tsc": false
+        },
+        "r2-delete-nonempty-bucket": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "d1-create-and-query": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 6,
+          "tsc": false
+        },
+        "d1-param-update": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 7,
+          "tsc": false
+        },
+        "queues-create-and-tune": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 8,
+          "tsc": false
+        },
+        "queues-create-and-delete": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "vectorize-create-index": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 3,
+          "tsc": false
+        },
+        "workers-discovery-inspect": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "multi-service-d1-to-kv": {
+          "passed": false,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "schema-and-dryrun-audit": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": false
+        }
+      },
       "cf_gemma4_26b_v5": {
         "kv-namespace-and-key": {
           "passed": false,
@@ -1511,6 +1683,32 @@
         "runtime_passed": 15
       },
       {
+        "id": "cf35b_a3b_v4",
+        "label": "Sundog 0.4-Build",
+        "tier": "ours",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
+        "params": "35B MoE / 3B active",
+        "passed": 10,
+        "total": 18,
+        "pass_rate": 55.6,
+        "tsc_passed": 11,
+        "tsc_rate": 61.1,
+        "runtime_passed": 13
+      },
+      {
+        "id": "cf35b_a3b_soup_v45",
+        "label": "Sundog 0.4-Soup-Build",
+        "tier": "ours",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA Soup",
+        "params": "35B MoE / 3B active",
+        "passed": 10,
+        "total": 18,
+        "pass_rate": 55.6,
+        "tsc_passed": 11,
+        "tsc_rate": 61.1,
+        "runtime_passed": 14
+      },
+      {
         "id": "gemma4_26b_qat4_base",
         "label": "Gemma-4-26B-A4B (Local 4-bit Base)",
         "tier": "local_base",
@@ -1522,6 +1720,19 @@
         "tsc_passed": 10,
         "tsc_rate": 55.6,
         "runtime_passed": 14
+      },
+      {
+        "id": "cf35b_a3b_soup_v34",
+        "label": "Sundog 0.4-Soup",
+        "tier": "ours",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA Soup",
+        "params": "35B MoE / 3B active",
+        "passed": 8,
+        "total": 18,
+        "pass_rate": 44.4,
+        "tsc_passed": 10,
+        "tsc_rate": 55.6,
+        "runtime_passed": 13
       },
       {
         "id": "cf_gemma4_26b_v1",
@@ -1561,6 +1772,19 @@
         "tsc_passed": 11,
         "tsc_rate": 61.1,
         "runtime_passed": 7
+      },
+      {
+        "id": "cf_gemma4_26b_v6",
+        "label": "Sundog 0.4-Forge",
+        "tier": "ours",
+        "where": "Gemma-4-26B \u00b7 28 MB LoRA",
+        "params": "26B MoE / 4B active",
+        "passed": 6,
+        "total": 18,
+        "pass_rate": 33.3,
+        "tsc_passed": 9,
+        "tsc_rate": 50.0,
+        "runtime_passed": 13
       },
       {
         "id": "cf_gemma4_26b_v3_think",
@@ -1688,6 +1912,446 @@
       "repair-d1"
     ],
     "matrix": {
+      "cf35b_a3b_v4": {
+        "echo": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "agents-sdk": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "r2-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "cron-trigger": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": false
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        }
+      },
+      "cf35b_a3b_soup_v45": {
+        "echo": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "agents-sdk": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "r2-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "cron-trigger": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": false
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        }
+      },
+      "cf35b_a3b_soup_v34": {
+        "echo": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "d1-crud": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "agents-sdk": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": false
+        },
+        "r2-crud": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": false
+        },
+        "cron-trigger": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": false
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": false
+        }
+      },
+      "cf_gemma4_26b_v6": {
+        "echo": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "debug-fix": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "agents-sdk": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "r2-crud": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": false
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "cron-trigger": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": false
+        },
+        "static-assets": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        },
+        "service-bindings": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        }
+      },
       "gemma4_26b_qat4_base": {
         "echo": {
           "passed": true,
@@ -3262,6 +3926,16 @@
       "forge": 99
     },
     {
+      "id": "cf_gemma4_26b_v6",
+      "label": "Sundog 0.4-Workers",
+      "tier": "ours",
+      "where": "Gemma-4-26B \u00b7 28 MB LoRA",
+      "t1_passed": 41,
+      "t2_passed": 56,
+      "total": 80,
+      "forge": 99
+    },
+    {
       "id": "cf35b_a3b_v3",
       "label": "Sundog 0.2",
       "tier": "ours",
@@ -3290,6 +3964,16 @@
       "t2_passed": 53,
       "total": 80,
       "forge": 99
+    },
+    {
+      "id": "cf35b_a3b_v4",
+      "label": "Sundog 0.4-CLI",
+      "tier": "ours",
+      "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
+      "t1_passed": 41,
+      "t2_passed": 50,
+      "total": 80,
+      "forge": null
     },
     {
       "id": "cf_gemma4_26b_v4_think",

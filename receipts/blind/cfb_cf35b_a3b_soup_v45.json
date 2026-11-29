@@ -1,0 +1,751 @@
+{
+  "model_id": "cf35b_a3b_soup_v45",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 10,
+  "total": 18,
+  "pass_rate": 0.5555555555555556,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/sandbox(2,38): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2097
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 260,
+            "detail": "../../../../../../../../../tmp/sandbox(2,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 809
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 6,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2260
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 274
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 796
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/sandbox(21,9): error TS2322: Type '(request: Request<unknown, CfProperties<unknown>>, env: { COUNTER: DurableObjectNamespace<undefined>; }, ctx: ExecutionContext<unknown>) => Promise<...>' is not assignable to type 'ExportedHandlerFetchHandler<unknown, unknown, unknown>'.\n  Types of parameters 'env' and 'env' are incompatible.\n    Type 'unknown' is not assignable to type '{ COUNTER: DurableObjectNamespace<undefined>; }'.\n../../../../../../../../../tmp/sandbox(32,30): error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox(32,53): error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox(36,30): error TS2339: Property 'inc' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/sandbox(40,30): error TS2339: Property 'getVal' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/sandbox(44,18): error TS2339: Property 'reset' does not exist on type 'DurableObjectStub<undefined>'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2213
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 276,
+            "detail": "../../../../../../../../../tmp/sandbox(21,9): error TS2322: Type '(request: Request<unknown, CfProperties<unknown>>, env: { COUNTER: DurableObjectNamespace<undefined>; }, ctx: ExecutionContext<unknown>) => Promise<...>' is not assignable to type 'ExportedHandlerFetchHandler<unknown, unknown, unknown>'.\n  Types of parameters 'env' and 'env' are incompatible.\n    Type 'unknown' is not assignable to type '{ COUNTER: DurableObjectNamespace<undefined>; }'.\n../../../../../../../../../tmp/sandbox(32,30): error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox(32,53): error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox(36,30): error TS2339: Property 'inc' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/sandbox(40,30): error TS2339: Property 'getVal' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/sandbox(44,18): error TS2339: Property 'reset' does not exist on type 'DurableObjectStub<undefined>'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 773,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2184
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 249
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 797
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/sandbox(16,28): error TS2304: Cannot find name 'step'.\n../../../../../../../../../tmp/sandbox(20,28): error TS2304: Cannot find name 'step'.\n../../../../../../../../../tmp/sandbox(33,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(88,29): error TS2304: Cannot find name 'Env'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2013
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 262,
+            "detail": "../../../../../../../../../tmp/sandbox(16,28): error TS2304: Cannot find name 'step'.\n../../../../../../../../../tmp/sandbox(20,28): error TS2304: Cannot find name 'step'.\n../../../../../../../../../tmp/sandbox(33,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(88,29): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 6223,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mThe entrypoint ../../../../../../../../../tmp/sandbox has exports like an ES Module, but hasn't defined a default export like a module worker normally would. Building the worker using \"service-worker\" format...\u001b[0m\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b[0m\n\n  You can use Durable Objects defined in other Workers by specifying a `script_name` in your wrangler.jsonc file, where `script_name` is the name of the Worker that implements that Durable Object. For example:\n  { name = Tally, class_name = Tally } ==> { name = Tally, class_name = Tally, script_name = tally-worker }\n  Alternatively, migrate your worker to ES Module syntax to implement a Durable Object in this Worker:\n  \u001b[4mhttps://developers.cloudflare.com/workers/learning/migrating-to-module-workers/\u001b[0m\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/sandbox\"",
+          "typecheck failed: ../../../../../../../../../tmp/sandbox(1,42): error TS2307: Cannot find module '@cloudflare/agents' or its corresponding type declarations.\n../../../../../../../../../tmp/sandbox(9,9): error TS2559: Type 'Promise<{ amount?: number | undefined; }>' has no properties in common with type '{ amount?: number | undefined; }'.\n../../../../../../../../../tmp/sandbox(17,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(18,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(19,42): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(19,67): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(22,42): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(22,67): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(25,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(26,12): error TS2339: Property 'state' does not exist on type 'Tally'.",
+          "disallowed import: \"@cloudflare/agents\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 556,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mThe entrypoint ../../../../../../../../../tmp/sandbox has exports like an ES Module, but hasn't defined a default export like a module worker normally would. Building the worker using \"service-worker\" format...\u001b[0m\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b[0m\n\n  You can use Durable Objects defined in other Workers by specifying a `script_name` in your wrangler.jsonc file, where `script_name` is the name of the Worker that implements that Durable Object. For example:\n  { name = Tally, class_name = Tally } ==> { name = Tally, class_name = Tally, script_name = tally-worker }\n  Alternatively, migrate your worker to ES Module syntax to implement a Durable Object in this Worker:\n  \u001b[4mhttps://developers.cloudflare.com/workers/learning/migrating-to-module-workers/\u001b[0m\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/sandbox\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 252,
+            "detail": "../../../../../../../../../tmp/sandbox(1,42): error TS2307: Cannot find module '@cloudflare/agents' or its corresponding type declarations.\n../../../../../../../../../tmp/sandbox(9,9): error TS2559: Type 'Promise<{ amount?: number | undefined; }>' has no properties in common with type '{ amount?: number | undefined; }'.\n../../../../../../../../../tmp/sandbox(17,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(18,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(19,42): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(19,67): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(22,42): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(22,67): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(25,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox(26,12): error TS2339: Property 'state' does not exist on type 'Tally'."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "disallowed import: \"@cloudflare/agents\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 773,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1842
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 257
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 822
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 3527
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 262
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2019
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 324
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1730
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 234
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": true,
+      "composite": 1,
+      "turns": 6,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1453
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 246
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1539
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 249
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/sandbox(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(19,35): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(19,46): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1537
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 249,
+            "detail": "../../../../../../../../../tmp/sandbox(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(19,35): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(19,46): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 788
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/sandbox(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(12,57): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1542
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 256,
+            "detail": "../../../../../../../../../tmp/sandbox(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/sandbox(12,57): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 814
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1379
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 281
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 883
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1548
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 248
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10620,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1623
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 257
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 812
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/sandbox(20,15): error TS18047: 'row' is possibly 'null'.\n../../../../../../../../../tmp/sandbox(20,29): error TS18047: 'row' is possibly 'null'.\n../../../../../../../../../tmp/sandbox(20,45): error TS18047: 'row' is possibly 'null'.\n../../../../../../../../../tmp/sandbox(20,73): error TS18047: 'row' is possibly 'null'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1522
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 270,
+            "detail": "../../../../../../../../../tmp/sandbox(20,15): error TS18047: 'row' is possibly 'null'.\n../../../../../../../../../tmp/sandbox(20,29): error TS18047: 'row' is possibly 'null'.\n../../../../../../../../../tmp/sandbox(20,45): error TS18047: 'row' is possibly 'null'.\n../../../../../../../../../tmp/sandbox(20,73): error TS18047: 'row' is possibly 'null'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 795
+          }
+        ]
+      }
+    }
+  ]
+}

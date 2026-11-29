@@ -6,15 +6,20 @@ R = ROOT / "receipts"
 
 CHECKS = [
     ("cli/cf35b_a3b_v3.json", "Sundog 0.2 live cf CLI", 10, 12, 0),
+    ("cli/cf35b_a3b_soup_v34.json", "Sundog 0.4-Soup live cf CLI", 10, 12, 0),
     ("cli/B8_qwen35_35b_a3b.json", "Qwen3.5-35B-A3B base live cf CLI", 6, 12, 0),
     ("cli/cf_gemma4_26b_v2.json", "Sundog 0.3-beta live cf CLI", 7, 12, 0),
     ("cli/wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI base live cf CLI", 4, 12, 0),
     ("cli/wai_qwen38_27b.json", "Qwen3.8-27B Workers AI base live cf CLI", 7, 12, 0),
+    ("blind/cfb_cf35b_a3b_v4.json", "Sundog 0.4-Build blind cf-build-bench", 10, 18, None),
+    ("blind/cfb_cf35b_a3b_soup_v45.json", "Sundog 0.4-Soup-Build blind cf-build-bench", 10, 18, None),
     ("blind/cfb_cf35b_v3.json", "Sundog 0.2 blind cf-build-bench", 7, 18, None),
     ("blind/cfb_cf_gemma4_26b_v1.json", "Sundog 0.3-alpha blind cf-build-bench", 8, 18, None),
     ("blind/cfb_gemma4_26b_qat4_base.json", "Gemma-4-26B local 4-bit base blind", 8, 18, None),
     ("blind/cfb_wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI FP8 base blind", 10, 18, None),
     ("micro/micro_t2_cf_gemma4_26b_v5.json", "Sundog 0.3 Workers Turn-2", 61, 80, None),
+    ("micro/micro_t2_cf_gemma4_26b_soup_v56.json", "Sundog 0.4-Soup-Workers Turn-2", 59, 80, None),
+    ("forge/forge_cf_gemma4_26b_v6.json", "Sundog 0.4-Forge Forge MCP", 99, 100, None),
     ("forge/forge_cf_gemma4_26b_v2.json", "Sundog 0.3-beta Forge MCP", 99, 100, None),
     ("forge/forge_cf_gemma4_26b_v5.json", "Sundog 0.3 Forge MCP", 98, 100, None),
 ]

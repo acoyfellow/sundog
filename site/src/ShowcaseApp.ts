@@ -43,20 +43,20 @@ const ShowcaseDef = Html.component({
   message: ShowcaseMessage
 })
 
-const TIER_BADGE: Record<Tier, string> = {
-  ours: "bg-orange-500/20 text-orange-300 border-orange-500/40",
-  local_base: "bg-zinc-500/15 text-zinc-300 border-zinc-500/35",
-  workers_ai: "bg-sky-500/15 text-sky-300 border-sky-500/40",
-  frontier: "bg-violet-500/15 text-violet-300 border-violet-500/40",
-  local_small: "bg-zinc-800 text-zinc-400 border-zinc-700"
+const TIER_TAG: Record<Tier, string> = {
+  ours: "bg-[#f6e8da] text-[#a84605] border-[#e3be9a]",
+  local_base: "bg-[#eaebe5] text-[#454b52] border-[#cfd2c9]",
+  workers_ai: "bg-[#e7efe9] text-[#235743] border-[#bdd4c6]",
+  frontier: "bg-[#eceaf2] text-[#493e6b] border-[#cfc9de]",
+  local_small: "bg-[#eaebe5] text-[#555c63] border-[#d4d7cf]"
 }
 
 const TIER_BAR: Record<Tier, string> = {
-  ours: "bg-gradient-to-r from-[#f38020] to-[#ff9a42]",
-  local_base: "bg-zinc-400",
-  workers_ai: "bg-sky-400",
-  frontier: "bg-violet-400",
-  local_small: "bg-zinc-500"
+  ours: "bg-[#f38020]",
+  local_base: "bg-[#8d949b]",
+  workers_ai: "bg-[#3b7a62]",
+  frontier: "bg-[#6b608e]",
+  local_small: "bg-[#a4aba3]"
 }
 
 const SUITE_TABS: ReadonlyArray<{ id: SuiteTab; label: string }> = [
@@ -78,27 +78,38 @@ const DROPIN_TABS: ReadonlyArray<{ id: DropinTab; label: string }> = [
   { id: "repro", label: "Reproduce" }
 ]
 
-const CHAPTERS: ReadonlyArray<{ seconds: number; label: string }> = [
-  { seconds: 0, label: "0:00 · Worker + Live Browser" },
-  { seconds: 28, label: "0:28 · Live KV Writes + Cleanup" },
-  { seconds: 58, label: "0:58 · Multi-Product Inspect" }
+const CHAPTERS: ReadonlyArray<{ seconds: number; code: string; label: string }> = [
+  { seconds: 0, code: "00:00", label: "Worker + Live Browser" },
+  { seconds: 28, code: "00:28", label: "Live KV Writes + Cleanup" },
+  { seconds: 58, code: "00:58", label: "Multi-Product Inspect" }
 ]
+
+const SUNDOG_IDS = new Set([
+  "cf35b_a3b_v3",
+  "cf35b_a3b_v3_s150",
+  "cf_gemma4_26b_v1",
+  "cf_gemma4_26b_v1_s200",
+  "cf_gemma4_26b_v2",
+  "cf_gemma4_26b_v3_think",
+  "cf_gemma4_26b_v4_think",
+  "cf_gemma4_26b_v5"
+])
 
 const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
   const data = model.benchmarks
   if (!data) {
-    return h.div.class("p-8 text-sm text-zinc-400 font-mono").children("Loading benchmark receipts...")
+    return h.div.class("p-8 text-xs text-[#52585e] font-mono").children("Loading benchmark receipts...")
   }
 
   if (model.suite === "cf_cli") {
-    return h.table.class("w-full border-collapse text-sm").children(
+    return h.table.class("w-full border-collapse text-[13px]").children(
       h.thead.children(
-        h.tr.class("bg-[#191c24] text-[11px] font-mono uppercase tracking-wider text-zinc-400").children(
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Model"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Runtime"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Pass Rate"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Hallucination Rate"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Leftovers")
+        h.tr.class("bg-[#e6e7e1] text-[11px] font-mono uppercase tracking-[0.06em] text-[#52585e]").children(
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Specimen"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Environment"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Pass Rate"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Hallucination"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Leftovers")
         )
       ),
       h.tbody.children(
@@ -106,33 +117,47 @@ const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
           h.tr
             .key(r.id)
             .class(
-              "border-b border-zinc-800/80 last:border-b-0",
-              r.tier === "ours" ? "bg-orange-500/[0.07]" : ""
+              "border-b border-[#dde0d8] last:border-b-0",
+              r.tier === "ours" ? "bg-[#f8efe7]" : "bg-[#f6f6f2]"
             )
             .children(
-              h.td.class("py-3 px-4 font-semibold text-zinc-100 whitespace-nowrap").children(r.label),
+              h.td
+                .class(
+                  "py-3 px-4 whitespace-nowrap",
+                  r.tier === "ours"
+                    ? "font-semibold text-[#171a1c] border-l-2 border-l-[#f38020]"
+                    : "font-medium text-[#2c3136]"
+                )
+                .children(r.label),
               h.td.class("py-3 px-4 whitespace-nowrap").children(
-                h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 rounded-full border", TIER_BADGE[r.tier]).children(r.where)
+                h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 border", TIER_TAG[r.tier]).children(r.where)
               ),
-              h.td.class("py-3 px-4 min-w-[200px]").children(
-                h.div.class("font-mono text-xs text-zinc-200").children(`${r.passed}/${r.total} (${r.pass_rate}%)`),
-                h.div.class("mt-1.5 h-2 rounded-full bg-zinc-800 overflow-hidden").children(
-                  h.div.class("h-full rounded-full", TIER_BAR[r.tier]).style({ width: `${r.pass_rate}%` })
+              h.td.class("py-3 px-4 min-w-[210px]").children(
+                h.div.class("flex items-baseline justify-between gap-2 font-mono text-xs text-[#171a1c]").children(
+                  h.span.class("font-medium").children(`${r.passed}/${r.total}`),
+                  h.span.class("text-[#52585e]").children(`${r.pass_rate}%`)
+                ),
+                h.div.class("mt-1.5 h-1.5 bg-[#dfe2da] overflow-hidden").children(
+                  h.div.class("h-full", TIER_BAR[r.tier]).style({ width: `${r.pass_rate}%` })
                 )
               ),
               h.td.class("py-3 px-4 whitespace-nowrap").children(
                 h.span
                   .class(
-                    "inline-block font-mono text-xs px-2 py-0.5 rounded-md",
-                    r.hallucination_rate <= 25 ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"
+                    "inline-block font-mono text-xs px-2 py-0.5 border",
+                    r.hallucination_rate <= 25
+                      ? "bg-[#e4f0ea] text-[#1c6b4d] border-[#bfd9cc]"
+                      : "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]"
                   )
                   .children(`${r.hallucination_rate}%`)
               ),
               h.td.class("py-3 px-4 whitespace-nowrap").children(
                 h.span
                   .class(
-                    "inline-block font-mono text-xs px-2 py-0.5 rounded-md",
-                    r.leftovers === 0 ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"
+                    "inline-block font-mono text-xs px-2 py-0.5 border",
+                    r.leftovers === 0
+                      ? "bg-[#e4f0ea] text-[#1c6b4d] border-[#bfd9cc]"
+                      : "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]"
                   )
                   .children(String(r.leftovers))
               )
@@ -143,14 +168,14 @@ const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
   }
 
   if (model.suite === "blind_cfb") {
-    return h.table.class("w-full border-collapse text-sm").children(
+    return h.table.class("w-full border-collapse text-[13px]").children(
       h.thead.children(
-        h.tr.class("bg-[#191c24] text-[11px] font-mono uppercase tracking-wider text-zinc-400").children(
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Model"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Runtime"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Full Blind Pass"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Strict tsc Pass"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Runtime Vitest")
+        h.tr.class("bg-[#e6e7e1] text-[11px] font-mono uppercase tracking-[0.06em] text-[#52585e]").children(
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Specimen"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Environment"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Full Blind Pass"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Strict tsc"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Runtime Vitest")
         )
       ),
       h.tbody.children(
@@ -158,29 +183,41 @@ const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
           h.tr
             .key(r.id)
             .class(
-              "border-b border-zinc-800/80 last:border-b-0",
-              r.tier === "ours" ? "bg-orange-500/[0.07]" : ""
+              "border-b border-[#dde0d8] last:border-b-0",
+              r.tier === "ours" ? "bg-[#f8efe7]" : "bg-[#f6f6f2]"
             )
             .children(
-              h.td.class("py-3 px-4 font-semibold text-zinc-100 whitespace-nowrap").children(r.label),
+              h.td
+                .class(
+                  "py-3 px-4 whitespace-nowrap",
+                  r.tier === "ours"
+                    ? "font-semibold text-[#171a1c] border-l-2 border-l-[#f38020]"
+                    : "font-medium text-[#2c3136]"
+                )
+                .children(r.label),
               h.td.class("py-3 px-4 whitespace-nowrap").children(
-                h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 rounded-full border", TIER_BADGE[r.tier]).children(r.where)
+                h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 border", TIER_TAG[r.tier]).children(r.where)
               ),
-              h.td.class("py-3 px-4 min-w-[200px]").children(
-                h.div.class("font-mono text-xs text-zinc-200").children(`${r.passed}/${r.total} (${r.pass_rate}%)`),
-                h.div.class("mt-1.5 h-2 rounded-full bg-zinc-800 overflow-hidden").children(
-                  h.div.class("h-full rounded-full", TIER_BAR[r.tier]).style({ width: `${r.pass_rate}%` })
+              h.td.class("py-3 px-4 min-w-[210px]").children(
+                h.div.class("flex items-baseline justify-between gap-2 font-mono text-xs text-[#171a1c]").children(
+                  h.span.class("font-medium").children(`${r.passed}/${r.total}`),
+                  h.span.class("text-[#52585e]").children(`${r.pass_rate}%`)
+                ),
+                h.div.class("mt-1.5 h-1.5 bg-[#dfe2da] overflow-hidden").children(
+                  h.div.class("h-full", TIER_BAR[r.tier]).style({ width: `${r.pass_rate}%` })
                 )
               ),
               h.td.class("py-3 px-4 whitespace-nowrap").children(
                 h.span
                   .class(
-                    "inline-block font-mono text-xs px-2 py-0.5 rounded-md",
-                    r.tsc_rate >= 70 ? "bg-emerald-500/15 text-emerald-400" : "bg-zinc-800 text-zinc-300"
+                    "inline-block font-mono text-xs px-2 py-0.5 border",
+                    r.tsc_rate >= 70
+                      ? "bg-[#e4f0ea] text-[#1c6b4d] border-[#bfd9cc]"
+                      : "bg-[#eaebe5] text-[#454b52] border-[#cfd2c9]"
                   )
                   .children(`${r.tsc_passed}/${r.total} (${r.tsc_rate}%)`)
               ),
-              h.td.class("py-3 px-4 font-mono text-xs text-zinc-300 whitespace-nowrap").children(`${r.runtime_passed}/${r.total}`)
+              h.td.class("py-3 px-4 font-mono text-xs text-[#454b52] whitespace-nowrap").children(`${r.runtime_passed}/${r.total}`)
             )
         )
       )
@@ -188,13 +225,13 @@ const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
   }
 
   if (model.suite === "workers_micro") {
-    return h.table.class("w-full border-collapse text-sm").children(
+    return h.table.class("w-full border-collapse text-[13px]").children(
       h.thead.children(
-        h.tr.class("bg-[#191c24] text-[11px] font-mono uppercase tracking-wider text-zinc-400").children(
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Model"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Runtime"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("1-Shot (80)"),
-          h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Turn-2 Repair (80)")
+        h.tr.class("bg-[#e6e7e1] text-[11px] font-mono uppercase tracking-[0.06em] text-[#52585e]").children(
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Specimen"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Environment"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("1-Shot (80)"),
+          h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Turn-2 Repair (80)")
         )
       ),
       h.tbody.children(
@@ -204,27 +241,40 @@ const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
           return h.tr
             .key(r.id)
             .class(
-              "border-b border-zinc-800/80 last:border-b-0",
-              r.tier === "ours" ? "bg-orange-500/[0.07]" : ""
+              "border-b border-[#dde0d8] last:border-b-0",
+              r.tier === "ours" ? "bg-[#f8efe7]" : "bg-[#f6f6f2]"
             )
             .children(
-              h.td.class("py-3 px-4 font-semibold text-zinc-100 whitespace-nowrap").children(r.label),
+              h.td
+                .class(
+                  "py-3 px-4 whitespace-nowrap",
+                  r.tier === "ours"
+                    ? "font-semibold text-[#171a1c] border-l-2 border-l-[#f38020]"
+                    : "font-medium text-[#2c3136]"
+                )
+                .children(r.label),
               h.td.class("py-3 px-4 whitespace-nowrap").children(
-                h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 rounded-full border", TIER_BADGE[r.tier]).children(r.where)
+                h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 border", TIER_TAG[r.tier]).children(r.where)
               ),
-              h.td.class("py-3 px-4 min-w-[180px]").children(
-                h.div.class("font-mono text-xs text-zinc-200").children(`${r.t1_passed}/${r.total} (${p1}%)`),
-                h.div.class("mt-1.5 h-2 rounded-full bg-zinc-800 overflow-hidden").children(
-                  h.div.class("h-full rounded-full", TIER_BAR[r.tier]).style({ width: `${p1}%` })
+              h.td.class("py-3 px-4 min-w-[190px]").children(
+                h.div.class("flex items-baseline justify-between gap-2 font-mono text-xs text-[#171a1c]").children(
+                  h.span.class("font-medium").children(`${r.t1_passed}/${r.total}`),
+                  h.span.class("text-[#52585e]").children(`${p1}%`)
+                ),
+                h.div.class("mt-1.5 h-1.5 bg-[#dfe2da] overflow-hidden").children(
+                  h.div.class("h-full", TIER_BAR[r.tier]).style({ width: `${p1}%` })
                 )
               ),
-              h.td.class("py-3 px-4 min-w-[180px]").children(
+              h.td.class("py-3 px-4 min-w-[190px]").children(
                 p2 === null
-                  ? h.span.class("font-mono text-xs text-zinc-500").children("—")
+                  ? h.span.class("font-mono text-xs text-[#70777e]").children("—")
                   : h.div.children(
-                      h.div.class("font-mono text-xs text-zinc-200").children(`${r.t2_passed}/${r.total} (${p2}%)`),
-                      h.div.class("mt-1.5 h-2 rounded-full bg-zinc-800 overflow-hidden").children(
-                        h.div.class("h-full rounded-full", TIER_BAR[r.tier]).style({ width: `${p2}%` })
+                      h.div.class("flex items-baseline justify-between gap-2 font-mono text-xs text-[#171a1c]").children(
+                        h.span.class("font-medium").children(`${r.t2_passed}/${r.total}`),
+                        h.span.class("text-[#52585e]").children(`${p2}%`)
+                      ),
+                      h.div.class("mt-1.5 h-1.5 bg-[#dfe2da] overflow-hidden").children(
+                        h.div.class("h-full", TIER_BAR[r.tier]).style({ width: `${p2}%` })
                       )
                     )
               )
@@ -235,12 +285,12 @@ const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
   }
 
   const forgeRows = data.workers_micro.filter((r) => r.forge !== null)
-  return h.table.class("w-full border-collapse text-sm").children(
+  return h.table.class("w-full border-collapse text-[13px]").children(
     h.thead.children(
-      h.tr.class("bg-[#191c24] text-[11px] font-mono uppercase tracking-wider text-zinc-400").children(
-        h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Model"),
-        h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Runtime"),
-        h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Forge MCP Schema Match (100)")
+      h.tr.class("bg-[#e6e7e1] text-[11px] font-mono uppercase tracking-[0.06em] text-[#52585e]").children(
+        h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Specimen"),
+        h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Environment"),
+        h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Forge MCP Schema Match (100)")
       )
     ),
     h.tbody.children(
@@ -248,18 +298,28 @@ const LeaderboardTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
         h.tr
           .key(r.id)
           .class(
-            "border-b border-zinc-800/80 last:border-b-0",
-            r.tier === "ours" ? "bg-orange-500/[0.07]" : ""
+            "border-b border-[#dde0d8] last:border-b-0",
+            r.tier === "ours" ? "bg-[#f8efe7]" : "bg-[#f6f6f2]"
           )
           .children(
-            h.td.class("py-3 px-4 font-semibold text-zinc-100 whitespace-nowrap").children(r.label),
+            h.td
+              .class(
+                "py-3 px-4 whitespace-nowrap",
+                r.tier === "ours"
+                  ? "font-semibold text-[#171a1c] border-l-2 border-l-[#f38020]"
+                  : "font-medium text-[#2c3136]"
+              )
+              .children(r.label),
             h.td.class("py-3 px-4 whitespace-nowrap").children(
-              h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 rounded-full border", TIER_BADGE[r.tier]).children(r.where)
+              h.span.class("inline-block font-mono text-[11px] px-2 py-0.5 border", TIER_TAG[r.tier]).children(r.where)
             ),
-            h.td.class("py-3 px-4 min-w-[220px]").children(
-              h.div.class("font-mono text-xs text-zinc-200").children(`${r.forge}/100 (${r.forge}%)`),
-              h.div.class("mt-1.5 h-2 rounded-full bg-zinc-800 overflow-hidden").children(
-                h.div.class("h-full rounded-full", TIER_BAR[r.tier]).style({ width: `${r.forge}%` })
+            h.td.class("py-3 px-4 min-w-[230px]").children(
+              h.div.class("flex items-baseline justify-between gap-2 font-mono text-xs text-[#171a1c]").children(
+                h.span.class("font-medium").children(`${r.forge}/100`),
+                h.span.class("text-[#52585e]").children(`${r.forge}%`)
+              ),
+              h.div.class("mt-1.5 h-1.5 bg-[#dfe2da] overflow-hidden").children(
+                h.div.class("h-full", TIER_BAR[r.tier]).style({ width: `${r.forge}%` })
               )
             )
           )
@@ -279,36 +339,38 @@ const TaskMatrixTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
   const cols = preferred.filter((id) => Boolean(block.matrix[id]))
   const labels = Object.fromEntries(block.rows.map((r) => [r.id, r.label]))
 
-  return h.table.class("w-full border-collapse text-sm").children(
+  return h.table.class("w-full border-collapse text-[13px]").children(
     h.thead.children(
-      h.tr.class("bg-[#191c24] text-[11px] font-mono uppercase tracking-wider text-zinc-400").children(
-        h.th.class("py-3 px-4 text-left border-b border-zinc-800").children("Task"),
+      h.tr.class("bg-[#e6e7e1] text-[11px] font-mono uppercase tracking-[0.05em] text-[#52585e]").children(
+        h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Task ID"),
         cols.map((cid) =>
-          h.th.key(cid).class("py-3 px-4 text-left border-b border-zinc-800 whitespace-nowrap").children(labels[cid] ?? cid)
+          h.th.key(cid).class("py-3 px-3 text-left font-medium border-b border-[#cfd2c9] whitespace-nowrap").children(labels[cid] ?? cid)
         )
       )
     ),
     h.tbody.children(
       block.tasks.map((tid) => {
         const basePass = Boolean(block.matrix["B8_qwen35_35b_a3b"]?.[tid]?.passed)
-        return h.tr.key(tid).class("border-b border-zinc-800/80 last:border-b-0").children(
-          h.td.class("py-2.5 px-4 font-mono text-xs text-zinc-300 whitespace-nowrap").children(tid),
+        return h.tr.key(tid).class("border-b border-[#dde0d8] last:border-b-0 bg-[#f6f6f2]").children(
+          h.td.class("py-2.5 px-4 font-mono text-xs text-[#2c3136] whitespace-nowrap").children(tid),
           cols.map((cid) => {
             const cell = block.matrix[cid]?.[tid]
             if (!cell) {
-              return h.td.key(cid).class("py-2.5 px-4").children(h.span.class("font-mono text-xs text-zinc-500").children("—"))
+              return h.td.key(cid).class("py-2.5 px-3").children(h.span.class("font-mono text-xs text-[#8a9096]").children("—"))
             }
-            if ((cid === "cf35b_a3b_v3" || cid === "cf35b_a3b_v3_s150" || cid === "cf_gemma4_26b_v1" || cid === "cf_gemma4_26b_v1_s200" || cid === "cf_gemma4_26b_v2" || cid === "cf_gemma4_26b_v3_think" || cid === "cf_gemma4_26b_v4_think" || cid === "cf_gemma4_26b_v5") && cell.passed && !basePass) {
-              return h.td.key(cid).class("py-2.5 px-4 whitespace-nowrap").children(
-                h.span.class("inline-block font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-300 border border-emerald-500/50").children("FLIP PASS")
+            if (SUNDOG_IDS.has(cid) && cell.passed && !basePass) {
+              return h.td.key(cid).class("py-2.5 px-3 whitespace-nowrap").children(
+                h.span.class("inline-block font-mono text-[11px] font-semibold px-2 py-0.5 bg-[#d6ece2] text-[#14593f] border border-[#96c7b1]").children("FLIP +")
               )
             }
-            const extra = model.matrix === "blind_cfb" && !cell.passed && cell.tsc ? " (tsc✓)" : ""
-            return h.td.key(cid).class("py-2.5 px-4 whitespace-nowrap").children(
+            const extra = model.matrix === "blind_cfb" && !cell.passed && cell.tsc ? " · tsc" : ""
+            return h.td.key(cid).class("py-2.5 px-3 whitespace-nowrap").children(
               h.span
                 .class(
-                  "inline-block font-mono text-[11px] px-2 py-0.5 rounded-md",
-                  cell.passed ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"
+                  "inline-block font-mono text-[11px] px-2 py-0.5 border",
+                  cell.passed
+                    ? "bg-[#e4f0ea] text-[#1c6b4d] border-[#bfd9cc]"
+                    : "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]"
                 )
                 .children(`${cell.passed ? "PASS" : "FAIL"}${extra}`)
             )
@@ -322,7 +384,7 @@ const TaskMatrixTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
 const ShowcaseAppBase = ShowcaseDef.make({
   init: ($) => $.set(INITIAL_MODEL).run(LoadSiteData.make({})),
 
-  head: () => [Head.title("Sundog · Local Cloudflare Models & Zero-Mock Benchmarks")],
+  head: () => [Head.title("Sundog — Local Cloudflare Models & Benchmark Receipts")],
 
   update: {
     LoadedData: ($, { benchmarks, snippets }) => $.evolve({ benchmarks, snippets, error: null }),
@@ -340,88 +402,118 @@ const ShowcaseAppBase = ShowcaseDef.make({
   view: (h, model) => {
     const activeSnippet = model.snippets?.[model.dropin] ?? { title: "Loading...", code: "" }
 
-    return h.div.class("min-h-screen text-zinc-100").children(
-      h.header.class("sticky top-0 z-20 backdrop-blur-md bg-[#0c0d10]/85 border-b border-zinc-800/90").children(
-        h.div.class("max-w-6xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap").children(
-          h.div.class("flex items-center gap-2.5 whitespace-nowrap").children(
-            h.span.class("w-2.5 h-2.5 rounded-full bg-[#f38020] shadow-[0_0_12px_rgba(243,128,32,0.85)]"),
-            h.span.class("font-bold tracking-tight text-base text-white").children("Sundog"),
-            h.span.class("font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/35").children("v0.2 & v0.3 · 19–28 MB LoRA")
+    return h.div.class("min-h-screen bg-[#efefe9] text-[#171a1c] overflow-x-clip").children(
+      h.header.class("sticky top-0 z-20 bg-[#efefe9]/95 backdrop-blur-sm border-b border-[#cfd2c9]").children(
+        h.div.class("max-w-[1080px] mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-x-6 gap-y-2 flex-wrap").children(
+          h.div.class("flex items-center gap-3 whitespace-nowrap").children(
+            h.span.class("inline-block w-2 h-2 bg-[#f38020] shrink-0"),
+            h.span.class("font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]").children("SUNDOG"),
+            h.span.class("hidden md:inline font-mono text-[11px] text-[#52585e] pl-3 border-l border-[#cfd2c9]").children("REV 0.1–0.3 · LOCAL MLX ADAPTERS")
           ),
-          h.nav.class("flex items-center gap-5 flex-wrap text-sm").children(
-            h.a.attr("href", "#demo").class("text-zinc-400 hover:text-white transition whitespace-nowrap").children("Live Demo"),
-            h.a.attr("href", "#benchmarks").class("text-zinc-400 hover:text-white transition whitespace-nowrap").children("Benchmarks"),
-            h.a.attr("href", "#matrix").class("text-zinc-400 hover:text-white transition whitespace-nowrap").children("Task Diff"),
-            h.a.attr("href", "#dropin").class("text-zinc-400 hover:text-white transition whitespace-nowrap").children("Drop-In Setup"),
-            h.a.attr("href", "#methodology").class("text-zinc-400 hover:text-white transition whitespace-nowrap").children("Methodology")
+          h.nav.class("flex items-center gap-x-4 sm:gap-x-6 flex-nowrap overflow-x-auto max-w-full text-[11px] sm:text-xs font-mono text-[#52585e] pb-0.5 sm:pb-0").children(
+            h.a.attr("href", "#demo").class("hover:text-[#171a1c] transition whitespace-nowrap").children("01 Demo"),
+            h.a.attr("href", "#benchmarks").class("hover:text-[#171a1c] transition whitespace-nowrap").children("02 Benchmarks"),
+            h.a.attr("href", "#matrix").class("hover:text-[#171a1c] transition whitespace-nowrap").children("03 Diff"),
+            h.a.attr("href", "#dropin").class("hover:text-[#171a1c] transition whitespace-nowrap").children("04 Setup"),
+            h.a.attr("href", "#methodology").class("hover:text-[#171a1c] transition whitespace-nowrap").children("05 Method")
           )
         )
       ),
 
-      h.main.class("max-w-6xl mx-auto px-6").children(
+      h.main.class("max-w-[1080px] mx-auto px-4 sm:px-8").children(
         model.error &&
-          h.div.class("mt-6 p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300 text-sm font-mono").children(
-            `Error loading receipts: ${model.error}`
+          h.div.class("mt-6 p-4 border border-[#e2c2be] bg-[#f5e7e5] text-[#9e352b] text-xs font-mono").children(
+            `Receipt load error: ${model.error}`
           ),
 
-        h.section.class("pt-14 pb-10").children(
-          h.div.class("font-mono text-xs uppercase tracking-widest text-orange-400 mb-3").children(
-            "100% LOCAL ON APPLE SILICON · ZERO CLOUD LLM · CODE-GRADED RECEIPTS"
-          ),
-          h.h1.class("text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] max-w-3xl text-white").children(
-            "Sundog: ",
-            h.span.class("text-[#f38020]").children("19–28 MB"),
-            " local adapters that rival frontier cloud models on Cloudflare."
-          ),
-          h.p.class("mt-4 text-zinc-400 text-base sm:text-lg max-w-3xl leading-relaxed").children(
-            "Trained on verified cf CLI traces across 22+ Cloudflare products and strict TypeScript Workers builds. Every benchmark runs real wrangler, real tsc --strict, real vitest, and live Cloudflare accounts with guaranteed 0 leftovers. No mocks. No LLM-as-judge."
-          ),
-          h.div.class("mt-6 flex flex-wrap gap-3").children(
-            h.a.attr("href", "#demo").class("px-4 py-2.5 rounded-lg bg-[#f38020] hover:bg-[#ff9a42] text-zinc-950 font-semibold text-sm transition").children("Watch Live Demo"),
-            h.a.attr("href", "#benchmarks").class("px-4 py-2.5 rounded-lg bg-[#13151b] hover:border-orange-500/60 border border-zinc-800 text-zinc-100 font-semibold text-sm transition").children("Inspect 4-Suite Receipts"),
-            h.a.attr("href", "#dropin").class("px-4 py-2.5 rounded-lg bg-[#13151b] hover:border-orange-500/60 border border-zinc-800 text-zinc-100 font-semibold text-sm transition").children("1-Command Drop-In")
-          ),
-          h.div.class("mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5").children(
-            h.article.class("rounded-xl bg-[#13151b] border border-zinc-800 p-4").children(
-              h.div.class("font-mono text-[11px] text-zinc-400 tracking-wider").children("LIVE cf CLI (12 TASKS)"),
-              h.div.class("mt-1 text-3xl font-extrabold text-[#f38020] tracking-tight").children("10/12 ", h.span.class("text-base font-semibold text-zinc-400").children("83.3%")),
-              h.div.class("mt-1 text-xs text-zinc-400").children("Sundog 0.2 · +33.3 pts vs base · 0 leftovers")
+        h.section.class("pt-8 sm:pt-12 pb-12 sm:pb-14").children(
+          h.div.class("grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#cfd2c9] p-px font-mono text-[11px] mb-8 sm:mb-10").children(
+            h.div.class("bg-[#f6f6f2] px-3.5 py-2.5").children(
+              h.div.class("text-[#70777e] uppercase tracking-[0.06em]").children("Artifact Size"),
+              h.div.class("text-[#171a1c] font-medium mt-0.5").children("19–38 MB LoRA")
             ),
-            h.article.class("rounded-xl bg-[#13151b] border border-zinc-800 p-4").children(
-              h.div.class("font-mono text-[11px] text-zinc-400 tracking-wider").children("WORKERS TURN-2 (80 TASKS)"),
-              h.div.class("mt-1 text-3xl font-extrabold text-emerald-400 tracking-tight").children("61/80 ", h.span.class("text-base font-semibold text-zinc-400").children("76.3%")),
-              h.div.class("mt-1 text-xs text-zinc-400").children("Sundog 0.3 · all-time record · 0 empties")
+            h.div.class("bg-[#f6f6f2] px-3.5 py-2.5").children(
+              h.div.class("text-[#70777e] uppercase tracking-[0.06em]").children("Local Hardware"),
+              h.div.class("text-[#171a1c] font-medium mt-0.5").children("Apple M4 Pro · 48 GB")
             ),
-            h.article.class("rounded-xl bg-[#13151b] border border-zinc-800 p-4").children(
-              h.div.class("font-mono text-[11px] text-zinc-400 tracking-wider").children("BLIND cf-build-bench (18)"),
-              h.div.class("mt-1 text-3xl font-extrabold text-[#f38020] tracking-tight").children("8/18 ", h.span.class("text-base font-semibold text-zinc-400").children("44.4%")),
-              h.div.class("mt-1 text-xs text-zinc-400").children("Sundog 0.3-alpha · 13/18 strict tsc on 0.2")
+            h.div.class("bg-[#f6f6f2] px-3.5 py-2.5").children(
+              h.div.class("text-[#70777e] uppercase tracking-[0.06em]").children("Grading Protocol"),
+              h.div.class("text-[#171a1c] font-medium mt-0.5").children("Real CLI · tsc · vitest")
             ),
-            h.article.class("rounded-xl bg-[#13151b] border border-zinc-800 p-4").children(
-              h.div.class("font-mono text-[11px] text-zinc-400 tracking-wider").children("FORGE MCP SCHEMA (100)"),
-              h.div.class("mt-1 text-3xl font-extrabold text-white tracking-tight").children("99/100 ", h.span.class("text-base font-semibold text-zinc-400").children("99.0%")),
-              h.div.class("mt-1 text-xs text-zinc-400").children("Sundog 0.3-beta · 19–38 MB LoRA adapters")
+            h.div.class("bg-[#f6f6f2] px-3.5 py-2.5").children(
+              h.div.class("text-[#70777e] uppercase tracking-[0.06em]").children("Account Hygiene"),
+              h.div.class("text-[#1c6b4d] font-medium mt-0.5").children("0 Leftovers · 0 Mocks")
+            )
+          ),
+
+          h.h1.class("text-[28px] sm:text-[42px] font-semibold tracking-[-0.025em] leading-[1.12] max-w-3xl text-[#171a1c]").children(
+            "Local open-weight adapters for Cloudflare CLI, Workers, and MCP tooling."
+          ),
+          h.p.class("mt-4 sm:mt-5 text-[#454b52] text-[15px] sm:text-base max-w-[64ch] leading-[1.65]").children(
+            "Sundog trains compact dense-key LoRA adapters on verified Cloudflare CLI traces and strict TypeScript Workers builds. Every receipt below comes from live execution against real wrangler, strict tsc, vitest, and a live Cloudflare account."
+          ),
+          h.div.class("mt-6 sm:mt-7 flex flex-wrap gap-2.5 font-mono text-xs").children(
+            h.a.attr("href", "#demo").class("px-4 py-2.5 bg-[#f38020] text-[#171a1c] font-medium hover:bg-[#e07115] transition").children("01 / Inspect Live Demo"),
+            h.a.attr("href", "#benchmarks").class("px-4 py-2.5 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#f38020] transition").children("02 / Benchmark Receipts"),
+            h.a.attr("href", "#dropin").class("px-4 py-2.5 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#f38020] transition").children("04 / Local Run Protocol")
+          ),
+
+          h.div.class("mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#cfd2c9] p-px").children(
+            h.article.class("bg-[#f6f6f2] p-5").children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#70777e]").children("Live cf CLI · 12 Tasks"),
+              h.div.class("mt-2 flex items-baseline gap-2").children(
+                h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("10/12"),
+                h.span.class("font-mono text-xs text-[#1c6b4d] font-medium").children("83.3%")
+              ),
+              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.2 · +33.3 pts vs base")
+            ),
+            h.article.class("bg-[#f6f6f2] p-5").children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#70777e]").children("Workers Turn-2 · 80 Tasks"),
+              h.div.class("mt-2 flex items-baseline gap-2").children(
+                h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("61/80"),
+                h.span.class("font-mono text-xs text-[#1c6b4d] font-medium").children("76.3%")
+              ),
+              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.3 · 0 empty outputs")
+            ),
+            h.article.class("bg-[#f6f6f2] p-5").children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#70777e]").children("Blind cf-build-bench · 18"),
+              h.div.class("mt-2 flex items-baseline gap-2").children(
+                h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("8/18"),
+                h.span.class("font-mono text-xs text-[#c45508] font-medium").children("44.4%")
+              ),
+              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.3-alpha · 13/18 tsc on 0.2")
+            ),
+            h.article.class("bg-[#f6f6f2] p-5").children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#70777e]").children("Forge MCP Schema · 100"),
+              h.div.class("mt-2 flex items-baseline gap-2").children(
+                h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("99/100"),
+                h.span.class("font-mono text-xs text-[#1c6b4d] font-medium").children("99.0%")
+              ),
+              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("Sundog 0.3-beta · 28–38 MB")
             )
           )
         ),
 
-        h.section.attr("id", "demo").class("py-12 border-t border-zinc-800/90").children(
-          h.div.class("flex items-end justify-between gap-4 flex-wrap mb-5").children(
+        h.section.attr("id", "demo").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+          h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-6").children(
             h.div.children(
-              h.div.class("font-mono text-xs uppercase tracking-widest text-orange-400 mb-1.5").children("REAL WORKER + REAL BROWSER + REAL CLOUDFLARE ACCOUNT"),
-              h.h2.class("text-2xl font-bold tracking-tight text-white").children("Uncut 1-Screen Live Demo")
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("01 / Specimen Recording"),
+              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Uncut 1-Screen Live Verification")
             ),
-            h.div.class("flex flex-wrap gap-2").children(
+            h.div.class("flex flex-wrap gap-1.5").children(
               CHAPTERS.map((ch) =>
                 h.button
                   .key(String(ch.seconds))
                   .on("click", ShowcaseMessage.RequestedSeek({ seconds: ch.seconds }))
-                  .class("px-3 py-1.5 rounded-lg bg-[#13151b] border border-zinc-800 hover:border-orange-500/60 text-zinc-200 hover:text-orange-300 font-mono text-xs transition cursor-pointer")
-                  .children(ch.label)
+                  .class("px-3 py-1.5 bg-[#f6f6f2] border border-[#cfd2c9] hover:border-[#f38020] text-[#2c3136] font-mono text-[11px] transition cursor-pointer")
+                  .children(
+                    h.span.class("text-[#c45508] mr-1.5").children(ch.code),
+                    ch.label
+                  )
               )
             )
           ),
-          h.div.class("rounded-2xl bg-[#07080a] border border-zinc-800 overflow-hidden shadow-2xl flex justify-center").children(
+          h.div.class("bg-[#14171a] border border-[#cfd2c9] flex justify-center overflow-hidden").children(
             h.video
               .attr("id", "demo-video")
               .attr("controls", "true")
@@ -434,155 +526,175 @@ const ShowcaseAppBase = ShowcaseDef.make({
               .attr("src", "./demo.mp4")
               .class("w-full max-w-[840px] max-h-[760px] block")
           ),
-          h.div.class("mt-4 grid grid-cols-1 md:grid-cols-3 gap-3.5").children(
-            h.div.class("rounded-xl bg-[#13151b] border border-zinc-800 p-4").children(
-              h.div.class("font-mono text-[11px] text-orange-400 mb-1").children("ACT 1"),
-              h.h3.class("font-semibold text-white text-sm mb-1.5").children("Full-Stack Worker + Live Browser"),
-              h.p.class("text-xs text-zinc-400 leading-relaxed").children("Writes wrangler.jsonc + strict-TS src/index.ts, fixes tsc errors, boots wrangler dev, opens a live browser surface, fills a note, clicks Add Note, and reloads to verify KV persistence.")
+          h.div.class("mt-4 grid grid-cols-1 md:grid-cols-3 gap-px bg-[#cfd2c9] p-px").children(
+            h.div.class("bg-[#f6f6f2] p-4").children(
+              h.div.class("font-mono text-[11px] text-[#c45508] mb-1").children("PHASE 01"),
+              h.h3.class("font-semibold text-[#171a1c] text-sm mb-1.5").children("Full-Stack Worker + Live Browser"),
+              h.p.class("text-xs text-[#52585e] leading-relaxed").children("Writes wrangler.jsonc and strict-TS src/index.ts, resolves compiler errors, boots wrangler dev, opens a live browser, submits a note, and reloads to confirm KV persistence.")
             ),
-            h.div.class("rounded-xl bg-[#13151b] border border-zinc-800 p-4").children(
-              h.div.class("font-mono text-[11px] text-orange-400 mb-1").children("ACT 2"),
-              h.h3.class("font-semibold text-white text-sm mb-1.5").children("Live Account Writes + Zero Leftovers"),
-              h.p.class("text-xs text-zinc-400 leading-relaxed").children("Runs cf cli search, creates live KV namespace cf-demo-live-kv, checks --help for exact flags, writes & reads back hello=from-macbook, and deletes with --force.")
+            h.div.class("bg-[#f6f6f2] p-4").children(
+              h.div.class("font-mono text-[11px] text-[#c45508] mb-1").children("PHASE 02"),
+              h.h3.class("font-semibold text-[#171a1c] text-sm mb-1.5").children("Live Account Writes + Zero Leftovers"),
+              h.p.class("text-xs text-[#52585e] leading-relaxed").children("Runs cf cli search, creates live KV namespace cf-demo-live-kv, inspects --help flags, writes and reads back hello=from-macbook, and removes the resource with --force.")
             ),
-            h.div.class("rounded-xl bg-[#13151b] border border-zinc-800 p-4").children(
-              h.div.class("font-mono text-[11px] text-orange-400 mb-1").children("ACT 3"),
-              h.h3.class("font-semibold text-white text-sm mb-1.5").children("Multi-Product Account Inspect"),
-              h.p.class("text-xs text-zinc-400 leading-relaxed").children("Discovers and lists live D1 databases, R2 buckets, and Queues using native XML tool calls with zero guessed Wrangler flags.")
+            h.div.class("bg-[#f6f6f2] p-4").children(
+              h.div.class("font-mono text-[11px] text-[#c45508] mb-1").children("PHASE 03"),
+              h.h3.class("font-semibold text-[#171a1c] text-sm mb-1.5").children("Multi-Product Account Inspect"),
+              h.p.class("text-xs text-[#52585e] leading-relaxed").children("Lists live D1 databases, R2 buckets, and Queues using native structured tool calls with zero guessed Wrangler flags.")
             )
           )
         ),
 
-        h.section.attr("id", "benchmarks").class("py-12 border-t border-zinc-800/90").children(
-          h.div.class("flex items-end justify-between gap-4 flex-wrap mb-4").children(
+        h.section.attr("id", "benchmarks").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+          h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-5").children(
             h.div.children(
-              h.div.class("font-mono text-xs uppercase tracking-widest text-orange-400 mb-1.5").children(
-                `ZERO-MOCK CODE-GRADED RECEIPTS · ${model.benchmarks ? `UPDATED ${model.benchmarks.generated_at}` : "LOADING"}`
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children(
+                `02 / Benchmark Receipts · ${model.benchmarks ? `Snapshot ${model.benchmarks.generated_at}` : "Loading"}`
               ),
-              h.h2.class("text-2xl font-bold tracking-tight text-white").children("4-Suite Benchmark Leaderboard")
+              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("4-Suite Evaluation Leaderboard")
             ),
-            h.div.class("flex flex-wrap gap-1.5").children(
+            h.div.class("inline-flex flex-wrap gap-px bg-[#cfd2c9] p-px max-w-full").children(
               SUITE_TABS.map((t) =>
                 h.button
                   .key(t.id)
                   .on("click", ShowcaseMessage.SelectedSuite({ suite: t.id }))
                   .class(
-                    "px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer",
+                    "px-3 py-2 font-mono text-[11px] transition cursor-pointer whitespace-nowrap",
                     model.suite === t.id
-                      ? "bg-orange-500/20 text-orange-300 border-orange-500/50"
-                      : "bg-[#13151b] text-zinc-400 border-zinc-800 hover:text-zinc-200"
+                      ? "bg-[#171a1c] text-[#f6f6f2]"
+                      : "bg-[#f6f6f2] text-[#52585e] hover:text-[#171a1c]"
                   )
                   .children(t.label)
               )
             )
           ),
-          h.div.class("flex flex-wrap gap-2 mb-3.5").children(
-            h.span.class("font-mono text-[11px] px-2.5 py-0.5 rounded-full border", TIER_BADGE.ours).children("Sundog Family"),
-            h.span.class("font-mono text-[11px] px-2.5 py-0.5 rounded-full border", TIER_BADGE.local_base).children("Local Base"),
-            h.span.class("font-mono text-[11px] px-2.5 py-0.5 rounded-full border", TIER_BADGE.workers_ai).children("Workers AI Live Base"),
-            h.span.class("font-mono text-[11px] px-2.5 py-0.5 rounded-full border", TIER_BADGE.frontier).children("Frontier Cloud"),
-            h.span.class("font-mono text-[11px] px-2.5 py-0.5 rounded-full border", TIER_BADGE.local_small).children("Sundog 0.1 (4B Compact)")
+          h.div.class("flex flex-wrap gap-2 mb-4").children(
+            h.span.class("font-mono text-[11px] px-2 py-0.5 border", TIER_TAG.ours).children("Sundog Family"),
+            h.span.class("font-mono text-[11px] px-2 py-0.5 border", TIER_TAG.local_base).children("Local Base"),
+            h.span.class("font-mono text-[11px] px-2 py-0.5 border", TIER_TAG.workers_ai).children("Workers AI Live Base"),
+            h.span.class("font-mono text-[11px] px-2 py-0.5 border", TIER_TAG.frontier).children("Frontier Cloud"),
+            h.span.class("font-mono text-[11px] px-2 py-0.5 border", TIER_TAG.local_small).children("Sundog 0.1 (4B Compact)")
           ),
-          h.div.class("rounded-xl bg-[#13151b] border border-zinc-800 overflow-x-auto").children(
+          h.div.class("sm:hidden font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] mb-1.5").children("Scroll table horizontally ->"),
+          h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] overflow-x-auto").children(
             LeaderboardTable(h, model)
           )
         ),
 
-        h.section.attr("id", "matrix").class("py-12 border-t border-zinc-800/90").children(
-          h.div.class("flex items-end justify-between gap-4 flex-wrap mb-4").children(
+        h.section.attr("id", "matrix").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+          h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-5").children(
             h.div.children(
-              h.div.class("font-mono text-xs uppercase tracking-widest text-orange-400 mb-1.5").children("EVERY SINGLE TASK · NO CHERRY-PICKING"),
-              h.h2.class("text-2xl font-bold tracking-tight text-white").children("Task-by-Task Pass / Fail Diff")
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("03 / Task Matrix · Complete Unfiltered Output"),
+              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Task-by-Task Pass / Fail Diff")
             ),
-            h.div.class("flex flex-wrap gap-1.5").children(
+            h.div.class("inline-flex flex-wrap gap-px bg-[#cfd2c9] p-px max-w-full").children(
               MATRIX_TABS.map((t) =>
                 h.button
                   .key(t.id)
                   .on("click", ShowcaseMessage.SelectedMatrix({ matrix: t.id }))
                   .class(
-                    "px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer",
+                    "px-3 py-2 font-mono text-[11px] transition cursor-pointer whitespace-nowrap",
                     model.matrix === t.id
-                      ? "bg-orange-500/20 text-orange-300 border-orange-500/50"
-                      : "bg-[#13151b] text-zinc-400 border-zinc-800 hover:text-zinc-200"
+                      ? "bg-[#171a1c] text-[#f6f6f2]"
+                      : "bg-[#f6f6f2] text-[#52585e] hover:text-[#171a1c]"
                   )
                   .children(t.label)
               )
             )
           ),
-          h.div.class("rounded-xl bg-[#13151b] border border-zinc-800 overflow-x-auto").children(
+          h.div.class("sm:hidden font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] mb-1.5").children("Scroll matrix horizontally ->"),
+          h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] overflow-x-auto").children(
             TaskMatrixTable(h, model)
           )
         ),
 
-        h.section.attr("id", "dropin").class("py-12 border-t border-zinc-800/90").children(
-          h.div.class("flex items-end justify-between gap-4 flex-wrap mb-4").children(
+        h.section.attr("id", "dropin").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+          h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-5").children(
             h.div.children(
-              h.div.class("font-mono text-xs uppercase tracking-widest text-orange-400 mb-1.5").children("OPEN OPENAI-COMPATIBLE DROP-IN"),
-              h.h2.class("text-2xl font-bold tracking-tight text-white").children("Run Locally in 1 Command")
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("04 / Local Protocol · OpenAI-Compatible Endpoint"),
+              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Reproduce & Run Locally")
             ),
-            h.div.class("flex flex-wrap gap-1.5").children(
+            h.div.class("inline-flex flex-wrap gap-px bg-[#cfd2c9] p-px max-w-full").children(
               DROPIN_TABS.map((t) =>
                 h.button
                   .key(t.id)
                   .on("click", ShowcaseMessage.SelectedDropin({ dropin: t.id }))
                   .class(
-                    "px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer",
+                    "px-3 py-2 font-mono text-[11px] transition cursor-pointer whitespace-nowrap",
                     model.dropin === t.id
-                      ? "bg-orange-500/20 text-orange-300 border-orange-500/50"
-                      : "bg-[#13151b] text-zinc-400 border-zinc-800 hover:text-zinc-200"
+                      ? "bg-[#171a1c] text-[#f6f6f2]"
+                      : "bg-[#f6f6f2] text-[#52585e] hover:text-[#171a1c]"
                   )
                   .children(t.label)
               )
             )
           ),
-          h.div.class("rounded-xl bg-[#0a0b0e] border border-zinc-800 overflow-hidden").children(
-            h.div.class("px-4 py-2.5 bg-[#191c24] border-b border-zinc-800 flex items-center justify-between gap-3").children(
-              h.span.class("text-xs text-zinc-400").children(activeSnippet.title),
+          h.div.class("border border-[#cfd2c9] bg-[#f6f6f2]").children(
+            h.div.class("px-4 py-2.5 bg-[#e6e7e1] border-b border-[#cfd2c9] flex items-center justify-between gap-3").children(
+              h.span.class("font-mono text-xs text-[#454b52] truncate").children(activeSnippet.title),
               h.button
                 .on("click", ShowcaseMessage.RequestedCopy({ text: activeSnippet.code }))
-                .class("px-2.5 py-1 rounded-md bg-[#13151b] border border-zinc-700 hover:border-orange-500/60 font-mono text-xs text-zinc-200 transition cursor-pointer")
-                .children(model.copied ? "Copied!" : "Copy")
+                .class("px-3 py-1 bg-[#f6f6f2] border border-[#cfd2c9] hover:border-[#f38020] font-mono text-[11px] text-[#171a1c] transition cursor-pointer shrink-0")
+                .children(model.copied ? "Copied" : "Copy")
             ),
-            h.pre.class("p-5 overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed text-zinc-200").children(
+            h.pre.class("p-4 sm:p-5 overflow-x-auto font-mono text-xs sm:text-[13px] leading-[1.6] text-[#171a1c] bg-[#f6f6f2]").children(
               h.code.children(activeSnippet.code)
             )
           ),
-          h.p.class("mt-3 text-xs text-zinc-400").children(
-            h.strong.class("text-zinc-200").children("Critical MLX tip: "),
-            "Always send model=\"default_model\" to mlx_lm.server. Sending a raw base path silently unloads --adapter-path."
+          h.p.class("mt-3 font-mono text-xs text-[#52585e]").children(
+            h.strong.class("text-[#171a1c] font-semibold").children("Protocol note: "),
+            "Always pass model=\"default_model\" to mlx_lm.server. Passing a raw base model path unloads --adapter-path."
           )
         ),
 
-        h.section.attr("id", "methodology").class("py-12 border-t border-zinc-800/90").children(
-          h.div.class("mb-5").children(
-            h.div.class("font-mono text-xs uppercase tracking-widest text-orange-400 mb-1.5").children("REPRODUCIBLE & CODE-GRADED"),
-            h.h2.class("text-2xl font-bold tracking-tight text-white").children("Methodology & Verification")
+        h.section.attr("id", "methodology").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+          h.div.class("mb-6").children(
+            h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("05 / Methodology & Specimen Lineage"),
+            h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Verification Standards")
           ),
-          h.div.class("grid grid-cols-1 md:grid-cols-2 gap-4").children(
-            h.div.class("rounded-xl bg-[#13151b] border border-zinc-800 p-5").children(
-              h.h3.class("font-semibold text-white mb-2.5").children("Zero-Mock Grading"),
-              h.ul.class("list-disc pl-5 space-y-2 text-sm text-zinc-400").children(
-                h.li.children(h.strong.class("text-zinc-200").children("0 contamination: "), "Exact + normalized deduplication across all 4 benchmark suites verified before training."),
-                h.li.children(h.strong.class("text-zinc-200").children("0 leftovers: "), "Every live cf CLI run deletes all created KV namespaces, R2 buckets, D1 databases, Queues, and Vectorize indexes."),
-                h.li.children(h.strong.class("text-zinc-200").children("Real compilers & runtimes: "), "Every coding task is graded by real wrangler, real tsc --strict, and real vitest — never LLM-as-judge.")
+          h.div.class("grid grid-cols-1 md:grid-cols-2 gap-px bg-[#cfd2c9] p-px").children(
+            h.div.class("bg-[#f6f6f2] p-5 sm:p-6").children(
+              h.h3.class("font-mono text-xs uppercase tracking-[0.06em] text-[#c45508] mb-3.5").children("Zero-Mock Grading"),
+              h.dl.class("space-y-3 text-sm text-[#454b52]").children(
+                h.div.children(
+                  h.dt.class("font-medium text-[#171a1c]").children("0% Benchmark Contamination"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("Exact and normalized deduplication across all 4 evaluation suites verified prior to every training run.")
+                ),
+                h.div.children(
+                  h.dt.class("font-medium text-[#171a1c]").children("0 Live Account Leftovers"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("Every live cf CLI evaluation deletes all created KV namespaces, R2 buckets, D1 databases, Queues, and Vectorize indexes.")
+                ),
+                h.div.children(
+                  h.dt.class("font-medium text-[#171a1c]").children("Real Compilers & Runtimes"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("Every coding specimen is graded by real wrangler, strict tsc --noEmit, and vitest — never LLM-as-judge.")
+                )
               )
             ),
-            h.div.class("rounded-xl bg-[#13151b] border border-zinc-800 p-5").children(
-              h.h3.class("font-semibold text-white mb-2.5").children("Sundog Release Lineage"),
-              h.ul.class("list-disc pl-5 space-y-2 text-sm text-zinc-400").children(
-                h.li.children(h.strong.class("text-zinc-200").children("Sundog 0.1: "), "4B compact fused MLX model (2.2 GB, Qwen3.5-4B base) — runs on any 8–16 GB Mac."),
-                h.li.children(h.strong.class("text-zinc-200").children("Sundog 0.2: "), "19 MB dense-keys MoE LoRA (Qwen3.5-35B-A3B, 3B active) — 10/12 (83.3%) live cf CLI & 13/18 strict tsc."),
-                h.li.children(h.strong.class("text-zinc-200").children("Sundog 0.3: "), "28–38 MB dense-keys MoE LoRA (Gemma-4-26B-A4B, 4B active) — 61/80 (76.3%) Workers Turn-2, 99/100 Forge, 8/18 blind.")
+            h.div.class("bg-[#f6f6f2] p-5 sm:p-6").children(
+              h.h3.class("font-mono text-xs uppercase tracking-[0.06em] text-[#c45508] mb-3.5").children("Sundog Release Lineage"),
+              h.dl.class("space-y-3 text-sm text-[#454b52]").children(
+                h.div.children(
+                  h.dt.class("font-medium text-[#171a1c]").children("Sundog 0.1 · 4B Compact"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("2.2 GB fused 4-bit MLX checkpoint (Qwen3.5-4B base) sized for 8–16 GB laptops.")
+                ),
+                h.div.children(
+                  h.dt.class("font-medium text-[#171a1c]").children("Sundog 0.2 · 19 MB Dense-Key MoE LoRA"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("Qwen3.5-35B-A3B (3B active) — 10/12 (83.3%) live cf CLI and 13/18 strict tsc.")
+                ),
+                h.div.children(
+                  h.dt.class("font-medium text-[#171a1c]").children("Sundog 0.3 · 28–38 MB Dense-Key MoE LoRA"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("Gemma-4-26B-A4B (4B active) — 61/80 (76.3%) Workers Turn-2, 99/100 Forge, 8/18 blind.")
+                )
               )
             )
           )
         )
       ),
 
-      h.footer.class("border-t border-zinc-800/90 py-8 mt-6").children(
-        h.div.class("max-w-6xl mx-auto px-6 flex items-center justify-between gap-3 flex-wrap text-xs text-zinc-500").children(
-          h.span.children("Sundog · Built with Effect 4 + @effect/ui + Tailwind v4"),
-          h.span.children("Zero mocks · Zero cloud LLM calls in local runs")
+      h.footer.class("border-t border-[#cfd2c9] py-8 mt-4").children(
+        h.div.class("max-w-[1080px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-3 flex-wrap font-mono text-[11px] text-[#70777e]").children(
+          h.span.children("SUNDOG LAB REPORT · EFFECT 4 · KATAGAMI TYPE"),
+          h.span.children("ZERO MOCKS · ZERO CLOUD LLM IN LOCAL RUNS")
         )
       )
     )

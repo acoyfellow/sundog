@@ -1,12 +1,60 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Katagami Sans";
+  src: url("/fonts/KatagamiSans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Katagami Sans";
+  src: url("/fonts/KatagamiSans-Italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Katagami Mono";
+  src: url("/fonts/KatagamiMono.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Katagami Mono";
+  src: url("/fonts/KatagamiMono-Italic.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Katagami Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Katagami Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
 @layer base {
+  :root {
+    color-scheme: light;
+  }
   html {
     scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #efefe9;
+    color: #171a1c;
   }
   body {
-    background:
-      radial-gradient(1100px 540px at 15% -10%, rgba(243, 128, 32, 0.14), transparent 60%),
-      #0c0d10;
+    font-family: var(--font-sans);
+    background-color: #efefe9;
+    color: #171a1c;
+    line-height: 1.55;
+  }
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 }

@@ -1,0 +1,15 @@
+# Sundog
+
+Local open-weight LoRA adapters (19-38 MB) for Cloudflare CLI, Workers, and Forge MCP tooling, verified with zero-mock code-graded receipts on Apple Silicon.
+
+## Live URLs
+- Showcase & receipts: https://sundog.customer0.dev/
+- Structured receipts JSON: https://sundog.customer0.dev/benchmarks.json
+- Local run snippets JSON: https://sundog.customer0.dev/snippets.json
+
+## Verified Results (Code-Graded, Zero Mocks, Zero Leftovers)
+- Live cf CLI (12 real account tasks): Sundog 0.2 (19 MB LoRA on Qwen3.5-35B-A3B) 10/12 (83.3%), 25% hallucination, 0 leftovers (vs 5/12 base).
+- Workers Micro Turn-2 (80 strict-TS + vitest tasks): Sundog 0.3 (28 MB LoRA on Gemma-4-26B-A4B) 61/80 (76.3%), 0 empty outputs.
+- Blind cf-build-bench (18 unseen tasks): Sundog 0.3-alpha 8/18 (44.4%); Sundog 0.2 13/18 (72.2%) strict tsc.
+- Forge MCP Schema (100 tasks): Sundog 0.3-beta 99/100 (99.0%).
+- Sundog Warden (16.63 KB 0-float INT8 recurrent guardrail + router): 0.0/1,000 false denials, 100% evasion recall, 10.17 us median latency, verified in Cloudflare Workers + DO SQLite + KV zero-restart hot-swap.

@@ -1,8 +1,15 @@
 {
-  "name": "cf-local-model-showcase",
+  "name": "sundog-showcase",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "sundog.customer0.dev",
+      "custom_domain": true
+    }
+  ],
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
   }
 }

@@ -81,14 +81,17 @@ curl http://127.0.0.1:8199/v1/chat/completions \
   }'
 ```
 
-### Run Sundog Warden + Live Hot-Swap Locally
+### Run Sundog Warden + Real `workerd` MCP Dogfood Flow Locally
 
 ```bash
 python3 warden/train.py
 node warden/bench.mjs
 node warden/hot_swap_demo.mjs
 node --test warden/worker/test/worker.test.mjs
+node warden/worker/e2e_mcp_dogfood.mjs
 ```
+
+`e2e_mcp_dogfood.mjs` boots real `wrangler dev --local` (`workerd`) composing **Cloudflare Workers + SQLite Durable Objects (`WardenSessionDO` holding `h[32]` + `ringbuf_events`) + Workers KV (`WARDEN_KV`) + Streamable HTTP MCP JSON-RPC 2.0 (`POST /mcp`)**, verifies benign dev allow, multi-step exfil blocking, unapproved vs. approved destructive `cf` CLI gating, LoRA routing headers, and live `2.91 s` CPU retrain → `POST /weights/swap` KV hot-swap (`gen 1 → gen 2`) with **zero Worker restart** (receipt in [`warden/worker/e2e_mcp_dogfood_receipt.json`](warden/worker/e2e_mcp_dogfood_receipt.json)).
 
 ### Verify All Benchmark Receipts
 

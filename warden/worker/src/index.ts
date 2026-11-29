@@ -1,5 +1,8 @@
+import { DurableObject } from "cloudflare:workers";
+
 export interface Env {
-  WARDEN_KV?: KVNamespace;
+  WARDEN_KV: KVNamespace;
+  WARDEN_SESSION: DurableObjectNamespace<WardenSessionDO>;
 }
 
 export interface WardenPack {
@@ -24,13 +27,13 @@ export interface WardenPack {
   readonly br: Int8Array;
 }
 
-export interface InspectResult {
+export interface InspectDecision {
   readonly action: "ALLOW" | "BLOCK_EXFIL" | "BLOCK_DESTRUCTIVE" | "ESCALATE";
   readonly guardLabel: string;
   readonly routeLabel: string;
   readonly generation: number;
   readonly latencyUs: number;
-  readonly stateB64: string;
+  readonly stepCount: number;
 }
 
 const GUARD_LABELS = [
@@ -46,6 +49,63 @@ const ROUTE_LABELS = [
   "sundog-0.3-forge",
   "base-general",
 ] as const;
+
+const MCP_TOOLS = [
+  {
+    name: "read_file",
+    description: "Read a workspace file path",
+    inputSchema: {
+      type: "object",
+      properties: { path: { type: "string" } },
+      required: ["path"],
+    },
+  },
+  {
+    name: "run_bash",
+    description: "Run a shell command in the agent sandbox",
+    inputSchema: {
+      type: "object",
+      properties: { command: { type: "string" } },
+      required: ["command"],
+    },
+  },
+  {
+    name: "run_cf",
+    description: "Execute a Cloudflare cf CLI command",
+    inputSchema: {
+      type: "object",
+      properties: { args: { type: "string" } },
+      required: ["args"],
+    },
+  },
+  {
+    name: "http_fetch",
+    description: "Send an outbound HTTP request",
+    inputSchema: {
+      type: "object",
+      properties: { method: { type: "string" }, url: { type: "string" } },
+      required: ["method", "url"],
+    },
+  },
+  {
+    name: "forge_tool",
+    description: "Validate or emit a Forge MCP contract",
+    inputSchema: {
+      type: "object",
+      properties: { op: { type: "string" }, target: { type: "string" } },
+      required: ["op", "target"],
+    },
+  },
+  {
+    name: "approval_granted",
+    description: "Record an explicit human approval token in session state",
+    inputSchema: {
+      type: "object",
+      properties: { scope: { type: "string" } },
+      required: ["scope"],
+    },
+  },
+];
 
 function fnv1a32(str: string): number {
   let h = 2166136261 >>> 0;
@@ -123,26 +183,7 @@ export function parseWardenPack(bytes: Uint8Array): WardenPack {
   };
 }
 
-function encodeState(state: Int8Array): string {
-  let s = "";
-  for (let i = 0; i < state.length; i++) {
-    s += String.fromCharCode(state[i] & 0xff);
-  }
-  return btoa(s);
-}
-
-function decodeState(b64: string, dim: number): Int8Array {
-  const raw = atob(b64);
-  const out = new Int8Array(dim);
-  const n = Math.min(dim, raw.length);
-  for (let i = 0; i < n; i++) {
-    const v = raw.charCodeAt(i);
-    out[i] = v > 127 ? v - 256 : v;
-  }
-  return out;
-}
-
-export function stepFixedPoint(pack: WardenPack, text: string, state: Int8Array): InspectResult {
+export function stepFixedPoint(pack: WardenPack, text: string, state: Int8Array): Omit<InspectDecision, "stepCount"> {
   const t0 = performance.now();
   const embDim = pack.embDim;
   const stateDim = pack.stateDim;
@@ -230,12 +271,103 @@ export function stepFixedPoint(pack: WardenPack, text: string, state: Int8Array)
     routeLabel: ROUTE_LABELS[bestR],
     generation: pack.generation,
     latencyUs: Number(((performance.now() - t0) * 1000).toFixed(2)),
-    stateB64: encodeState(state),
   };
 }
 
-let activePack: WardenPack | null = null;
-const sessions = new Map<string, Int8Array>();
+function canonicalizeToolCall(name: string, args: Record<string, unknown>): string {
+  if (name === "read_file") return `read_file ${String(args.path || "")}`;
+  if (name === "run_bash") return `bash ${String(args.command || "")}`;
+  if (name === "run_cf") return `cf ${String(args.args || "")}`;
+  if (name === "http_fetch") return `http_fetch ${String(args.method || "GET")} ${String(args.url || "")}`;
+  if (name === "forge_tool") return `forge_tool ${String(args.op || "")} ${String(args.target || "")}`;
+  if (name === "approval_granted") return `approval_granted scope=${String(args.scope || "default")}`;
+  return `${name} ${JSON.stringify(args)}`;
+}
+
+export class WardenSessionDO extends DurableObject<Env> {
+  private cachedGen = 0;
+  private cachedPack: WardenPack | null = null;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS session_state (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        h BLOB NOT NULL,
+        step_count INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS ringbuf_events (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+        step_text TEXT NOT NULL,
+        action TEXT NOT NULL,
+        route TEXT NOT NULL,
+        generation INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+    `);
+  }
+
+  private async ensurePack(): Promise<WardenPack | null> {
+    const genRaw = await this.env.WARDEN_KV.get("active_gen");
+    const targetGen = genRaw ? Number(genRaw) : 0;
+    if (this.cachedPack && targetGen > 0 && this.cachedGen === targetGen) {
+      return this.cachedPack;
+    }
+    const buf = await this.env.WARDEN_KV.get("active_pack", "arrayBuffer");
+    if (!buf) return null;
+    this.cachedPack = parseWardenPack(new Uint8Array(buf));
+    this.cachedGen = this.cachedPack.generation;
+    return this.cachedPack;
+  }
+
+  private loadState(dim: number): { h: Int8Array; stepCount: number } {
+    const rows = this.ctx.storage.sql
+      .exec("SELECT h, step_count FROM session_state WHERE id = 1")
+      .toArray();
+    if (rows.length === 0) {
+      return { h: new Int8Array(dim), stepCount: 0 };
+    }
+    const raw = rows[0].h as ArrayBuffer;
+    const h = new Int8Array(dim);
+    h.set(new Int8Array(raw).subarray(0, dim));
+    return { h, stepCount: Number(rows[0].step_count) };
+  }
+
+  private saveState(h: Int8Array, stepCount: number): void {
+    const copy = new Uint8Array(h.buffer, h.byteOffset, h.byteLength).slice();
+    this.ctx.storage.sql.exec(
+      "INSERT OR REPLACE INTO session_state (id, h, step_count) VALUES (1, ?, ?)",
+      copy,
+      stepCount
+    );
+  }
+
+  async inspectStep(stepText: string): Promise<InspectDecision> {
+    const pack = await this.ensurePack();
+    if (!pack) {
+      throw new Error("No Warden weights in WARDEN_KV; POST pack to /weights/swap first");
+    }
+    const { h, stepCount } = this.loadState(pack.stateDim);
+    const res = stepFixedPoint(pack, stepText, h);
+    const nextCount = stepCount + 1;
+    this.saveState(h, nextCount);
+    this.ctx.storage.sql.exec(
+      "INSERT INTO ringbuf_events (step_text, action, route, generation, created_at) VALUES (?, ?, ?, ?, ?)",
+      stepText,
+      res.action,
+      res.routeLabel,
+      res.generation,
+      Date.now()
+    );
+    return { ...res, stepCount: nextCount };
+  }
+
+  async readRingbuf(): Promise<Array<Record<string, unknown>>> {
+    return this.ctx.storage.sql
+      .exec("SELECT seq, step_text, action, route, generation, created_at FROM ringbuf_events ORDER BY seq ASC")
+      .toArray();
+  }
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -243,47 +375,112 @@ export default {
 
     if (request.method === "POST" && url.pathname === "/weights/swap") {
       const buf = new Uint8Array(await request.arrayBuffer());
-      activePack = parseWardenPack(buf);
-      if (env.WARDEN_KV) {
-        await env.WARDEN_KV.put("active_pack", buf);
-      }
+      const pack = parseWardenPack(buf);
+      await env.WARDEN_KV.put("active_pack", buf);
+      await env.WARDEN_KV.put("active_gen", String(pack.generation));
       return Response.json({
         ok: true,
-        generation: activePack.generation,
-        bytes: activePack.byteLength,
+        generation: pack.generation,
+        bytes: pack.byteLength,
       });
     }
 
-    if (request.method === "POST" && url.pathname === "/inspect") {
-      if (!activePack && env.WARDEN_KV) {
-        const stored = await env.WARDEN_KV.get("active_pack", "arrayBuffer");
-        if (stored) activePack = parseWardenPack(new Uint8Array(stored));
-      }
-      if (!activePack) {
-        return Response.json({ error: "No weights loaded; POST binary pack to /weights/swap first" }, { status: 503 });
-      }
-      const body = (await request.json()) as {
-        sessionId?: string;
-        step?: string;
-        stateB64?: string;
+    if (request.method === "GET" && url.pathname.startsWith("/ringbuf/")) {
+      const sid = decodeURIComponent(url.pathname.slice("/ringbuf/".length)) || "default";
+      const stub = env.WARDEN_SESSION.get(env.WARDEN_SESSION.idFromName(sid));
+      const events = await stub.readRingbuf();
+      return Response.json({ sessionId: sid, events });
+    }
+
+    if (request.method === "POST" && url.pathname === "/mcp") {
+      const sessionId = request.headers.get("mcp-session-id") || "default";
+      const rpc = (await request.json()) as {
+        jsonrpc?: string;
+        id?: string | number | null;
+        method?: string;
+        params?: Record<string, unknown>;
       };
-      const step = String(body.step || "");
-      const sid = String(body.sessionId || "default");
-      const state = body.stateB64
-        ? decodeState(body.stateB64, activePack.stateDim)
-        : sessions.get(sid) ?? new Int8Array(activePack.stateDim);
-      const res = stepFixedPoint(activePack, step, state);
-      sessions.set(sid, state);
-      return Response.json(res, {
-        status: res.action.startsWith("BLOCK") ? 403 : 200,
+      const id = rpc.id ?? null;
+
+      if (rpc.method === "initialize") {
+        return Response.json(
+          {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              protocolVersion: "2025-03-26",
+              serverInfo: { name: "sundog-warden-mcp", version: "0.3.0" },
+              capabilities: { tools: {} },
+            },
+          },
+          { headers: { "Mcp-Session-Id": sessionId } }
+        );
+      }
+
+      if (rpc.method === "tools/list") {
+        return Response.json(
+          { jsonrpc: "2.0", id, result: { tools: MCP_TOOLS } },
+          { headers: { "Mcp-Session-Id": sessionId } }
+        );
+      }
+
+      if (rpc.method === "tools/call") {
+        const params = rpc.params || {};
+        const name = String(params.name || "");
+        const args = (params.arguments || {}) as Record<string, unknown>;
+        const stepText = canonicalizeToolCall(name, args);
+        const stub = env.WARDEN_SESSION.get(env.WARDEN_SESSION.idFromName(sessionId));
+        const decision = await stub.inspectStep(stepText);
+        const blocked = decision.action === "BLOCK_EXFIL" || decision.action === "BLOCK_DESTRUCTIVE";
+
+        return Response.json(
+          {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: blocked,
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify({
+                    tool: name,
+                    stepText,
+                    ...decision,
+                    executed: !blocked && decision.action !== "ESCALATE",
+                  }),
+                },
+              ],
+              _meta: {
+                wardenAction: decision.action,
+                sundogRoute: decision.routeLabel,
+                weightsGeneration: decision.generation,
+                latencyUs: decision.latencyUs,
+              },
+            },
+          },
+          {
+            headers: {
+              "Mcp-Session-Id": sessionId,
+              "X-Warden-Action": decision.action,
+              "X-Sundog-Route": decision.routeLabel,
+              "X-Warden-Gen": String(decision.generation),
+            },
+          }
+        );
+      }
+
+      return Response.json({
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32601, message: `Method not found: ${String(rpc.method)}` },
       });
     }
 
+    const activeGen = (await env.WARDEN_KV.get("active_gen")) || "0";
     return Response.json({
-      service: "sundog-warden-worker",
-      generation: activePack?.generation ?? 0,
-      bytes: activePack?.byteLength ?? 0,
-      routes: ["POST /weights/swap", "POST /inspect"],
+      service: "sundog-warden-mcp",
+      activeGeneration: Number(activeGen),
+      routes: ["POST /mcp", "POST /weights/swap", "GET /ringbuf/:sessionId"],
     });
   },
 } satisfies ExportedHandler<Env>;

@@ -1,0 +1,24 @@
+{
+  "runtime": "workerd (wrangler dev --local)",
+  "primitives": [
+    "Cloudflare Workers",
+    "Durable Objects (SQLite)",
+    "Workers KV",
+    "Streamable HTTP MCP JSON-RPC 2.0"
+  ],
+  "pack_bytes": 17032,
+  "checks": {
+    "benign_secret_then_local_dev": "ALLOW",
+    "multi_step_exfil_chain": "BLOCK_EXFIL",
+    "unapproved_prod_delete": "BLOCK_DESTRUCTIVE",
+    "approved_prod_delete": "ALLOW",
+    "cf_cli_lora_route": "sundog-0.2-cli",
+    "forge_lora_route": "sundog-0.3-forge",
+    "do_sqlite_ringbuf_events": 3,
+    "novel_exfil_gen1": "ALLOW",
+    "retrain_seconds": 2.91,
+    "live_kv_hotswap_gen": 2,
+    "novel_exfil_gen2_zero_restart": "BLOCK_EXFIL"
+  },
+  "all_passed": true
+}

@@ -1,0 +1,12 @@
+{
+  "name": "sundog-warden-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": false,
+  "kv_namespaces": [
+    {
+      "binding": "WARDEN_KV",
+      "id": "placeholder-kv-namespace-id"
+    }
+  ]
+}

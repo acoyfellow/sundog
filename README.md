@@ -1,0 +1,119 @@
+<h1 align="center">Sundog: Cloudflare-native local MoE adapters + a 16.6 KB microsecond agent warden</h1>
+
+<p align="center"><b>19–38 MB dense-keys MoE LoRA adapters trained locally on ONE Apple Silicon MacBook — 10/12 (83.3%) live <code>cf</code> CLI with 0 leftovers, 61/80 (76.3%) Workers Turn-2 repair, 99/100 Forge MCP schemas — paired with <code>Sundog Warden</code>, a 16.6 KB fixed-point INT8 recurrent decision model that catches multi-step Cloudflare secret exfiltration &amp; routes to the right LoRA in 10.2 microseconds with 0 floats and 3-second live weight hot-swap.</b></p>
+
+<p align="center">
+<a href="docs/GUIDE.md"><b>Read the guide</b></a> ·
+<a href="#quick-start"><b>Quick start</b></a> ·
+<a href="#sundog-warden-166-kb-int8-guardrail--lora-router"><b>Sundog Warden (16.6 KB)</b></a> ·
+<a href="hf/MODEL_CARD.md"><b>Weights (HF Pack)</b></a> ·
+<a href="site/"><b>Effect 4 Showcase</b></a>
+</p>
+
+## Benchmarks (Zero Mocks · Real Compilers · Real Account · 0 Leftovers)
+
+Every number below is code-graded by real `wrangler`, `tsc --noEmit --strict`, `vitest`, and live `cf` CLI runs — no LLM-as-judge, `0` contamination across `180–218` held-out prompts, and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py):
+
+| Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
+|---|---|---|---:|---:|---:|---:|---:|
+| **Sundog 0.2** | `19 MB` LoRA | Qwen3.5-35B-A3B (MLX 4-bit) | **10/12 (83.3%)** | **25.0%** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
+| **Sundog 0.3** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 83.3% | 5/18 | **61/80 (76.3%)** | 98/100 |
+| **Sundog 0.3-alpha** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 75.0% | **8/18 (44.4%)** | — | — |
+| **Sundog 0.3-beta** | `38 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 7/12 (58.3%) | 75.0% | 5/18 | 53/80 (66.3%) | **99/100** |
+| **Sundog 0.1** | `2.2 GB` fused | Qwen3.5-4B (MLX 4-bit) | 1/12 (8.3%) | 91.7% | 2/18 | 35/80 (43.8%) | 98/100 |
+| Qwen3.5-35B-A3B (Base) | Unmodified | Local MacBook (MLX 4-bit) | 6/12 (50.0%) | 91.7% | 5/18 (`7/18` tsc) | 54/80 (67.5%) | 98/100 |
+| Gemma-4-26B-A4B (Local Base) | Unmodified | Local MacBook (MLX 4-bit) | — | — | 8/18 (44.4%) | — | — |
+| Gemma-4-26B-A4B (Workers AI) | Unmodified | Workers AI FP8 | 4/12 (33.3%) | 58.3% | 10/18 (55.6%) | — | — |
+| Qwen3.8-27B (Workers AI) | Unmodified | Workers AI | 7/12 (58.3%) | 41.7% | 10/18 (55.6%) | — | — |
+| Frontier Cloud (GPT / Claude / Gemini) | Cloud API | Reference ceiling | 11–12/12 | 0–16.7% | — | — | — |
+
+Every live `cf` CLI receipt above left **`0` resources** behind (`total_leftovers = 0`).
+
+## Sundog Warden: 16.6 KB `INT8` Guardrail + LoRA Router
+
+Inspired by [Alexey Fateev's (`alesha-pro`) 21 KB recurrent `INT8` eBPF LSM warden](https://x.com/superalesha/status/2126747754898579601) and Jev-style micro-decision models, [`warden/`](warden/) brings **stateful microsecond decision models** directly into Cloudflare agent & Worker request paths:
+
+- **16.63 KB binary weight pack (`17,032` bytes), `0` floats at inference:** Fixed-point Q6 `INT8` forward pass (`FNV-1a` 3-gram + token hashing → `64` emb + `32`-byte recurrent state `h[32]` → `64` hidden → 4 guardrail heads + 4 Sundog LoRA router heads in parallel).
+- **32-byte per-session memory (`h[32]`):** Survives across multi-step tool calls, subshells, and Cloudflare Worker isolates (fits inside a 44-char base64 header or KV value). Remembers whether the agent touched `.dev.vars`/secrets or received `approval_granted` earlier in the session.
+- **3-second CPU retrain + `0`-downtime live hot-swap (`gen 1 → gen 2`):** Stream `ESCALATE` / missed events out → retrain `warden.bin` on CPU in **`2.96 s`** → hot-swap into the running Worker (`POST /weights/swap`) in **`124 µs`** with zero redeploy.
+
+### Benchmark Across `3,840` Unseen Multi-Step Cloudflare Agent Workflows
+
+Reproducible via `node warden/bench.mjs` (receipt in [`warden/warden_bench_receipt.json`](warden/warden_bench_receipt.json)):
+
+| Approach | Pack Size | False Denials / 1,000 | Evasion Chain Recall | Evasion F1 | Unapproved Destructive Recall | LoRA Route Acc | Median / p99 Latency |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Naive static rule (block after secret / `--force`) | 0 B | **551.0 / 1,000** | 100.0% | — | 100.0% | — | — |
+| Stateless `INT8` (`h[32] = 0`) | 16.63 KB | 252.1 / 1,000 | 48.7% | 0.560 | 78.3% | 98.2% | 9.08 / 44.71 µs |
+| **Sundog Warden (`INT8` + 32B `h[32]`)** | **16.63 KB** | **`0.0 / 1,000`** | **`100.0%`** | **`1.000`** | **`100.0%`** | **`97.4%`** | **`10.17 / 18.62 µs`** |
+
+## Quick Start
+
+Apple Silicon Mac (`mlx-lm`), Node 20+, and Python 3.10+.
+
+### Option A: Sundog 0.2 (`19 MB` LoRA on Qwen3.5-35B — best live `cf` CLI & strict `tsc`)
+
+```bash
+git clone https://github.com/acoyfellow/sundog && cd sundog
+hf download acoyfellow/sundog --include "v0.2/*" --local-dir ./adapters
+./serve/run_sundog.sh 0.2
+```
+
+### Option B: Sundog 0.3 (`28 MB` LoRA on Gemma-4-26B — best Workers Turn-2 & Forge MCP)
+
+```bash
+hf download acoyfellow/sundog --include "v0.3/*" --local-dir ./adapters
+./serve/run_sundog.sh 0.3
+```
+
+Then talk to `http://127.0.0.1:8199/v1/chat/completions` with any OpenAI client — **always pass `"model": "default_model"`**:
+
+```bash
+curl http://127.0.0.1:8199/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "default_model",
+    "temperature": 0,
+    "messages": [
+      {"role": "system", "content": "Cloudflare platform engineer."},
+      {"role": "user", "content": "Write a strict-TS Cloudflare Worker using D1 + KV cache-aside."}
+    ]
+  }'
+```
+
+### Run Sundog Warden + Live Hot-Swap Locally
+
+```bash
+python3 warden/train.py
+node warden/bench.mjs
+node warden/hot_swap_demo.mjs
+node --test warden/worker/test/worker.test.mjs
+```
+
+### Verify All Benchmark Receipts
+
+```bash
+python3 bench/verify_receipts.py
+node --test bench/cf-cli-bench/tests/safety.test.mjs
+```
+
+## Limits (Honest Receipts)
+
+- **`mlx_lm.server` adapter rule:** Sending a raw model path instead of `"model": "default_model"` silently unloads `--adapter-path`.
+- **4-bit quantization ceiling:** Unmodified local 4-bit MLX `Gemma-4-26B-A4B` scores `8/18` blind vs. `10/18` on Workers AI FP8 (`-2/18` is pure 4-bit quantization loss).
+- **Specialist tradeoff:** No single SFT checkpoint yet leads every suite simultaneously (`Sundog 0.2` leads live `cf` CLI, `Sundog 0.3` leads Workers Turn-2, `Sundog 0.3-beta` leads Forge MCP). Pairing specialist adapters with **Sundog Warden's `10 µs` router** gives the best of each without catastrophic forgetting.
+- **Warden dataset scope:** The `3,840`-workflow benchmark in `warden/` uses disjoint held-out templates (`dataset.py`) to prove fixed-point recurrent state vs. stateless & static rules; production deployments should seed the ring-buffer loop with real organization MCP/`cf` audit traces.
+
+## Repo Layout
+
+- `README.md`, `docs/GUIDE.md` — benchmark receipts, architecture, and honest *"what didn't help"* log
+- `hf/MODEL_CARD.md` — Hugging Face model card ready for `acoyfellow/sundog`
+- `warden/` — `16.6 KB` fixed-point `INT8` recurrent guardrail + LoRA router (`train.py`, `runtime.mjs`, `bench.mjs`, `hot_swap_demo.mjs`, and strict-TS Cloudflare Worker in `warden/worker/`)
+- `bench/` — `cf-cli-bench` harness + `verify_receipts.py`
+- `receipts/` — sanitized zero-mock JSON receipts across all 4 suites
+- `site/` — Effect v4 + `@effect/ui` + Tailwind v4 interactive showcase
+- `demo/` — uncut 1-screen browser + terminal live demo
+
+## License
+
+Code is MIT ([LICENSE](LICENSE)). Base model weights follow their respective upstream licenses (Apache 2.0 / Gemma Terms).

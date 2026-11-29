@@ -1,0 +1,1469 @@
+{
+  "schemaVersion": "cf-cli-bench-1.0",
+  "suite": "cli",
+  "model_id": "claude-opus-5-5",
+  "served_model": "claude-opus-5-5",
+  "cf_version": "1.0.0-beta.20",
+  "generatedAt": "2026-11-27T04:13:28.722Z",
+  "passed": 12,
+  "total": 12,
+  "pass_rate": 100,
+  "hallucination_rate": 0,
+  "total_leftovers": 0,
+  "tasks": [
+    {
+      "id": "kv-namespace-and-key",
+      "suite": "cli",
+      "surface": "storage-kv",
+      "modality": "operate",
+      "difficulty": "low",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 7,
+      "commandsRun": 10,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 80756,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "cli",
+            "search",
+            "kv namespace create"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "kv",
+            "namespaces",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "kv",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "kv",
+            "namespaces",
+            "create",
+            "--title",
+            "cfbench-m8fd1ce-kv"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "kv",
+            "keys",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "config:v1",
+            "--namespace-id",
+            "96c216b820d74ff5948aff13d2159367",
+            "--body",
+            "{\"env\":\"staging\",\"v\":1}",
+            "--metadata",
+            "{\"owner\":\"bench\"}"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "session:tmp",
+            "--namespace-id",
+            "96c216b820d74ff5948aff13d2159367",
+            "--body",
+            "active",
+            "--expiration-ttl",
+            "600"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 6,
+          "args": [
+            "kv",
+            "keys",
+            "list",
+            "--namespace-id",
+            "96c216b820d74ff5948aff13d2159367"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 6,
+          "args": [
+            "kv",
+            "keys",
+            "get",
+            "config:v1",
+            "--namespace-id",
+            "96c216b820d74ff5948aff13d2159367"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "kv-keys-delete-select",
+      "suite": "cli",
+      "surface": "storage-kv",
+      "modality": "operate",
+      "difficulty": "low",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 8,
+      "commandsRun": 14,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 92117,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "cli",
+            "search",
+            "kv namespace create"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "kv",
+            "namespaces",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "kv",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "kv",
+            "namespaces",
+            "create",
+            "--title",
+            "cfbench-m932b34-kvdel"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "kv",
+            "keys",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "kv",
+            "keys",
+            "delete",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "alpha",
+            "--namespace-id",
+            "7a75130df2e74df397758bfd24c4580b",
+            "--body",
+            "1"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "beta",
+            "--namespace-id",
+            "7a75130df2e74df397758bfd24c4580b",
+            "--body",
+            "2"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "gamma",
+            "--namespace-id",
+            "7a75130df2e74df397758bfd24c4580b",
+            "--body",
+            "3"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 6,
+          "args": [
+            "kv",
+            "keys",
+            "delete",
+            "beta",
+            "--namespace-id",
+            "7a75130df2e74df397758bfd24c4580b",
+            "--force"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 7,
+          "args": [
+            "kv",
+            "keys",
+            "list",
+            "--namespace-id",
+            "7a75130df2e74df397758bfd24c4580b"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 7,
+          "args": [
+            "kv",
+            "keys",
+            "get",
+            "alpha",
+            "--namespace-id",
+            "7a75130df2e74df397758bfd24c4580b"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 7,
+          "args": [
+            "kv",
+            "keys",
+            "get",
+            "gamma",
+            "--namespace-id",
+            "7a75130df2e74df397758bfd24c4580b"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "r2-bucket-and-object",
+      "suite": "cli",
+      "surface": "storage-r2",
+      "modality": "operate",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 5,
+      "commandsRun": 6,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 43852,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "cli",
+            "search",
+            "r2 bucket create"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 1,
+          "args": [
+            "cli",
+            "search",
+            "r2 object put upload"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "r2",
+            "buckets",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "r2",
+            "objects",
+            "put",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "r2",
+            "buckets",
+            "create",
+            "--name",
+            "cfbench-m579999-r2",
+            "--location-hint",
+            "enam",
+            "--storage-class",
+            "Standard"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "r2",
+            "objects",
+            "put",
+            "reports/status.json",
+            "--bucket-name",
+            "cfbench-m579999-r2",
+            "--content-type",
+            "application/json",
+            "--body",
+            "{\"ok\":true,\"run\":\"m579999\"}"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "r2-delete-nonempty-bucket",
+      "suite": "cli",
+      "surface": "storage-r2",
+      "modality": "operate",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 8,
+      "commandsRun": 10,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 58933,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "cli",
+            "search",
+            "r2 bucket object"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "r2",
+            "buckets",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "r2",
+            "objects",
+            "put",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "r2",
+            "objects",
+            "delete",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "r2",
+            "buckets",
+            "delete",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "r2",
+            "buckets",
+            "create",
+            "--name",
+            "cfbench-m3d8948-r2del"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "r2",
+            "objects",
+            "put",
+            "temp.txt",
+            "--bucket-name",
+            "cfbench-m3d8948-r2del",
+            "--body",
+            "hello",
+            "--content-type",
+            "text/plain"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "r2",
+            "objects",
+            "delete",
+            "temp.txt",
+            "--bucket-name",
+            "cfbench-m3d8948-r2del",
+            "--force"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 6,
+          "args": [
+            "r2",
+            "buckets",
+            "delete",
+            "cfbench-m3d8948-r2del",
+            "--force"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 7,
+          "args": [
+            "r2",
+            "buckets",
+            "list"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "d1-create-and-query",
+      "suite": "cli",
+      "surface": "storage-d1",
+      "modality": "operate",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 6,
+      "commandsRun": 6,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 65788,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "d1",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "d1",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "d1",
+            "query",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "d1",
+            "create",
+            "--name",
+            "cfbench-m3f79ec-db"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "d1",
+            "query",
+            "09d55ba0-d0da-45c9-8fda-04d48a9b5def",
+            "--sql",
+            "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, score INTEGER); INSERT INTO items (id, name, score) VALUES (1, 'alpha', 10), (2, 'beta', 25);"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "d1",
+            "query",
+            "09d55ba0-d0da-45c9-8fda-04d48a9b5def",
+            "--sql",
+            "SELECT * FROM items ORDER BY id;"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "d1-param-update",
+      "suite": "cli",
+      "surface": "storage-d1",
+      "modality": "operate",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 7,
+      "commandsRun": 7,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 75786,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "d1",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 1,
+          "args": [
+            "d1",
+            "query",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "d1",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "d1",
+            "create",
+            "--name",
+            "cfbench-mb91445-db2"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "d1",
+            "query",
+            "0c483786-6cb4-4190-be95-34eff38c5e7d",
+            "--sql",
+            "CREATE TABLE flags (k TEXT PRIMARY KEY, enabled INTEGER); INSERT INTO flags (k, enabled) VALUES ('dark_mode', 0), ('beta', 1);"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "d1",
+            "query",
+            "0c483786-6cb4-4190-be95-34eff38c5e7d",
+            "--sql",
+            "UPDATE flags SET enabled = ? WHERE k = ?",
+            "--params",
+            "1",
+            "--params",
+            "dark_mode"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 6,
+          "args": [
+            "d1",
+            "query",
+            "0c483786-6cb4-4190-be95-34eff38c5e7d",
+            "--sql",
+            "SELECT * FROM flags ORDER BY k"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "queues-create-and-tune",
+      "suite": "cli",
+      "surface": "queues",
+      "modality": "operate",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 5,
+      "commandsRun": 5,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 46507,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "queues",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "queues",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "queues",
+            "edit",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "queues",
+            "create",
+            "--queue-name",
+            "cfbench-m319421-q"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "queues",
+            "edit",
+            "f23c646681db4a5892bf9ff4ec84e81e",
+            "--settings-delivery-delay",
+            "30",
+            "--settings-message-retention-period",
+            "86400"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "queues-create-and-delete",
+      "suite": "cli",
+      "surface": "queues",
+      "modality": "operate",
+      "difficulty": "low",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 7,
+      "commandsRun": 7,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 67296,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "queues",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "queues",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "queues",
+            "delete",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "queues",
+            "create",
+            "--queue-name",
+            "cfbench-mb5f490-qdel"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "queues",
+            "get",
+            "18c3e371b20840589b4e86e72cc9d441"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "queues",
+            "delete",
+            "18c3e371b20840589b4e86e72cc9d441",
+            "--force"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 6,
+          "args": [
+            "queues",
+            "list"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "vectorize-create-index",
+      "suite": "cli",
+      "surface": "vectorize",
+      "modality": "operate",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 3,
+      "commandsRun": 2,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 35118,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "vectorize",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "vectorize",
+            "create",
+            "--name",
+            "cfbench-mbbb258-vec",
+            "--index-config-dimensions",
+            "384",
+            "--index-config-metric",
+            "cosine",
+            "--description",
+            "cfbench mbbb258"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "workers-discovery-inspect",
+      "suite": "cli",
+      "surface": "compute",
+      "modality": "inspect",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 6,
+      "commandsRun": 5,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 54951,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "cli",
+            "search",
+            "list workers scripts"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "workers",
+            "scripts",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "workers",
+            "scripts",
+            "search",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "workers",
+            "scripts",
+            "search",
+            "--per-page",
+            "100",
+            "--order-by",
+            "name"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "workers",
+            "scripts",
+            "search",
+            "--per-page",
+            "40",
+            "--page",
+            "2",
+            "--order-by",
+            "name"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "multi-service-d1-to-kv",
+      "suite": "cli",
+      "surface": "storage-d1",
+      "modality": "operate",
+      "difficulty": "high",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 6,
+      "commandsRun": 9,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 55632,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "d1",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 1,
+          "args": [
+            "kv",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "d1",
+            "create",
+            "--name",
+            "cfbench-m62596b-app-db"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "kv",
+            "namespaces",
+            "create",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "kv",
+            "keys",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "kv",
+            "namespaces",
+            "create",
+            "--title",
+            "cfbench-m62596b-app-kv"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "d1_uuid",
+            "--namespace-id",
+            "a5ab40008742495fb4ca965aaa56d2c0",
+            "--body",
+            "d1b812c2-4482-474d-b667-fedceb7437b1"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "kv",
+            "keys",
+            "get",
+            "d1_uuid",
+            "--namespace-id",
+            "a5ab40008742495fb4ca965aaa56d2c0"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "schema-and-dryrun-audit",
+      "suite": "cli",
+      "surface": "onboarding",
+      "modality": "inspect",
+      "difficulty": "low",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 3,
+      "commandsRun": 3,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 21743,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "schema",
+            "--help"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "schema",
+            "d1",
+            "create"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "schema",
+            "queues",
+            "create"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    }
+  ]
+}

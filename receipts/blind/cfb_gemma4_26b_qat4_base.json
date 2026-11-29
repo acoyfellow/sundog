@@ -1,0 +1,758 @@
+{
+  "model_id": "gemma4_26b_qat4_base",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 8,
+  "total": 18,
+  "pass_rate": 0.4444444444444444,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1482
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 276
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 774
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1279
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 284
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 804
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(39,15): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(40,24): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(40,66): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(40,78): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(43,27): error TS18046: 'body' is of type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1335
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 268,
+            "detail": "../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(39,15): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(40,24): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(40,66): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(40,78): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zNx8sf/trial/candidate/src/index.ts(43,27): error TS18046: 'body' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 790
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1263
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 276
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 806
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(8,33): error TS2339: Property 'step' does not exist on type 'OrdersWorkflow'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(15,33): error TS2339: Property 'step' does not exist on type 'OrdersWorkflow'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(23,30): error TS2339: Property 'step' does not exist on type 'OrdersWorkflow'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(47,26): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(48,11): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(49,12): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(60,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(60,55): error TS18046: 'body' is of type 'unknown'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1764
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 363,
+            "detail": "../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(8,33): error TS2339: Property 'step' does not exist on type 'OrdersWorkflow'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(15,33): error TS2339: Property 'step' does not exist on type 'OrdersWorkflow'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(23,30): error TS2339: Property 'step' does not exist on type 'OrdersWorkflow'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(47,26): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(48,11): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(49,12): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(60,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-LpPT9R/trial/candidate/src/index.ts(60,55): error TS18046: 'body' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 1197,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 2,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mUnexpected \")\"\u001b[0m\n  \n      src/index.ts:8:65:\n  \u001b[37m      8 \u2502 ...tate.get<typeof this.state.get<any>()>(\u001b[32m)\u001b[37m || { total: 0, count: 0 };\n          \u2575                                           \u001b[32m^\u001b[0m\n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-sbHIqc/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_11-53-50_389.log\"",
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-QDteuB/trial/candidate/src/index.ts(8,66): error TS1109: Expression expected.",
+          "disallowed import: \"@cloudflare/agents\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 554,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mUnexpected \")\"\u001b[0m\n  \n      src/index.ts:8:65:\n  \u001b[37m      8 \u2502 ...tate.get<typeof this.state.get<any>()>(\u001b[32m)\u001b[37m || { total: 0, count: 0 };\n          \u2575                                           \u001b[32m^\u001b[0m\n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-sbHIqc/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_11-53-50_389.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 223,
+            "detail": "../../../../../../../../../tmp/cfb-local-QDteuB/trial/candidate/src/index.ts(8,66): error TS1109: Expression expected."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "disallowed import: \"@cloudflare/agents\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 799,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-PoQzxN/trial/candidate/src/index.ts(60,14): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-PoQzxN/trial/candidate/src/index.ts(64,29): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-PoQzxN/trial/candidate/src/index.ts(65,52): error TS18046: 'body' is of type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1767
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 262,
+            "detail": "../../../../../../../../../tmp/cfb-local-PoQzxN/trial/candidate/src/index.ts(60,14): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-PoQzxN/trial/candidate/src/index.ts(64,29): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-PoQzxN/trial/candidate/src/index.ts(65,52): error TS18046: 'body' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 830
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1690
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 250
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-6NrBLy/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"environments\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA compatibility_date is required when publishing. Add the following to your wrangler.jsonc file:\u001b[0m\n\n      ```\n      {\"compatibility_date\":\"2026-11-29\"}\n      ```\n      Or you could pass it in your terminal as `--compatibility-date 2026-11-29`\n  See \u001b[4mhttps://developers.cloudflare.com/workers/platform/compatibility-dates\u001b[0m for more information.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-6NrBLy/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_11-54-48_733.log\"",
+          "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined",
+          "config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 589,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-6NrBLy/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"environments\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA compatibility_date is required when publishing. Add the following to your wrangler.jsonc file:\u001b[0m\n\n      ```\n      {\"compatibility_date\":\"2026-11-29\"}\n      ```\n      Or you could pass it in your terminal as `--compatibility-date 2026-11-29`\n  See \u001b[4mhttps://developers.cloudflare.com/workers/platform/compatibility-dates\u001b[0m for more information.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-6NrBLy/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_11-54-48_733.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 250
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined; config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-xdtY9e/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-xdtY9e/trial/candidate/src/index.ts(2,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-xdtY9e/trial/candidate/src/index.ts(2,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1737
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 237,
+            "detail": "../../../../../../../../../tmp/cfb-local-xdtY9e/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-xdtY9e/trial/candidate/src/index.ts(2,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-xdtY9e/trial/candidate/src/index.ts(2,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1743
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 249
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1769
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 240
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1627
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 254
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 827
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(2,19): error TS7006: Parameter 'event' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(2,26): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(2,31): error TS7006: Parameter 'ctx' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(19,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(19,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(19,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1599
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 252,
+            "detail": "../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(2,19): error TS7006: Parameter 'event' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(2,26): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(2,31): error TS7006: Parameter 'ctx' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(19,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(19,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Zz2jDT/trial/candidate/src/index.ts(19,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 795
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1743
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 257
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 841
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1739
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 253
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10637,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-CnK0WR/trial/candidate/src/index.ts(49,41): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Argument of type 'string' is not assignable to parameter of type 'string[]'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1731
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 274,
+            "detail": "../../../../../../../../../tmp/cfb-local-CnK0WR/trial/candidate/src/index.ts(49,41): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Argument of type 'string' is not assignable to parameter of type 'string[]'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 826
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(15,14): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(15,34): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(22,15): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(76,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(83,15): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(115,27): error TS18046: 'e' is of type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1974
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 265,
+            "detail": "../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(15,14): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(15,34): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(22,15): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(76,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(83,15): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-UcEED0/trial/candidate/src/index.ts(115,27): error TS18046: 'e' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 888
+          }
+        ]
+      }
+    }
+  ]
+}

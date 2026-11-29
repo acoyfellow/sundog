@@ -1,0 +1,778 @@
+{
+  "model_id": "cf_gemma4_26b_v1_s200",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 5,
+  "total": 18,
+  "pass_rate": 0.2777777777777778,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1818
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 261
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 814
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(37,28): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(37,62): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(40,115): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(40,127): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(57,22): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(57,50): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(63,12): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(64,21): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(66,22): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(68,12): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(69,21): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(71,22): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(81,83): error TS2339: Property 'execute' does not exist on type 'D1PreparedStatement'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1943
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 275,
+            "detail": "../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(37,28): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(37,62): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(40,115): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(40,127): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(57,22): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(57,50): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(63,12): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(64,21): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(66,22): error TS2339: Property 'title' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(68,12): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(69,21): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(71,22): error TS2339: Property 'body' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-ZSSnb3/trial/candidate/src/index.ts(81,83): error TS2339: Property 'execute' does not exist on type 'D1PreparedStatement'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 1082,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(38,37): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(38,78): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(38,90): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(39,34): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(68,38): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1745
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 260,
+            "detail": "../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(38,37): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(38,78): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(38,90): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(39,34): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-QFAq5g/trial/candidate/src/index.ts(68,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 909
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-Lprm2z/trial/candidate/src/index.ts(19,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-Lprm2z/trial/candidate/src/index.ts(22,46): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-Lprm2z/trial/candidate/src/index.ts(23,44): error TS18046: 'body' is of type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1922
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 253,
+            "detail": "../../../../../../../../../tmp/cfb-local-Lprm2z/trial/candidate/src/index.ts(19,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-Lprm2z/trial/candidate/src/index.ts(22,46): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-Lprm2z/trial/candidate/src/index.ts(23,44): error TS18046: 'body' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 797
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(1,37): error TS2707: Generic type 'Workflow<PARAMS>' requires between 0 and 1 type arguments.\n../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(2,48): error TS2552: Cannot find name 'ExecutionCtx'. Did you mean 'ExecutionContext'?\n../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(31,20): error TS2707: Generic type 'Workflow<PARAMS>' requires between 0 and 1 type arguments.\n../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(35,48): error TS2552: Cannot find name 'ExecutionCtx'. Did you mean 'ExecutionContext'?",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1844
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 267,
+            "detail": "../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(1,37): error TS2707: Generic type 'Workflow<PARAMS>' requires between 0 and 1 type arguments.\n../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(2,48): error TS2552: Cannot find name 'ExecutionCtx'. Did you mean 'ExecutionContext'?\n../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(31,20): error TS2707: Generic type 'Workflow<PARAMS>' requires between 0 and 1 type arguments.\n../../../../../../../../../tmp/cfb-local-fPaFFS/trial/candidate/src/index.ts(35,48): error TS2552: Cannot find name 'ExecutionCtx'. Did you mean 'ExecutionContext'?"
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 797,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 2 errors:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"@cloudflare/agents\"\u001b[0m\n  \n      src/index.ts:1:36:\n  \u001b[37m      1 \u2502 import { Agent, AgentRequest } from \u001b[32m\"@cloudflare/agents\"\u001b[37m;\n          \u2575                                     \u001b[32m~~~~~~~~~~~~~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"@cloudflare/agents/router\"\u001b[0m\n  \n      src/index.ts:2:34:\n  \u001b[37m      2 \u2502 import { routeAgentRequest } from \u001b[32m\"@cloudflare/agents/router\"\u001b[37m;\n          \u2575                                   \u001b[32m~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-lQ8Zee/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-04-01_189.log\"",
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(1,37): error TS2307: Cannot find module '@cloudflare/agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(2,35): error TS2307: Cannot find module '@cloudflare/agents/router' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(14,28): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(17,14): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(25,26): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(30,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(39,38): error TS2304: Cannot find name 'Env'.",
+          "disallowed import: \"@cloudflare/agents\" is not in the task allowlist",
+          "disallowed import: \"@cloudflare/agents/router\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 578,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 2 errors:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"@cloudflare/agents\"\u001b[0m\n  \n      src/index.ts:1:36:\n  \u001b[37m      1 \u2502 import { Agent, AgentRequest } from \u001b[32m\"@cloudflare/agents\"\u001b[37m;\n          \u2575                                     \u001b[32m~~~~~~~~~~~~~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"@cloudflare/agents/router\"\u001b[0m\n  \n      src/index.ts:2:34:\n  \u001b[37m      2 \u2502 import { routeAgentRequest } from \u001b[32m\"@cloudflare/agents/router\"\u001b[37m;\n          \u2575                                   \u001b[32m~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-lQ8Zee/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-04-01_189.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 264,
+            "detail": "../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(1,37): error TS2307: Cannot find module '@cloudflare/agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(2,35): error TS2307: Cannot find module '@cloudflare/agents/router' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(14,28): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(17,14): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(25,26): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(30,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-Fy1v7Q/trial/candidate/src/index.ts(39,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "disallowed import: \"@cloudflare/agents\" is not in the task allowlist; disallowed import: \"@cloudflare/agents/router\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 809,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(14,28): error TS2339: Property 'keys' does not exist on type 'R2Objects'.\n  Property 'keys' does not exist on type '{ objects: R2Object[]; delimitedPrefixes: string[]; } & { truncated: true; cursor: string; }'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(14,43): error TS2339: Property 'keys' does not exist on type 'R2Objects'.\n  Property 'keys' does not exist on type '{ objects: R2Object[]; delimitedPrefixes: string[]; } & { truncated: true; cursor: string; }'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(14,53): error TS7006: Parameter 'k' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(44,24): error TS2339: Property 'value' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(48,67): error TS2339: Property 'value' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(49,47): error TS2339: Property 'value' does not exist on type '{}'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1642
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 297,
+            "detail": "../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(14,28): error TS2339: Property 'keys' does not exist on type 'R2Objects'.\n  Property 'keys' does not exist on type '{ objects: R2Object[]; delimitedPrefixes: string[]; } & { truncated: true; cursor: string; }'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(14,43): error TS2339: Property 'keys' does not exist on type 'R2Objects'.\n  Property 'keys' does not exist on type '{ objects: R2Object[]; delimitedPrefixes: string[]; } & { truncated: true; cursor: string; }'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(14,53): error TS7006: Parameter 'k' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(44,24): error TS2339: Property 'value' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(48,67): error TS2339: Property 'value' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-50Jj96/trial/candidate/src/index.ts(49,47): error TS2339: Property 'value' does not exist on type '{}'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 818,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1778
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 249
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined",
+          "config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1775
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 248
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined; config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1751
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 254
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1608
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 255
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": false,
+      "composite": 0,
+      "turns": 1,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1974
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 254
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1762
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 267
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 853
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-sC63TO/trial/candidate/src/index.ts(20,61): error TS2551: Property 'toISOString' does not exist on type 'number'. Did you mean 'toString'?",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1987
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 275,
+            "detail": "../../../../../../../../../tmp/cfb-local-sC63TO/trial/candidate/src/index.ts(20,61): error TS2551: Property 'toISOString' does not exist on type 'number'. Did you mean 'toString'?"
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 835,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-Kb6bZa/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2358
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 259,
+            "detail": "../../../../../../../../../tmp/cfb-local-Kb6bZa/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 843
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 1,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-Z2h9Hj/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-07-33_148.log\"",
+          "typecheck failed: error TS18003: No inputs were found in config file '/tmp/cfb-local-kTYe0x/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 589,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-Z2h9Hj/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-07-33_148.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 174,
+            "detail": "error TS18003: No inputs were found in config file '/tmp/cfb-local-kTYe0x/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10750,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-oIiv6G/trial/candidate/src/index.ts(34,63): error TS2353: Object literal may only specify known properties, and 'type' does not exist in type 'KVNamespacePutOptions'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1924
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 283,
+            "detail": "../../../../../../../../../tmp/cfb-local-oIiv6G/trial/candidate/src/index.ts(34,63): error TS2353: Object literal may only specify known properties, and 'type' does not exist in type 'KVNamespacePutOptions'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 829
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(20,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(21,86): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(22,88): error TS2339: Property 'lastID' does not exist on type 'D1Result<Record<string, unknown>>'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(65,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(66,89): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(67,17): error TS2339: Property 'changes' does not exist on type 'D1Result<Record<string, unknown>>'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(86,15): error TS2339: Property 'changes' does not exist on type 'D1Result<Record<string, unknown>>'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1677
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 258,
+            "detail": "../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(20,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(21,86): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(22,88): error TS2339: Property 'lastID' does not exist on type 'D1Result<Record<string, unknown>>'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(65,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(66,89): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(67,17): error TS2339: Property 'changes' does not exist on type 'D1Result<Record<string, unknown>>'.\n../../../../../../../../../tmp/cfb-local-2yBicH/trial/candidate/src/index.ts(86,15): error TS2339: Property 'changes' does not exist on type 'D1Result<Record<string, unknown>>'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 815,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    }
+  ]
+}

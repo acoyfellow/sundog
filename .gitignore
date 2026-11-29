@@ -1,0 +1,11 @@
+.DS_Store
+.local/
+models/
+adapters/
+node_modules/
+site/dist/
+warden/worker/.wrangler/
+warden/worker/node_modules/
+__pycache__/
+*.pyc
+.venv/

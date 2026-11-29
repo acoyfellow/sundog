@@ -1,0 +1,724 @@
+{
+  "model_id": "wai_qwen38_27b",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 10,
+  "total": 18,
+  "pass_rate": 0.5555555555555556,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1595
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 232
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 767
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1600
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 270
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 780
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-NE6irK/trial/candidate/src/index.ts(44,24): error TS2365: Operator '+' cannot be applied to types '{}' and 'number'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1522
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 239,
+            "detail": "../../../../../../../../../tmp/cfb-local-NE6irK/trial/candidate/src/index.ts(44,24): error TS2365: Operator '+' cannot be applied to types '{}' and 'number'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 761
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-cIqwp9/trial/candidate/src/index.ts(31,18): error TS2554: Expected 2 arguments, but got 1.\n../../../../../../../../../tmp/cfb-local-cIqwp9/trial/candidate/src/index.ts(39,18): error TS2554: Expected 2 arguments, but got 1."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1478
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 247,
+            "detail": "../../../../../../../../../tmp/cfb-local-cIqwp9/trial/candidate/src/index.ts(31,18): error TS2554: Expected 2 arguments, but got 1.\n../../../../../../../../../tmp/cfb-local-cIqwp9/trial/candidate/src/index.ts(39,18): error TS2554: Expected 2 arguments, but got 1."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 766
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-uAkgQC/trial/candidate/src/index.ts(1,10): error TS2305: Module '\"cloudflare:workers\"' has no exported member 'Workflow'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1609
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 257,
+            "detail": "../../../../../../../../../tmp/cfb-local-uAkgQC/trial/candidate/src/index.ts(1,10): error TS2305: Module '\"cloudflare:workers\"' has no exported member 'Workflow'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 749,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"agents\"\u001b[0m\n  \n      src/index.ts:1:41:\n  \u001b[37m      1 \u2502 import { Agent, routeAgentRequest } from \u001b[32m\"agents\"\u001b[37m;\n          \u2575                                          \u001b[32m~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-TsgYUE/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-29-12_134.log\"",
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(1,42): error TS2307: Cannot find module 'agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(11,10): error TS2339: Property 'initialState' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(37,26): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(40,12): error TS2339: Property 'setState' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(49,26): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(57,12): error TS2339: Property 'setState' does not exist on type 'Tally'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 612,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"agents\"\u001b[0m\n  \n      src/index.ts:1:41:\n  \u001b[37m      1 \u2502 import { Agent, routeAgentRequest } from \u001b[32m\"agents\"\u001b[37m;\n          \u2575                                          \u001b[32m~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-TsgYUE/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-29-12_134.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 252,
+            "detail": "../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(1,42): error TS2307: Cannot find module 'agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(11,10): error TS2339: Property 'initialState' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(37,26): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(40,12): error TS2339: Property 'setState' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(49,26): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-35sGAR/trial/candidate/src/index.ts(57,12): error TS2339: Property 'setState' does not exist on type 'Tally'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 776,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1443
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 254
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 772
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2182
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 254
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1599
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 239
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1534
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 240
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-smyPWQ/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"nodejs_compat\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA compatibility_date is required when publishing. Add the following to your wrangler.jsonc file:\u001b[0m\n\n      ```\n      {\"compatibility_date\":\"2026-11-28\"}\n      ```\n      Or you could pass it in your terminal as `--compatibility-date 2026-11-28`\n  See \u001b[4mhttps://developers.cloudflare.com/workers/platform/compatibility-dates\u001b[0m for more information.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-smyPWQ/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-30-41_940.log\""
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 538,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-smyPWQ/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"nodejs_compat\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA compatibility_date is required when publishing. Add the following to your wrangler.jsonc file:\u001b[0m\n\n      ```\n      {\"compatibility_date\":\"2026-11-28\"}\n      ```\n      Or you could pass it in your terminal as `--compatibility-date 2026-11-28`\n  See \u001b[4mhttps://developers.cloudflare.com/workers/platform/compatibility-dates\u001b[0m for more information.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-smyPWQ/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-30-41_940.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 259
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1519
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 256
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-6alkoI/trial/candidate/src/index.ts(2,17): error TS2707: Generic type 'Queue<Body>' requires between 0 and 1 type arguments.\n../../../../../../../../../tmp/cfb-local-6alkoI/trial/candidate/src/index.ts(46,9): error TS2322: Type '(batch: MessageBatch<OrderMessage>, env: Env) => Promise<void>' is not assignable to type 'ExportedHandlerQueueHandler<Env, unknown, unknown>'.\n  Types of parameters 'batch' and 'batch' are incompatible.\n    Type 'MessageBatch<unknown>' is not assignable to type 'MessageBatch<OrderMessage>'.\n      Type 'unknown' is not assignable to type 'OrderMessage'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1413
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 255,
+            "detail": "../../../../../../../../../tmp/cfb-local-6alkoI/trial/candidate/src/index.ts(2,17): error TS2707: Generic type 'Queue<Body>' requires between 0 and 1 type arguments.\n../../../../../../../../../tmp/cfb-local-6alkoI/trial/candidate/src/index.ts(46,9): error TS2322: Type '(batch: MessageBatch<OrderMessage>, env: Env) => Promise<void>' is not assignable to type 'ExportedHandlerQueueHandler<Env, unknown, unknown>'.\n  Types of parameters 'batch' and 'batch' are incompatible.\n    Type 'MessageBatch<unknown>' is not assignable to type 'MessageBatch<OrderMessage>'.\n      Type 'unknown' is not assignable to type 'OrderMessage'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 763
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-giiiYr/trial/candidate/src/index.ts(39,38): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string | Date'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1560
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 269,
+            "detail": "../../../../../../../../../tmp/cfb-local-giiiYr/trial/candidate/src/index.ts(39,38): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string | Date'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 745
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1576
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 299
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1101
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 0,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "dispatch crashed: fetch failed"
+        ],
+        "hallucinated": false
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1595
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 261
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 801
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1745
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 242
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 766
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "mlx": {
+    "title": "1-Command Apple Silicon MLX Server + Interactive Live Demo",
+    "code": "./scripts/run_cf_local.sh\n\nnode demo/all_cf_demo.mjs fullstack_browser\nnode demo/all_cf_demo.mjs cli_live"
+  },
+  "openai": {
+    "title": "Point any OpenAI-compatible client (Pi, Cursor, OpenCode, curl) at :8199",
+    "code": "curl http://127.0.0.1:8199/v1/chat/completions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"model\": \"default_model\",\n    \"temperature\": 0,\n    \"messages\": [\n      {\"role\": \"system\", \"content\": \"Cloudflare platform engineer.\"},\n      {\"role\": \"user\", \"content\": \"Write a strict-TS Cloudflare Worker using D1 + KV cache-aside.\"}\n    ]\n  }'"
+  },
+  "peft": {
+    "title": "Workers AI LoRA Format Target (standard PEFT safetensors < 300 MB, r <= 32)",
+    "code": "npx wrangler ai finetune create <workers-ai-base-model> sundog-0-3 ./peft-adapter\n\nconst out = await env.AI.run(\"<workers-ai-base-model>\", {\n  lora: \"sundog-0-3\",\n  messages: [{ role: \"user\", content: \"Inspect D1 and KV bindings\" }]\n});"
+  },
+  "repro": {
+    "title": "Reproduce all zero-mock code-graded suites locally",
+    "code": "node cf-cli-bench/src/runner.mjs \\\n  --model-id cf35b_a3b_v3 \\\n  --endpoint http://127.0.0.1:8199/v1/chat/completions \\\n  --served-model default_model \\\n  --protocol openai \\\n  --out cf-cli-bench/results/cf35b_a3b_v3.json\n\nBENCH_SANDBOX_URL=http://127.0.0.1:8198/exec \\\n  tsx scripts/eval_cfb.ts \\\n  --endpoint http://127.0.0.1:8199/v1/chat/completions \\\n  --model-id cf35b_a3b_v3 \\\n  --served-model default_model \\\n  --out receipts/backwards/cfb_cf35b_v3.json"
+  }
+}

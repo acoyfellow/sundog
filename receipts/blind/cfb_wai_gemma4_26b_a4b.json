@@ -1,0 +1,755 @@
+{
+  "model_id": "wai_gemma4_26b_a4b",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 10,
+  "total": 18,
+  "pass_rate": 0.5555555555555556,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1680
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 285
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 785
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1683
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 261
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1006
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1471
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 252
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 759
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": true,
+      "composite": 1,
+      "turns": 6,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1557
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 245
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 765
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1448
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 263
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 777,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"@cloudflare/agents\"\u001b[0m\n  \n      src/index.ts:1:41:\n  \u001b[37m      1 \u2502 import { Agent, routeAgentRequest } from \u001b[32m\"@cloudflare/agents\"\u001b[37m;\n          \u2575                                          \u001b[32m~~~~~~~~~~~~~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-LKL7EY/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-12-19_465.log\"",
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-3Q5jiq/trial/candidate/src/index.ts(1,42): error TS2307: Cannot find module '@cloudflare/agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-3Q5jiq/trial/candidate/src/index.ts(6,24): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-3Q5jiq/trial/candidate/src/index.ts(19,30): error TS2339: Property 'amount' does not exist on type '{}'.",
+          "disallowed import: \"@cloudflare/agents\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 558,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"@cloudflare/agents\"\u001b[0m\n  \n      src/index.ts:1:41:\n  \u001b[37m      1 \u2502 import { Agent, routeAgentRequest } from \u001b[32m\"@cloudflare/agents\"\u001b[37m;\n          \u2575                                          \u001b[32m~~~~~~~~~~~~~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-LKL7EY/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-12-19_465.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 250,
+            "detail": "../../../../../../../../../tmp/cfb-local-3Q5jiq/trial/candidate/src/index.ts(1,42): error TS2307: Cannot find module '@cloudflare/agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-3Q5jiq/trial/candidate/src/index.ts(6,24): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-3Q5jiq/trial/candidate/src/index.ts(19,30): error TS2339: Property 'amount' does not exist on type '{}'."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "disallowed import: \"@cloudflare/agents\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 766,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 4140
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 248
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 760
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1511
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 246
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false,
+          "configOk": false
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/src/index.ts(2,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/src/index.ts(2,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/tests/env.test.ts(9,31): error TS2307: Cannot find module './src/index.ts' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/tests/env.test.ts(21,31): error TS2307: Cannot find module './src/index.ts' or its corresponding type declarations.",
+          "hallucinated binding: env.ENVIRONMENT is not in the task allowlist",
+          "disallowed import: \"vitest\" is not in the task allowlist",
+          "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined",
+          "config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+        ],
+        "hallucinated": true,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1657
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 309,
+            "detail": "../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/src/index.ts(2,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/src/index.ts(2,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/tests/env.test.ts(9,31): error TS2307: Cannot find module './src/index.ts' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-9TV540/trial/candidate/tests/env.test.ts(21,31): error TS2307: Cannot find module './src/index.ts' or its corresponding type declarations."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "hallucinated binding: env.ENVIRONMENT is not in the task allowlist; disallowed import: \"vitest\" is not in the task allowlist"
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined; config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1501
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 287
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": false,
+      "composite": 0,
+      "turns": 4,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mThe entrypoint ../../../../../../../../../tmp/cfb-local-4EFEEt/trial/candidate/src/index.ts has exports like an ES Module, but hasn't defined a default export like a module worker normally would. Building the worker using \"service-worker\" format...\u001b[0m\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b[0m\n\n  You can use Durable Objects defined in other Workers by specifying a `script_name` in your wrangler.jsonc file, where `script_name` is the name of the Worker that implements that Durable Object. For example:\n  { name = COUNTER, class_name = Counter } ==> { name = COUNTER, class_name = Counter, script_name = counter-worker }\n  Alternatively, migrate your worker to ES Module syntax to implement a Durable Object in this Worker:\n  \u001b[4mhttps://developers.cloudflare.com/workers/learning/migrating-to-module-workers/\u001b[0m\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-4EFEEt/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-14-30_688.log\"",
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'state' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(2,22): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(3,10): error TS2339: Property 'state' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(6,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(7,28): error TS2339: Property 'state' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(9,16): error TS2339: Property 'state' does not exist on type 'Counter'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 593,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mThe entrypoint ../../../../../../../../../tmp/cfb-local-4EFEEt/trial/candidate/src/index.ts has exports like an ES Module, but hasn't defined a default export like a module worker normally would. Building the worker using \"service-worker\" format...\u001b[0m\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b[0m\n\n  You can use Durable Objects defined in other Workers by specifying a `script_name` in your wrangler.jsonc file, where `script_name` is the name of the Worker that implements that Durable Object. For example:\n  { name = COUNTER, class_name = Counter } ==> { name = COUNTER, class_name = Counter, script_name = counter-worker }\n  Alternatively, migrate your worker to ES Module syntax to implement a Durable Object in this Worker:\n  \u001b[4mhttps://developers.cloudflare.com/workers/learning/migrating-to-module-workers/\u001b[0m\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-4EFEEt/Library/Preferences/.wrangler/logs/wrangler-2026-11-28_17-14-30_688.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 237,
+            "detail": "../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'state' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(2,22): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(3,10): error TS2339: Property 'state' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(6,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(7,28): error TS2339: Property 'state' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-Z8Xjct/trial/candidate/src/index.ts(9,16): error TS2339: Property 'state' does not exist on type 'Counter'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": false,
+      "composite": 0,
+      "turns": 4,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-uhBzqU/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-uhBzqU/trial/candidate/src/index.ts(2,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-uhBzqU/trial/candidate/src/index.ts(2,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1567
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 251,
+            "detail": "../../../../../../../../../tmp/cfb-local-uhBzqU/trial/candidate/src/index.ts(2,15): error TS7006: Parameter 'request' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-uhBzqU/trial/candidate/src/index.ts(2,24): error TS7006: Parameter 'env' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-uhBzqU/trial/candidate/src/index.ts(2,29): error TS7006: Parameter 'ctx' implicitly has an 'any' type."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1627
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 249
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 747
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-fg8ytX/trial/candidate/src/index.ts(9,27): error TS2358: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1561
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 236,
+            "detail": "../../../../../../../../../tmp/cfb-local-fg8ytX/trial/candidate/src/index.ts(9,27): error TS2358: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 738
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1650
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 230
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 755
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1574
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 250
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10628,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1567
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 259
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 812
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(21,34): error TS2339: Property 'name' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(28,22): error TS2339: Property 'name' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(85,39): error TS18048: 'body' is possibly 'undefined'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(85,44): error TS2339: Property 'done' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(92,19): error TS18048: 'body' is possibly 'undefined'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(92,24): error TS2339: Property 'done' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(121,51): error TS18046: 'e' is of type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1347
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 253,
+            "detail": "../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(21,34): error TS2339: Property 'name' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(28,22): error TS2339: Property 'name' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(85,39): error TS18048: 'body' is possibly 'undefined'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(85,44): error TS2339: Property 'done' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(92,19): error TS18048: 'body' is possibly 'undefined'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(92,24): error TS2339: Property 'done' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-0tp8WO/trial/candidate/src/index.ts(121,51): error TS18046: 'e' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 770
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "cf-local-model-showcase",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist"
+  }
+}

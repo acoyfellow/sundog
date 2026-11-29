@@ -1,0 +1,770 @@
+{
+  "model_id": "B8_qwen35_35b_a3b",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 5,
+  "total": 18,
+  "pass_rate": 0.2777777777777778,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1559
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 265
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 820
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(41,56): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(45,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(45,50): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(52,13): error TS2339: Property 'title' does not exist on type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(52,20): error TS2339: Property 'body' does not exist on type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(79,39): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(89,47): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(115,68): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(127,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(127,50): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(134,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(134,49): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(155,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(157,19): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(160,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(162,19): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(196,50): error TS2304: Cannot find name 'Env'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1403
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 271,
+            "detail": "../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(41,56): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(45,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(45,50): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(52,13): error TS2339: Property 'title' does not exist on type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(52,20): error TS2339: Property 'body' does not exist on type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(79,39): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(89,47): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(115,68): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(127,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(127,50): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(134,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(134,49): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(155,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(157,19): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(160,16): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(162,19): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-8mn26A/trial/candidate/src/index.ts(196,50): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 832,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(3,30): error TS1361: 'DurableObject' cannot be used as a value because it was imported using 'import type'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(7,5): error TS2554: Expected 2 arguments, but got 1.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(9,5): error TS2322: Type 'Promise<unknown>' is not assignable to type 'number'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(52,33): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(53,32): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(75,16): error TS2339: Property 'storage' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(84,31): error TS2339: Property 'storage' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(93,16): error TS2339: Property 'storage' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(114,25): error TS2339: Property 'handleRequest' does not exist on type 'DurableObjectStub<undefined>'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1408
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 289,
+            "detail": "../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(3,30): error TS1361: 'DurableObject' cannot be used as a value because it was imported using 'import type'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(7,5): error TS2554: Expected 2 arguments, but got 1.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(9,5): error TS2322: Type 'Promise<unknown>' is not assignable to type 'number'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(52,33): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(53,32): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(75,16): error TS2339: Property 'storage' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(84,31): error TS2339: Property 'storage' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(93,16): error TS2339: Property 'storage' does not exist on type 'Counter'.\n../../../../../../../../../tmp/cfb-local-K0dK1H/trial/candidate/src/index.ts(114,25): error TS2339: Property 'handleRequest' does not exist on type 'DurableObjectStub<undefined>'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 800,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-NLUPTK/trial/candidate/src/index.ts(17,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-NLUPTK/trial/candidate/src/index.ts(23,46): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-NLUPTK/trial/candidate/src/index.ts(24,58): error TS18046: 'body' is of type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1496
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 251,
+            "detail": "../../../../../../../../../tmp/cfb-local-NLUPTK/trial/candidate/src/index.ts(17,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-NLUPTK/trial/candidate/src/index.ts(23,46): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-NLUPTK/trial/candidate/src/index.ts(24,58): error TS18046: 'body' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 827
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(4,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(14,28): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(14,43): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(21,28): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(43,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(43,55): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/ordersWorkflow.ts(1,10): error TS2305: Module '\"cloudflare:workers\"' has no exported member 'step'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1453
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 270,
+            "detail": "../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(4,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(14,28): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(14,43): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(21,28): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(43,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/index.ts(43,55): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-ymYAEA/trial/candidate/src/ordersWorkflow.ts(1,10): error TS2305: Module '\"cloudflare:workers\"' has no exported member 'step'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 821,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(1,42): error TS2307: Cannot find module 'cloudflare:agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(21,24): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(30,14): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(31,14): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(33,58): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(33,83): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(46,56): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(46,81): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(53,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(54,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(66,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(69,29): error TS2304: Cannot find name 'Env'.",
+          "disallowed import: \"cloudflare:agents\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1412
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 267,
+            "detail": "../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(1,42): error TS2307: Cannot find module 'cloudflare:agents' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(21,24): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(30,14): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(31,14): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(33,58): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(33,83): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(46,56): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(46,81): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(53,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(54,12): error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(66,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-oxgXIM/trial/candidate/src/index.ts(69,29): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "disallowed import: \"cloudflare:agents\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 812,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-zLYYZb/trial/candidate/src/index.ts(31,22): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zLYYZb/trial/candidate/src/index.ts(37,25): error TS18046: 'body' is of type 'unknown'.",
+          "disallowed import: \"@cloudflare/workers-types\" is not in the task allowlist"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1441
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 340,
+            "detail": "../../../../../../../../../tmp/cfb-local-zLYYZb/trial/candidate/src/index.ts(31,22): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-zLYYZb/trial/candidate/src/index.ts(37,25): error TS18046: 'body' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "disallowed import: \"@cloudflare/workers-types\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 825
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1445
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 244
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1294
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 247
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1317
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 248
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1542
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 283
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": false,
+      "composite": 0,
+      "turns": 2,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1496
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 252
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(12,41): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(27,53): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(31,30): error TS2339: Property 'id' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(31,61): error TS2339: Property 'value' does not exist on type '{}'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1572
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 268,
+            "detail": "../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(12,41): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(27,53): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(31,30): error TS2339: Property 'id' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-hLP2bE/trial/candidate/src/index.ts(31,61): error TS2339: Property 'value' does not exist on type '{}'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 836
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 5,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-fGyCo1/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-fGyCo1/trial/candidate/src/index.ts(22,57): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1476
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 260,
+            "detail": "../../../../../../../../../tmp/cfb-local-fGyCo1/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-fGyCo1/trial/candidate/src/index.ts(22,57): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 800
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-ALeqwU/trial/candidate/src/index.ts(2,60): error TS1064: The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<Response>'?"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1407
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 319,
+            "detail": "../../../../../../../../../tmp/cfb-local-ALeqwU/trial/candidate/src/index.ts(2,60): error TS1064: The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<Response>'?"
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 859
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1714
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 311
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10643,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-PgXpyj/trial/candidate/src/index.ts(29,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-PgXpyj/trial/candidate/src/index.ts(35,17): error TS18046: 'body' is of type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1561
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 284,
+            "detail": "../../../../../../../../../tmp/cfb-local-PgXpyj/trial/candidate/src/index.ts(29,13): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-PgXpyj/trial/candidate/src/index.ts(35,17): error TS18046: 'body' is of type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 855
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(25,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(25,47): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(35,17): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(41,17): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(106,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(116,17): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(131,15): error TS18047: 'updatedItem' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(132,17): error TS18047: 'updatedItem' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(133,25): error TS18047: 'updatedItem' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(134,23): error TS18047: 'updatedItem' is possibly 'null'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1306
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 269,
+            "detail": "../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(25,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(25,47): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(35,17): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(41,17): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(106,20): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(116,17): error TS18046: 'body' is of type 'unknown'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(131,15): error TS18047: 'updatedItem' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(132,17): error TS18047: 'updatedItem' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(133,25): error TS18047: 'updatedItem' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-bcx0Q2/trial/candidate/src/index.ts(134,23): error TS18047: 'updatedItem' is possibly 'null'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 857,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,774 @@
+{
+  "model_id": "cf35b_a3b_v3_s150",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 6,
+  "total": 18,
+  "pass_rate": 0.3333333333333333,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1911
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 262
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 793
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2097
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 260
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1163
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-o8XOfl/trial/candidate/src/index.ts(3,44): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-o8XOfl/trial/candidate/src/index.ts(31,40): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-o8XOfl/trial/candidate/src/index.ts(53,34): error TS2304: Cannot find name 'Env'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1990
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 271,
+            "detail": "../../../../../../../../../tmp/cfb-local-o8XOfl/trial/candidate/src/index.ts(3,44): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-o8XOfl/trial/candidate/src/index.ts(31,40): error TS2339: Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/cfb-local-o8XOfl/trial/candidate/src/index.ts(53,34): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 857,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1725
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 280
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 793,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-1ulXNU/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-15-39_167.log\"",
+          "typecheck failed: error TS18003: No inputs were found in config file '/tmp/cfb-local-UILv3Q/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 608,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-1ulXNU/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-15-39_167.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 163,
+            "detail": "error TS18003: No inputs were found in config file '/tmp/cfb-local-UILv3Q/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 845,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-cuTaz0/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-15-51_119.log\"",
+          "typecheck failed: error TS18003: No inputs were found in config file '/tmp/cfb-local-Wqqekz/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 547,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-cuTaz0/Library/Preferences/.wrangler/logs/wrangler-2026-11-29_12-15-51_119.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 155,
+            "detail": "error TS18003: No inputs were found in config file '/tmp/cfb-local-Wqqekz/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 774,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1772
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 263
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 798
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: KV namespace bound as CACHE: no item in kv_namespaces matches {\"binding\":\"CACHE\"}",
+          "config: R2 bucket bound as UPLOADS: no item in r2_buckets matches {\"binding\":\"UPLOADS\"}",
+          "config: D1 database bound as DB: no item in d1_databases matches {\"binding\":\"DB\"}",
+          "config: nodejs_compat flag enabled: expected compatibility_flags to include \"nodejs_compat\""
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1905
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 240
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "config: KV namespace bound as CACHE: no item in kv_namespaces matches {\"binding\":\"CACHE\"}; config: R2 bucket bound as UPLOADS: no item in r2_buckets matches {\"binding\":\"UPLOADS\"}; config: D1 database bound as DB: no item in d1_databases matches {\"binding\":\"DB\"}; config: nodejs_compat flag enabled: expected compatibility_flags to include \"nodejs_compat\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined",
+          "config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1765
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 245
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined; config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1625
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 251
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: Durable Object bound as COUNTER \u2192 class Counter: no item in durable_objects.bindings matches {\"name\":\"COUNTER\",\"class_name\":\"Counter\"}",
+          "config: v1 migration creates Counter as a SQLite class: no item in migrations matches {\"new_sqlite_classes\":[\"Counter\"]}"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1801
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 253
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "config: Durable Object bound as COUNTER \u2192 class Counter: no item in durable_objects.bindings matches {\"name\":\"COUNTER\",\"class_name\":\"Counter\"}; config: v1 migration creates Counter as a SQLite class: no item in migrations matches {\"new_sqlite_classes\":[\"Counter\"]}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1870
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 242
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-jIonmC/trial/candidate/src/index.ts(15,48): error TS2353: Object literal may only specify known properties, and 'body' does not exist in type 'QueueSendOptions'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1668
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 254,
+            "detail": "../../../../../../../../../tmp/cfb-local-jIonmC/trial/candidate/src/index.ts(15,48): error TS2353: Object literal may only specify known properties, and 'body' does not exist in type 'QueueSendOptions'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 802,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-vL7GOj/trial/candidate/src/index.ts(18,33): error TS2365: Operator '+' cannot be applied to types '{}' and 'number'.\n../../../../../../../../../tmp/cfb-local-vL7GOj/trial/candidate/src/index.ts(19,36): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string | ArrayBuffer | ArrayBufferView<ArrayBufferLike> | ReadableStream<any>'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1763
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 252,
+            "detail": "../../../../../../../../../tmp/cfb-local-vL7GOj/trial/candidate/src/index.ts(18,33): error TS2365: Operator '+' cannot be applied to types '{}' and 'number'.\n../../../../../../../../../tmp/cfb-local-vL7GOj/trial/candidate/src/index.ts(19,36): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string | ArrayBuffer | ArrayBufferView<ArrayBufferLike> | ReadableStream<any>'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 798,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1722
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 243
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 806
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-5Xpwqt/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1809
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 256,
+            "detail": "../../../../../../../../../tmp/cfb-local-5Xpwqt/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10621,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1879
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 253
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 786
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,36): error TS18047: 'res' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,50): error TS18047: 'res' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,68): error TS18047: 'res' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,90): error TS18047: 'res' is possibly 'null'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1802
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 280,
+            "detail": "../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,36): error TS18047: 'res' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,50): error TS18047: 'res' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,68): error TS18047: 'res' is possibly 'null'.\n../../../../../../../../../tmp/cfb-local-lN0diK/trial/candidate/src/index.ts(15,90): error TS18047: 'res' is possibly 'null'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1081
+          }
+        ]
+      }
+    }
+  ]
+}

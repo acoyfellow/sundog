@@ -1,0 +1,804 @@
+{
+  "model_id": "cf4b_v02_mlx_4bit",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 2,
+  "total": 18,
+  "pass_rate": 0.1111111111111111,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-iY4eT1/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1526
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 305,
+            "detail": "../../../../../../../../../tmp/cfb-local-iY4eT1/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 882
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-YcgN5Q/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-YcgN5Q/trial/candidate/src/index.ts(62,22): error TS7022: 'body' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.\n../../../../../../../../../tmp/cfb-local-YcgN5Q/trial/candidate/src/index.ts(62,31): error TS2448: Block-scoped variable 'body' used before its declaration.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1802
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 268,
+            "detail": "../../../../../../../../../tmp/cfb-local-YcgN5Q/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-YcgN5Q/trial/candidate/src/index.ts(62,22): error TS7022: 'body' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.\n../../../../../../../../../tmp/cfb-local-YcgN5Q/trial/candidate/src/index.ts(62,31): error TS2448: Block-scoped variable 'body' used before its declaration."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 823,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(1,10): error TS2395: Individual declarations in merged declaration 'Counter' must be all exported or all local.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(1,25): error TS2307: Cannot find module './counter' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(44,24): error TS2552: Cannot find name 'request'. Did you mean 'Request'?\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(49,19): error TS2339: Property 'increment' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(50,33): error TS2339: Property 'value' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(53,33): error TS2339: Property 'value' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(61,17): error TS2339: Property 'reset' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(65,14): error TS2395: Individual declarations in merged declaration 'Counter' must be all exported or all local.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(65,30): error TS2689: Cannot extend an interface 'DurableObject'. Did you mean 'implements'?\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(66,11): error TS2300: Duplicate identifier 'value'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(68,22): error TS2304: Cannot find name 'DurableState'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(82,9): error TS2300: Duplicate identifier 'value'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(92,16): error TS2551: Property 'storage' does not exist on type 'Counter'. Did you mean 'store'?\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(96,30): error TS2551: Property 'storage' does not exist on type 'Counter'. Did you mean 'store'?",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1713
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 277,
+            "detail": "../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(1,10): error TS2395: Individual declarations in merged declaration 'Counter' must be all exported or all local.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(1,25): error TS2307: Cannot find module './counter' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(44,24): error TS2552: Cannot find name 'request'. Did you mean 'Request'?\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(49,19): error TS2339: Property 'increment' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(50,33): error TS2339: Property 'value' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(53,33): error TS2339: Property 'value' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(61,17): error TS2339: Property 'reset' does not exist on type 'DurableObjectStub<undefined>'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(65,14): error TS2395: Individual declarations in merged declaration 'Counter' must be all exported or all local.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(65,30): error TS2689: Cannot extend an interface 'DurableObject'. Did you mean 'implements'?\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(66,11): error TS2300: Duplicate identifier 'value'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(68,22): error TS2304: Cannot find name 'DurableState'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(82,9): error TS2300: Duplicate identifier 'value'.\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(92,16): error TS2551: Property 'storage' does not exist on type 'Counter'. Did you mean 'store'?\n../../../../../../../../../tmp/cfb-local-vOVkL3/trial/candidate/src/index.ts(96,30): error TS2551: Property 'storage' does not exist on type 'Counter'. Did you mean 'store'?"
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 826,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-bEC6kr/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-bEC6kr/trial/candidate/src/index.ts(49,29): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1659
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 286,
+            "detail": "../../../../../../../../../tmp/cfb-local-bEC6kr/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-bEC6kr/trial/candidate/src/index.ts(49,29): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 812
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-Wx17iU/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"wrangler\",\"scripts\",\"devDependencies\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA compatibility_date is required when publishing. Add the following to your wrangler.jsonc file:\u001b[0m\n\n      ```\n      {\"compatibility_date\":\"2026-11-26\"}\n      ```\n      Or you could pass it in your terminal as `--compatibility-date 2026-11-26`\n  See \u001b[4mhttps://developers.cloudflare.com/workers/platform/compatibility-dates\u001b[0m for more information.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-Wx17iU/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-22-30_509.log\"",
+          "typecheck failed: error TS2688: Cannot find type definition file for 'cloudflare/workers-experimental'.\n  The file is in the program because:\n    Entry point of type library 'cloudflare/workers-experimental' specified in compilerOptions",
+          "hallucinated binding: env.orders is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": true,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 588,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-Wx17iU/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"wrangler\",\"scripts\",\"devDependencies\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA compatibility_date is required when publishing. Add the following to your wrangler.jsonc file:\u001b[0m\n\n      ```\n      {\"compatibility_date\":\"2026-11-26\"}\n      ```\n      Or you could pass it in your terminal as `--compatibility-date 2026-11-26`\n  See \u001b[4mhttps://developers.cloudflare.com/workers/platform/compatibility-dates\u001b[0m for more information.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-Wx17iU/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-22-30_509.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 222,
+            "detail": "error TS2688: Cannot find type definition file for 'cloudflare/workers-experimental'.\n  The file is in the program because:\n    Entry point of type library 'cloudflare/workers-experimental' specified in compilerOptions"
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "hallucinated binding: env.orders is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10642,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-OeI6r9/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"version\",\"scripts\",\"dependencies\",\"devDependencies\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-OeI6r9/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-22-56_848.log\"",
+          "typecheck failed: error TS18003: No inputs were found in config file '/tmp/cfb-local-gVGFHT/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 568,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-OeI6r9/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"version\",\"scripts\",\"dependencies\",\"devDependencies\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mThe entry-point file at \"src/index.ts\" was not found.\u001b[0m\n\n  \n  This might mean that your entry-point file needs to be generated (which is the general case when a framework is being used).\n  If that's the case please run your project's build command and try again.\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-OeI6r9/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-22-56_848.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 175,
+            "detail": "error TS18003: No inputs were found in config file '/tmp/cfb-local-gVGFHT/trial/candidate/tsconfig.json'. Specified 'include' paths were '[\"**/*.ts\"]' and 'exclude' paths were '[\"node_modules\"]'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10632,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-h3ZDLE/trial/candidate/src/index.ts(30,15): error TS2339: Property 'value' does not exist on type 'unknown'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 3114
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 272,
+            "detail": "../../../../../../../../../tmp/cfb-local-h3ZDLE/trial/candidate/src/index.ts(30,15): error TS2339: Property 'value' does not exist on type 'unknown'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 829
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou need to provide a name when publishing a worker. Either pass it as a cli arg with `--name <name>` or in your config file as `name = \"<name>\"`\u001b[0m\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-CZ8OZq/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-23-56_745.log\""
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 581,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou need to provide a name when publishing a worker. Either pass it as a cli arg with `--name <name>` or in your config file as `name = \"<name>\"`\u001b[0m\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-CZ8OZq/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-23-56_745.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 263
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": false,
+      "composite": 0,
+      "turns": 2,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined",
+          "config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 8691
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 238
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "config: staging env sets ENVIRONMENT=staging: expected env.staging.vars.ENVIRONMENT = \"staging\", got undefined; config: production env sets ENVIRONMENT=production: expected env.production.vars.ENVIRONMENT = \"production\", got undefined"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1527
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 251
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1567
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 349
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": false,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true,
+          "configOk": false
+        },
+        "reasons": [
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-mCyI3h/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"custom_domain\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-mCyI3h/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Expected \"routes\" to be an array of either strings or objects with the shape { pattern, custom_domain, zone_id | zone_name, enabled, previews_enabled }, but these weren't valid: [\n        {\n          \"pattern\": \"api.example.com/*\",\n          \"service\": {\n            \"binding\": \"api\",\n            \"route\": \"api.example.com\"\n          }\n        }\n      ].\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-mCyI3h/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-24-29_926.log\"",
+          "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": false,
+            "durationMs": 585,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-mCyI3h/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Unexpected fields found in top-level field: \"custom_domain\"\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mProcessing ../../../../../../../../../tmp/cfb-local-mCyI3h/trial/candidate/wrangler.jsonc configuration:\u001b[0m\n\n    - Expected \"routes\" to be an array of either strings or objects with the shape { pattern, custom_domain, zone_id | zone_name, enabled, previews_enabled }, but these weren't valid: [\n        {\n          \"pattern\": \"api.example.com/*\",\n          \"service\": {\n            \"binding\": \"api\",\n            \"route\": \"api.example.com\"\n          }\n        }\n      ].\n\n\n\ud83e\udeb5  Logs were written to \"/tmp/cfb-local-mCyI3h/Library/Preferences/.wrangler/logs/wrangler-2026-11-26_18-24-29_926.log\""
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 263
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "config: api.example.com connected as a Custom Domain: no item in routes matches {\"pattern\":\"api.example.com\",\"custom_domain\":true}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-dQkIzR/trial/candidate/src/index.ts(1,23): error TS2307: Cannot find module 'cloudflare:queues' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-dQkIzR/trial/candidate/src/index.ts(2,29): error TS2307: Cannot find module 'cloudflare:kv' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-dQkIzR/trial/candidate/src/index.ts(57,19): error TS2339: Property 'ORDERS_QUEUE' does not exist on type 'QueueConsumerEnv'.",
+          "undeclared binding: env.ORDERS_QUEUE is used but not declared in wrangler.jsonc",
+          "disallowed import: \"cloudflare:queues\" is not in the task allowlist",
+          "disallowed import: \"cloudflare:kv\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1577
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 278,
+            "detail": "../../../../../../../../../tmp/cfb-local-dQkIzR/trial/candidate/src/index.ts(1,23): error TS2307: Cannot find module 'cloudflare:queues' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-dQkIzR/trial/candidate/src/index.ts(2,29): error TS2307: Cannot find module 'cloudflare:kv' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-dQkIzR/trial/candidate/src/index.ts(57,19): error TS2339: Property 'ORDERS_QUEUE' does not exist on type 'QueueConsumerEnv'."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "undeclared binding: env.ORDERS_QUEUE is used but not declared in wrangler.jsonc; disallowed import: \"cloudflare:queues\" is not in the task allowlist; disallowed import: \"cloudflare:kv\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 1562,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/src/index.ts(23,23): error TS2339: Property 'run' does not exist on type 'ScheduledController'.\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(1,24): error TS2614: Module '\"node:test\"' has no exported member 'expect'. Did you mean to use 'import expect from \"node:test\"' instead?\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(3,10): error TS2305: Module '\"wrangler\"' has no exported member 'env'.\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(15,33): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(16,18): error TS2339: Property 'scheduled' does not exist on type 'typeof import(\"/tmp/cfb-local-ozvvYr/trial/candidate/src/index\")'.",
+          "disallowed import: \"node:test\" is not in the task allowlist",
+          "disallowed import: \"wrangler\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1460
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 588,
+            "detail": "../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/src/index.ts(23,23): error TS2339: Property 'run' does not exist on type 'ScheduledController'.\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(1,24): error TS2614: Module '\"node:test\"' has no exported member 'expect'. Did you mean to use 'import expect from \"node:test\"' instead?\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(3,10): error TS2305: Module '\"wrangler\"' has no exported member 'env'.\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(15,33): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.\n../../../../../../../../../tmp/cfb-local-ozvvYr/trial/candidate/tests/scheduled.test.ts(16,18): error TS2339: Property 'scheduled' does not exist on type 'typeof import(\"/tmp/cfb-local-ozvvYr/trial/candidate/src/index\")'."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "disallowed import: \"node:test\" is not in the task allowlist; disallowed import: \"wrangler\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 1671,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": false,
+      "composite": 0,
+      "turns": 3,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-Auy69X/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1559
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 270,
+            "detail": "../../../../../../../../../tmp/cfb-local-Auy69X/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 841
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-IIbGrk/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1799
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 258,
+            "detail": "../../../../../../../../../tmp/cfb-local-IIbGrk/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10648,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(16,72): error TS2339: Property 'value' does not exist on type 'object'.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(19,30): error TS2339: Property 'value' does not exist on type 'object'.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(45,38): error TS7006: Parameter 'k' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/tests/kv.test.ts(1,38): error TS2307: Cannot find module 'node:test' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/tests/kv.test.ts(2,22): error TS2307: Cannot find module 'node:test' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/tests/kv.test.ts(3,23): error TS2307: Cannot find module 'cloudflare:test' or its corresponding type declarations.",
+          "disallowed import: \"node:test\" is not in the task allowlist",
+          "disallowed import: \"cloudflare:test\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1532
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 300,
+            "detail": "../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(2,38): error TS2304: Cannot find name 'Env'.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(16,72): error TS2339: Property 'value' does not exist on type 'object'.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(19,30): error TS2339: Property 'value' does not exist on type 'object'.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/src/index.ts(45,38): error TS7006: Parameter 'k' implicitly has an 'any' type.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/tests/kv.test.ts(1,38): error TS2307: Cannot find module 'node:test' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/tests/kv.test.ts(2,22): error TS2307: Cannot find module 'node:test' or its corresponding type declarations.\n../../../../../../../../../tmp/cfb-local-cv7Cpt/trial/candidate/tests/kv.test.ts(3,23): error TS2307: Cannot find module 'cloudflare:test' or its corresponding type declarations."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 0,
+            "detail": "disallowed import: \"node:test\" is not in the task allowlist; disallowed import: \"cloudflare:test\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 859,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": false
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/cfb-local-eVf560/trial/candidate/src/index.ts(1,27): error TS2307: Cannot find module 'cloudflare:d1' or its corresponding type declarations.",
+          "disallowed import: \"cloudflare:d1\" is not in the task allowlist",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1513
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 297,
+            "detail": "../../../../../../../../../tmp/cfb-local-eVf560/trial/candidate/src/index.ts(1,27): error TS2307: Cannot find module 'cloudflare:d1' or its corresponding type declarations."
+          },
+          {
+            "name": "bindings",
+            "ok": false,
+            "durationMs": 1,
+            "detail": "disallowed import: \"cloudflare:d1\" is not in the task allowlist"
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 908,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    }
+  ]
+}

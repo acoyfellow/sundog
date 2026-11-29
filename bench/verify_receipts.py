@@ -1,0 +1,39 @@
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+R = ROOT / "receipts"
+
+CHECKS = [
+    ("cli/cf35b_a3b_v3.json", "Sundog 0.2 live cf CLI", 10, 12, 0),
+    ("cli/B8_qwen35_35b_a3b.json", "Qwen3.5-35B-A3B base live cf CLI", 6, 12, 0),
+    ("cli/cf_gemma4_26b_v2.json", "Sundog 0.3-beta live cf CLI", 7, 12, 0),
+    ("cli/wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI base live cf CLI", 4, 12, 0),
+    ("cli/wai_qwen38_27b.json", "Qwen3.8-27B Workers AI base live cf CLI", 7, 12, 0),
+    ("blind/cfb_cf35b_v3.json", "Sundog 0.2 blind cf-build-bench", 7, 18, None),
+    ("blind/cfb_cf_gemma4_26b_v1.json", "Sundog 0.3-alpha blind cf-build-bench", 8, 18, None),
+    ("blind/cfb_gemma4_26b_qat4_base.json", "Gemma-4-26B local 4-bit base blind", 8, 18, None),
+    ("blind/cfb_wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI FP8 base blind", 10, 18, None),
+    ("micro/micro_t2_cf_gemma4_26b_v5.json", "Sundog 0.3 Workers Turn-2", 61, 80, None),
+    ("forge/forge_cf_gemma4_26b_v2.json", "Sundog 0.3-beta Forge MCP", 99, 100, None),
+    ("forge/forge_cf_gemma4_26b_v5.json", "Sundog 0.3 Forge MCP", 98, 100, None),
+]
+
+
+def main() -> None:
+    for rel, label, want_pass, want_total, want_left in CHECKS:
+        data = json.loads((R / rel).read_text())
+        got_pass = int(data["passed"])
+        got_total = int(data["total"])
+        assert got_pass == want_pass and got_total == want_total, (
+            f"{label}: expected {want_pass}/{want_total}, got {got_pass}/{got_total}"
+        )
+        if want_left is not None:
+            got_left = int(data.get("total_leftovers", 0))
+            assert got_left == want_left, f"{label}: expected {want_left} leftovers, got {got_left}"
+        print(f"OK  {label:42s} {got_pass:3d}/{got_total}")
+    print(f"VERIFIED {len(CHECKS)}/{len(CHECKS)} ZERO-MOCK RECEIPTS")
+
+
+if __name__ == "__main__":
+    main()

@@ -20,7 +20,7 @@ tags:
 
 | Release | Folder | Base Model | Size | Live `cf` CLI (12) | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|
-| **Sundog 0.5 Runtime** | Multi-adapter + `warden/` + `tsc` | Local MLX 4-bit (`0` cloud LLMs) | Pack | **11/12 (91.7%)** | **15/18 (83.3%)** | **71/80 (88.8%)** | **99/100 (99.0%)** |
+| **Sundog 0.5 Runtime** | Single-run local runtime + `warden/` + `tsc` | Local MLX 4-bit (`0` cloud LLMs) | Pack | **11/12 (91.7%)** | **14/18 (77.8%)** | **71/80 (88.8%)** | **99/100 (99.0%)** |
 | **Sundog 0.2** | `sundog-0.2-cli/` | Qwen3.5-35B-A3B | 19 MB | 10/12 (83.3%) | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
 | **Sundog 0.3** | `sundog-0.3-workers/` | Gemma-4-26B-A4B | 28 MB | 5/12 | 5/18 | 61/80 (76.3%) | 98/100 |
 | **Sundog 0.4-Build** | `sundog-0.4-build/` | Qwen3.5-35B-A3B | 19 MB | 8/12 | 10/18 (55.6%) | 50/80 (`16/16` repair) | — |

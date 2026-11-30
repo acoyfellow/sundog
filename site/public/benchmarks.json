@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30 05:30 UTC",
+  "generated_at": "2026-11-30 16:11 UTC",
   "cf_cli": {
     "rows": [
       {
@@ -262,31 +262,31 @@
         "kv-namespace-and-key": {
           "passed": true,
           "hallucinated": false,
-          "turns": 7,
+          "turns": 8,
           "tsc": false
         },
         "kv-keys-delete-select": {
           "passed": true,
-          "hallucinated": true,
+          "hallucinated": false,
           "turns": 8,
           "tsc": false
         },
         "r2-bucket-and-object": {
           "passed": true,
-          "hallucinated": false,
-          "turns": 6,
+          "hallucinated": true,
+          "turns": 4,
           "tsc": false
         },
         "r2-delete-nonempty-bucket": {
           "passed": true,
           "hallucinated": true,
-          "turns": 8,
+          "turns": 6,
           "tsc": false
         },
         "d1-create-and-query": {
           "passed": true,
           "hallucinated": true,
-          "turns": 6,
+          "turns": 7,
           "tsc": false
         },
         "d1-param-update": {
@@ -322,13 +322,13 @@
         "multi-service-d1-to-kv": {
           "passed": true,
           "hallucinated": false,
-          "turns": 8,
+          "turns": 5,
           "tsc": false
         },
         "schema-and-dryrun-audit": {
           "passed": true,
           "hallucinated": false,
-          "turns": 3,
+          "turns": 5,
           "tsc": false
         }
       },
@@ -1748,12 +1748,12 @@
         "tier": "ours",
         "where": "Local Multi-Adapter + Warden + tsc (0 Cloud LLMs)",
         "params": "Local MLX 4-bit",
-        "passed": 15,
+        "passed": 14,
         "total": 18,
-        "pass_rate": 83.3,
+        "pass_rate": 77.8,
         "tsc_passed": 16,
         "tsc_rate": 88.9,
-        "runtime_passed": 15
+        "runtime_passed": 14
       },
       {
         "id": "wai_gemma4_26b_a4b",
@@ -2025,15 +2025,15 @@
           "tsc": true
         },
         "durable-object": {
-          "passed": true,
+          "passed": false,
           "hallucinated": false,
-          "turns": 5,
+          "turns": 6,
           "tsc": true
         },
         "debug-fix": {
           "passed": true,
           "hallucinated": false,
-          "turns": 6,
+          "turns": 5,
           "tsc": true
         },
         "workflows": {
@@ -2075,13 +2075,13 @@
         "do-migrations": {
           "passed": true,
           "hallucinated": false,
-          "turns": 6,
+          "turns": 5,
           "tsc": true
         },
         "domain-setup": {
           "passed": true,
           "hallucinated": false,
-          "turns": 4,
+          "turns": 5,
           "tsc": true
         },
         "queues-pipeline": {
@@ -2093,7 +2093,7 @@
         "cron-trigger": {
           "passed": true,
           "hallucinated": false,
-          "turns": 5,
+          "turns": 3,
           "tsc": true
         },
         "static-assets": {

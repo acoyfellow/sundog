@@ -1,14 +1,10 @@
 {
   "model_id": "sundog_05_runtime",
   "bench": "cf-build-bench",
-  "runtime_mode": "multi-adapter (Warden + Qwen3.5 0.4-Soup-Build + Gemma-4 0.3-alpha fallback + local tsc preflight)",
-  "cloud_llms_used": 0,
   "context_mode": "without",
-  "passed": 15,
+  "passed": 14,
   "total": 18,
-  "pass_rate": 0.8333,
-  "tsc_passed": 16,
-  "tests_passed": 15,
+  "pass_rate": 0.7777777777777778,
   "tasks": [
     {
       "id": "echo",
@@ -29,12 +25,12 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1256
+            "durationMs": 1758
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 241
+            "durationMs": 275
           },
           {
             "name": "bindings",
@@ -44,11 +40,10 @@
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 790
+            "durationMs": 858
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "d1-crud",
@@ -69,29 +64,70 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1291
+            "durationMs": 1737
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 273
+            "durationMs": 326
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 1
+            "durationMs": 0
           },
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 792
+            "durationMs": 862
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1743
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 300
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 848,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
       "passed": true,
       "composite": 1,
       "turns": 5,
@@ -109,66 +145,25 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1337
+            "durationMs": 1703
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 308
+            "durationMs": 292
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 1
+            "durationMs": 0
           },
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 833
+            "durationMs": 839
           }
         ]
-      },
-      "adapter_used": "sundog-0.3-alpha (Gemma-4-26B-A4B fallback)"
-    },
-    {
-      "id": "debug-fix",
-      "passed": true,
-      "composite": 1,
-      "turns": 6,
-      "gate": {
-        "pass": true,
-        "checks": {
-          "compiles": true,
-          "typechecks": true,
-          "testsPass": true,
-          "bindingsOk": true
-        },
-        "reasons": [],
-        "hallucinated": false,
-        "steps": [
-          {
-            "name": "compiles",
-            "ok": true,
-            "durationMs": 1481
-          },
-          {
-            "name": "typechecks",
-            "ok": true,
-            "durationMs": 354
-          },
-          {
-            "name": "bindings",
-            "ok": true,
-            "durationMs": 1
-          },
-          {
-            "name": "tests",
-            "ok": true,
-            "durationMs": 1015
-          }
-        ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "workflows",
@@ -184,7 +179,7 @@
           "bindingsOk": true
         },
         "reasons": [
-          "typecheck failed: ../../../../../../../../../tmp/sandbox error TS2339: Property 'params' does not exist on type 'WorkflowEvent<{ items: { price: number; qty: number; }[]; discountCode?: string | undefined; }>'.\n../../../../../../../../../tmp/sandbox error TS2532: Object is possibly 'undefined'.\n../../../../../../../../../tmp/sandbox error TS2353: Object literal may only specify known properties, and 'items' does not exist in type 'OrdersWorkflow'.",
+          "typecheck failed: ../../../../../../../../../tmp/sandbox error TS2532: Object is possibly 'undefined'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'create' does not exist on type 'WorkflowEntrypoint<Env, { items: { price: number; qty: number; }[]; discountCode?: string | undefined; }>'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'get' does not exist on type 'WorkflowEntrypoint<Env, { items: { price: number; qty: number; }[]; discountCode?: string | undefined; }>'.",
           "tests failed"
         ],
         "hallucinated": false,
@@ -192,13 +187,13 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1239
+            "durationMs": 1788
           },
           {
             "name": "typechecks",
             "ok": false,
-            "durationMs": 301,
-            "detail": "../../../../../../../../../tmp/sandbox error TS2339: Property 'params' does not exist on type 'WorkflowEvent<{ items: { price: number; qty: number; }[]; discountCode?: string | undefined; }>'.\n../../../../../../../../../tmp/sandbox error TS2532: Object is possibly 'undefined'.\n../../../../../../../../../tmp/sandbox error TS2353: Object literal may only specify known properties, and 'items' does not exist in type 'OrdersWorkflow'."
+            "durationMs": 275,
+            "detail": "../../../../../../../../../tmp/sandbox error TS2532: Object is possibly 'undefined'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'create' does not exist on type 'WorkflowEntrypoint<Env, { items: { price: number; qty: number; }[]; discountCode?: string | undefined; }>'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'get' does not exist on type 'WorkflowEntrypoint<Env, { items: { price: number; qty: number; }[]; discountCode?: string | undefined; }>'."
           },
           {
             "name": "bindings",
@@ -208,12 +203,11 @@
           {
             "name": "tests",
             "ok": false,
-            "durationMs": 867,
+            "durationMs": 800,
             "detail": "tests failed"
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build + sundog-0.3-alpha"
+      }
     },
     {
       "id": "agents-sdk",
@@ -229,8 +223,8 @@
           "bindingsOk": true
         },
         "reasons": [
-          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"agents\"\u001b[0m\n  \n      src/index.ts:1:41:\n  \u001b[37m      1 \u2502 import { Agent, routeAgentRequest } from \u001b[32m\"agents\"\u001b[37m;\n          \u2575                                          \u001b[32m~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/sandbox\"",
-          "typecheck failed: ../../../../../../../../../tmp/sandbox error TS2307: Cannot find module 'agents' or its corresponding type declarations.\n../../../../../../../../../tmp/sandbox error TS2344: Type 'Tally' does not satisfy the constraint 'DurableObjectBranded'.\n  Property '[__DURABLE_OBJECT_BRAND]' is missing in type 'Tally' but required in type 'DurableObjectBranded'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'setState' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'setState' does not exist on type 'Tally'.",
+          "compile failed: \u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"agents\"\u001b[0m\n  \n      src/index.ts:1:22:\n  \u001b[37m      1 \u2502 import { Agent } from \u001b[32m\"agents\"\u001b[37m;\n          \u2575                       \u001b[32m~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/sandbox\"",
+          "typecheck failed: ../../../../../../../../../tmp/sandbox error TS2307: Cannot find module 'agents' or its corresponding type declarations.\n../../../../../../../../../tmp/sandbox error TS2344: Type 'Tally' does not satisfy the constraint 'DurableObjectBranded'.\n  Property '[__DURABLE_OBJECT_BRAND]' is missing in type 'Tally' but required in type 'DurableObjectBranded'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2304: Cannot find name 'routeAgentRequest'.",
           "tests failed"
         ],
         "hallucinated": false,
@@ -238,29 +232,28 @@
           {
             "name": "compiles",
             "ok": false,
-            "durationMs": 652,
-            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"agents\"\u001b[0m\n  \n      src/index.ts:1:41:\n  \u001b[37m      1 \u2502 import { Agent, routeAgentRequest } from \u001b[32m\"agents\"\u001b[37m;\n          \u2575                                          \u001b[32m~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/sandbox\""
+            "durationMs": 575,
+            "detail": "\u26c5\ufe0f wrangler 4.101.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n\n\u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mBuild failed with 1 error:\u001b[0m\n\n  \u001b[31m\u2718 \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mCould not resolve \"agents\"\u001b[0m\n  \n      src/index.ts:1:22:\n  \u001b[37m      1 \u2502 import { Agent } from \u001b[32m\"agents\"\u001b[37m;\n          \u2575                       \u001b[32m~~~~~~~~\u001b[0m\n  \n    To fix this, you can add an entry to \"alias\" in your Wrangler configuration.\n    For more guidance see: \u001b[4m\u001b[4mhttps://developers.cloudflare.com/workers/wrangler/configuration/#bundling-issues\u001b[0m\u001b[0m\n    \n  \n  \n\n\n\ud83e\udeb5  Logs were written to \"/tmp/sandbox\""
           },
           {
             "name": "typechecks",
             "ok": false,
-            "durationMs": 300,
-            "detail": "../../../../../../../../../tmp/sandbox error TS2307: Cannot find module 'agents' or its corresponding type declarations.\n../../../../../../../../../tmp/sandbox error TS2344: Type 'Tally' does not satisfy the constraint 'DurableObjectBranded'.\n  Property '[__DURABLE_OBJECT_BRAND]' is missing in type 'Tally' but required in type 'DurableObjectBranded'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'setState' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'setState' does not exist on type 'Tally'."
+            "durationMs": 281,
+            "detail": "../../../../../../../../../tmp/sandbox error TS2307: Cannot find module 'agents' or its corresponding type declarations.\n../../../../../../../../../tmp/sandbox error TS2344: Type 'Tally' does not satisfy the constraint 'DurableObjectBranded'.\n  Property '[__DURABLE_OBJECT_BRAND]' is missing in type 'Tally' but required in type 'DurableObjectBranded'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'state' does not exist on type 'Tally'.\n../../../../../../../../../tmp/sandbox error TS2304: Cannot find name 'routeAgentRequest'."
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 0
+            "durationMs": 1
           },
           {
             "name": "tests",
             "ok": false,
-            "durationMs": 894,
+            "durationMs": 806,
             "detail": "tests failed"
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build + sundog-0.3-alpha"
+      }
     },
     {
       "id": "r2-crud",
@@ -281,26 +274,25 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 2189
+            "durationMs": 1675
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 490
+            "durationMs": 278
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 1
+            "durationMs": 0
           },
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 1069
+            "durationMs": 797
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "wrangler-config-bindings",
@@ -322,12 +314,12 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1957
+            "durationMs": 1601
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 376
+            "durationMs": 237
           },
           {
             "name": "bindings",
@@ -337,11 +329,10 @@
           {
             "name": "config",
             "ok": true,
-            "durationMs": 1
+            "durationMs": 0
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "multi-env-config",
@@ -363,26 +354,25 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1317
+            "durationMs": 1732
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 282
+            "durationMs": 253
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 1
+            "durationMs": 0
           },
           {
             "name": "config",
             "ok": true,
-            "durationMs": 0
+            "durationMs": 1
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "wrangler-toml-to-jsonc",
@@ -404,12 +394,12 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1527
+            "durationMs": 1910
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 335
+            "durationMs": 243
           },
           {
             "name": "bindings",
@@ -422,14 +412,13 @@
             "durationMs": 0
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "do-migrations",
       "passed": true,
       "composite": 1,
-      "turns": 6,
+      "turns": 5,
       "gate": {
         "pass": true,
         "checks": {
@@ -445,12 +434,52 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1902
+            "durationMs": 1966
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 334
+            "durationMs": 251
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1954
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 251
           },
           {
             "name": "bindings",
@@ -463,49 +492,7 @@
             "durationMs": 0
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
-    },
-    {
-      "id": "domain-setup",
-      "passed": true,
-      "composite": 1,
-      "turns": 4,
-      "gate": {
-        "pass": true,
-        "checks": {
-          "compiles": true,
-          "typechecks": true,
-          "testsPass": true,
-          "bindingsOk": true,
-          "configOk": true
-        },
-        "reasons": [],
-        "hallucinated": false,
-        "steps": [
-          {
-            "name": "compiles",
-            "ok": true,
-            "durationMs": 1219
-          },
-          {
-            "name": "typechecks",
-            "ok": true,
-            "durationMs": 354
-          },
-          {
-            "name": "bindings",
-            "ok": true,
-            "durationMs": 0
-          },
-          {
-            "name": "config",
-            "ok": true,
-            "durationMs": 0
-          }
-        ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "queues-pipeline",
@@ -526,32 +513,31 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1424
+            "durationMs": 2164
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 299
+            "durationMs": 281
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 0
+            "durationMs": 1
           },
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 888
+            "durationMs": 798
           }
         ]
-      },
-      "adapter_used": "sundog-0.3-alpha (Gemma-4-26B-A4B fallback)"
+      }
     },
     {
       "id": "cron-trigger",
       "passed": true,
       "composite": 1,
-      "turns": 5,
+      "turns": 3,
       "gate": {
         "pass": true,
         "checks": {
@@ -566,26 +552,25 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1529
+            "durationMs": 1830
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 309
+            "durationMs": 247
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 1
+            "durationMs": 0
           },
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 918
+            "durationMs": 825
           }
         ]
-      },
-      "adapter_used": "sundog-0.3-alpha (Gemma-4-26B-A4B fallback)"
+      }
     },
     {
       "id": "static-assets",
@@ -606,12 +591,12 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1465
+            "durationMs": 1822
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 400
+            "durationMs": 250
           },
           {
             "name": "bindings",
@@ -621,11 +606,10 @@
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 1173
+            "durationMs": 833
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "service-bindings",
@@ -648,12 +632,12 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1357
+            "durationMs": 1596
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 248
+            "durationMs": 251
           },
           {
             "name": "bindings",
@@ -663,12 +647,11 @@
           {
             "name": "tests",
             "ok": false,
-            "durationMs": 10633,
+            "durationMs": 10640,
             "detail": "tests failed"
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build + sundog-0.3-alpha"
+      }
     },
     {
       "id": "kv-crud",
@@ -689,26 +672,25 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1457
+            "durationMs": 1718
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 305
+            "durationMs": 265
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 1
+            "durationMs": 0
           },
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 888
+            "durationMs": 902
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     },
     {
       "id": "repair-d1",
@@ -729,26 +711,28 @@
           {
             "name": "compiles",
             "ok": true,
-            "durationMs": 1393
+            "durationMs": 1661
           },
           {
             "name": "typechecks",
             "ok": true,
-            "durationMs": 314
+            "durationMs": 269
           },
           {
             "name": "bindings",
             "ok": true,
-            "durationMs": 0
+            "durationMs": 1
           },
           {
             "name": "tests",
             "ok": true,
-            "durationMs": 985
+            "durationMs": 812
           }
         ]
-      },
-      "adapter_used": "sundog-0.4-soup-build (Qwen3.5-35B-A3B)"
+      }
     }
-  ]
+  ],
+  "runtime_mode": "single-command unattended live run (Sundog 0.5 Runtime + managed Qwen3.5/Gemma-4 routing + tsc preflight, 0 cloud LLMs)",
+  "single_run": true,
+  "cloud_llms_used": 0
 }

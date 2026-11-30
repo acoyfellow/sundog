@@ -12,7 +12,7 @@ CHECKS = [
     ("cli/cf_gemma4_26b_v2.json", "Sundog 0.3-beta live cf CLI", 7, 12, 0),
     ("cli/wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI base live cf CLI", 4, 12, 0),
     ("cli/wai_qwen38_27b.json", "Qwen3.8-27B Workers AI base live cf CLI", 7, 12, 0),
-    ("blind/cfb_sundog_05_runtime.json", "Sundog 0.5 Runtime blind cf-build-bench", 15, 18, None),
+    ("blind/cfb_sundog_05_runtime.json", "Sundog 0.5 Runtime blind cf-build-bench", 14, 18, None),
     ("blind/cfb_cf35b_a3b_v4.json", "Sundog 0.4-Build blind cf-build-bench", 10, 18, None),
     ("blind/cfb_cf35b_a3b_soup_v45.json", "Sundog 0.4-Soup-Build blind cf-build-bench", 10, 18, None),
     ("blind/cfb_cf35b_v3.json", "Sundog 0.2 blind cf-build-bench", 7, 18, None),

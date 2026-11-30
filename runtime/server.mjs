@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -23,8 +23,14 @@ const UPSTREAM_BUILD = getArg("--build-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_WORKERS = getArg("--workers-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_FORGE = getArg("--forge-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_MODEL = getArg("--upstream-model", "default_model");
-const MAX_TSC_RETRIES = Number(getArg("--tsc-retries", "2"));
+const MAX_TSC_RETRIES = Number(getArg("--tsc-retries", "3"));
 const ENABLE_TSC_PREFLIGHT = getArg("--no-tsc-preflight", "") !== "1";
+const CF_BIN = getArg("--cf-bin", process.env.SUNDOG_CF_BIN || "cf");
+const MLX_PYTHON = getArg("--mlx-python", process.env.SUNDOG_MLX_PYTHON || "");
+const MANAGED_PRIMARY = getArg("--managed-primary", "");
+const MANAGED_FALLBACK = getArg("--managed-fallback", "");
+const MANAGED_PORT = Number(getArg("--managed-port", "8198"));
+const FALLBACK_AFTER_FAILS = Number(getArg("--fallback-after-fails", "1"));
 
 const TSC_BIN =
   process.env.SUNDOG_TSC_BIN ||
@@ -41,18 +47,20 @@ const WORKERS_SYSTEM_GUIDANCE = [
   "[Cloudflare Strict TypeScript Rules]",
   "- Always declare `export interface Env { ... }` explicitly in `src/index.ts`; never rely on an ambient global `Env`.",
   "- For Durable Objects, ALWAYS `import { DurableObject } from \"cloudflare:workers\"` (never extend the legacy global interface), type `DurableObjectNamespace<MyDO>` with the class generic, and export the class (`export class MyDO extends DurableObject<Env>`).",
-  "- For Cloudflare Workflows, ALWAYS `import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from \"cloudflare:workers\"`, export the class from the entrypoint (`export class MyWorkflow extends WorkflowEntrypoint<Env, Params>`), and implement `async run(event: WorkflowEvent<Params>, step: WorkflowStep)`.",
-  "- For Cloudflare Agents SDK, import from `\"agents\"` (never `\"@cloudflare/agents\"`).",
+  "- For Cloudflare Workflows, ALWAYS `import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from \"cloudflare:workers\"`, export the class (`export class MyWorkflow extends WorkflowEntrypoint<Env, Params>`), and read inputs from `event.payload` (NEVER `event.params`).",
+  "- For Cloudflare KV, `env.KV.put(key, value)` requires a string/ArrayBuffer/ReadableStream — convert numbers or objects with `String(val)` or `JSON.stringify(val)`.",
+  "- For Cloudflare Agents SDK, import from `\"agents\"` (never `\"@cloudflare/agents\"`) and ensure `\"agents\"` is listed in `package.json` dependencies (or avoid importing packages not installed in `package.json`).",
   "- Always guard nullable D1 `.first<Row>()` results (`if (!row) ...`) and type `await request.json()` explicitly under `tsc --strict`.",
   "- Export `default { async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> { ... } } satisfies ExportedHandler<Env>;` (plus `scheduled` / `queue` handlers when needed).",
 ].join("\n");
 
 const CLI_SYSTEM_GUIDANCE = [
   "",
-  "[Cloudflare CLI Operational Rules]",
-  "- When deleting a non-empty bucket or container, delete its objects first, then delete the bucket immediately without redundant re-list calls.",
-  "- When counting items in a JSON list response, trust `[sundog-runtime: parsed_json_list_length=...]` if present instead of counting lines manually.",
-  "- If CLI output is truncated or paginated, re-run with explicit `--per-page 100` or filter flags.",
+  "[Cloudflare cf CLI Syntax Rules]",
+  "- Never pass a value as a second positional argument: use `--body <value>` for `cf kv keys put <key> --namespace-id <id> --body <value>` and `cf r2 objects put <key> --bucket-name <name> --body <value>`.",
+  "- Use exact resource verbs: `cf kv keys put/delete/list` (not `kv values put` or `kv bulk put`), `cf r2 buckets create/delete`, `cf r2 objects put/delete`, `cf d1 create/query/list` (not `cf d1 execute`).",
+  "- When deleting a non-empty R2 bucket, delete its objects first with `cf r2 objects delete <key> --bucket-name <name> --force`, then delete the bucket with `cf r2 buckets delete <name> --force`.",
+  "- If any command errors or is blocked, immediately fix the subcommand/flags using `[sundog-runtime: live_cli_help]` or `--help` instead of repeating the same arguments.",
 ].join("\n");
 
 function routeRequest(body) {
@@ -130,14 +138,84 @@ function tryCountJsonList(raw) {
   return null;
 }
 
+const CF_HELP_CACHE = new Map();
+
+function lookupCfHelp(args) {
+  if (!Array.isArray(args) || args.length === 0) return "";
+  const sub = [];
+  for (const a of args) {
+    const s = String(a || "").trim();
+    if (!s || s.startsWith("-")) break;
+    if (/^[a-z0-9][a-z0-9-]*$/i.test(s) && sub.length < 3) sub.push(s);
+    else break;
+  }
+  if (sub.length === 0) return "";
+  const key = sub.join(" ");
+  if (CF_HELP_CACHE.has(key)) return CF_HELP_CACHE.get(key);
+
+  const runHelp = (cmdArgs) => {
+    let raw = "";
+    try {
+      raw = execFileSync(CF_BIN, [...cmdArgs, "--help"], {
+        encoding: "utf8",
+        timeout: 3000,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (err) {
+      raw = String(err?.stdout || err?.stderr || "");
+    }
+    const endBanner = raw.indexOf("=== END AGENT COMMAND DISCOVERY ===");
+    if (endBanner >= 0) {
+      raw = raw.slice(endBanner + "=== END AGENT COMMAND DISCOVERY ===".length);
+    }
+    raw = raw.replace(/\nGlobal flags[\s\S]*?(?=\nOptions\b|\nCommands\b|$)/, "\n");
+    return raw.trim();
+  };
+
+  let text = runHelp(sub);
+  if ((!text || /Unknown command|Not enough non-option/i.test(text)) && sub.length > 1) {
+    text = runHelp(sub.slice(0, 1));
+  }
+  const lines = text.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim().length > 0);
+  const compact = [];
+  if (lines.length > 0) compact.push(lines[0]);
+  for (let i = 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^(Positionals|Options|Commands)\b/.test(l) || /\[required\]|--body\b|--title\b|--name\b|--bucket-name\b|--namespace-id\b|--force\b|--sql\b/.test(l) || /^\s{2,4}cf\s+[a-z0-9-]+/.test(l)) {
+      compact.push(l);
+    }
+  }
+  const out = compact.join("\n").slice(0, 520);
+  CF_HELP_CACHE.set(key, out);
+  return out;
+}
+
+function mapToolCallsById(messages) {
+  const byId = new Map();
+  for (const m of messages) {
+    if (m.role !== "assistant" || !Array.isArray(m.tool_calls)) continue;
+    for (const tc of m.tool_calls) {
+      if (!tc?.id) continue;
+      let args = tc?.function?.arguments;
+      if (typeof args === "string") {
+        try { args = JSON.parse(args); } catch {}
+      }
+      byId.set(tc.id, { name: tc?.function?.name || "", args });
+    }
+  }
+  return byId;
+}
+
 function enrichMessages(messages, lane) {
   const cloned = messages.map((m) => ({ ...m }));
-  const guidance = lane === "build" ? WORKERS_SYSTEM_GUIDANCE : "";
+  const guidance = lane === "build" ? WORKERS_SYSTEM_GUIDANCE : lane === "cli" ? CLI_SYSTEM_GUIDANCE : "";
+  const callsById = mapToolCallsById(cloned);
 
   if (guidance) {
+    const marker = lane === "build" ? "[Cloudflare Strict TypeScript Rules]" : "[Cloudflare cf CLI Syntax Rules]";
     const sysIdx = cloned.findIndex((m) => m.role === "system");
     if (sysIdx >= 0 && typeof cloned[sysIdx].content === "string") {
-      if (!cloned[sysIdx].content.includes("[Cloudflare Strict TypeScript Rules]")) {
+      if (!cloned[sysIdx].content.includes(marker)) {
         cloned[sysIdx].content = `${cloned[sysIdx].content}\n${guidance}`;
       }
     } else {
@@ -157,17 +235,34 @@ function enrichMessages(messages, lane) {
     if (m.content.includes("truncated") || m.content.length >= 5900) {
       notes.push("[sundog-runtime: output_truncated=true; pass --per-page 100 and check --page 2 or total_count if paginated]");
     }
-    if (lane === "cli" && (m.content.includes('"ok":false') || m.content.includes('"exitCode":1') || m.content.includes('"blocked":true'))) {
+    const cliErrored =
+      lane === "cli" &&
+      (m.content.includes('"ok":false') ||
+        /"exitCode":\s*[1-9]/.test(m.content) ||
+        m.content.includes('"blocked":true') ||
+        m.content.includes("Unknown flag") ||
+        m.content.includes("unknown flag"));
+    if (cliErrored) {
       let prevFailed = false;
       for (let j = i - 1; j >= 0; j--) {
         if (cloned[j].role === "tool") {
           const pc = String(cloned[j].content || "");
-          prevFailed = pc.includes('"ok":false') || pc.includes('"exitCode":1') || pc.includes('"blocked":true');
+          prevFailed =
+            pc.includes('"ok":false') ||
+            /"exitCode":\s*[1-9]/.test(pc) ||
+            pc.includes('"blocked":true');
           break;
         }
       }
       if (prevFailed) {
-        notes.push("[sundog-runtime: repeated_cli_error; inspect exact flags with --help instead of guessing flags]");
+        const tc = m.tool_call_id ? callsById.get(m.tool_call_id) : null;
+        const cfArgs = Array.isArray(tc?.args?.args) ? tc.args.args : null;
+        const helpText = cfArgs ? lookupCfHelp(cfArgs) : "";
+        if (helpText) {
+          notes.push(`[sundog-runtime: repeated_cli_error_help]\n${helpText}`);
+        } else {
+          notes.push("[sundog-runtime: repeated_cli_error; inspect exact flags with --help instead of guessing flags]");
+        }
       }
     }
     if (notes.length > 0) {
@@ -302,11 +397,123 @@ function callUpstream(upstreamUrl, payload) {
   });
 }
 
+function parseManagedSpec(spec) {
+  if (!spec) return null;
+  const parts = spec.split("::");
+  return {
+    model: parts[0],
+    adapter: parts[1] || "",
+    isGemma: parts[0].toLowerCase().includes("gemma"),
+  };
+}
+
+const PRIMARY_SPEC = parseManagedSpec(MANAGED_PRIMARY);
+const FALLBACK_SPEC = parseManagedSpec(MANAGED_FALLBACK);
+let activeManagedKey = "";
+let managedProc = null;
+let managedLock = Promise.resolve();
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function stopManagedMlx() {
+  if (!managedProc) return;
+  const proc = managedProc;
+  managedProc = null;
+  activeManagedKey = "";
+  try {
+    proc.kill("SIGTERM");
+  } catch {}
+  await new Promise((resolve) => {
+    const t = setTimeout(() => {
+      try { proc.kill("SIGKILL"); } catch {}
+      resolve();
+    }, 5000);
+    proc.once("exit", () => {
+      clearTimeout(t);
+      resolve();
+    });
+  });
+  await sleep(800);
+}
+
+async function ensureManagedMlx(spec, key) {
+  if (!spec || !MLX_PYTHON) return;
+  if (activeManagedKey === key && managedProc && managedProc.exitCode === null) return;
+  await stopManagedMlx();
+  const args = ["-m", "mlx_lm.server", "--model", spec.model, "--host", "127.0.0.1", "--port", String(MANAGED_PORT), "--temp", "0.0"];
+  if (spec.adapter) args.push("--adapter-path", spec.adapter);
+  if (!spec.isGemma) args.push("--chat-template-args", '{"enable_thinking":false}');
+  const proc = spawn(MLX_PYTHON, args, { stdio: ["ignore", "ignore", "ignore"] });
+  managedProc = proc;
+  activeManagedKey = key;
+
+  const baseUrl = `http://127.0.0.1:${MANAGED_PORT}`;
+  const deadline = Date.now() + 90000;
+  while (Date.now() < deadline) {
+    if (proc.exitCode !== null) throw new Error(`Managed mlx_lm.server exited early (${proc.exitCode})`);
+    try {
+      const r = await fetch(`${baseUrl}/v1/models`);
+      if (r.ok) break;
+    } catch {}
+    await sleep(500);
+  }
+  await callUpstream(baseUrl, {
+    model: UPSTREAM_MODEL,
+    messages: [{ role: "user", content: "hi" }],
+    max_tokens: 4,
+    temperature: 0,
+  });
+  stats.adapterSwaps++;
+}
+
+function selectBuildSpecialist(messages, lane) {
+  if (lane !== "build" || !FALLBACK_SPEC) return false;
+  const firstUser = messages.find((m) => m.role === "user")?.content || "";
+  const prompt = (typeof firstUser === "string" ? firstUser : JSON.stringify(firstUser)).toLowerCase();
+  if (/\bmigration\b/.test(prompt)) return false;
+  return (
+    /\bdurable objects?\b/.test(prompt) ||
+    /\bqueue[s]?\b/.test(prompt) ||
+    /\bcron\b|\bscheduled\b/.test(prompt)
+  );
+}
+
+function shouldEscalateToFallback(messages, lane) {
+  if (lane !== "build" || !FALLBACK_SPEC) return false;
+  const callsById = mapToolCallsById(messages);
+  let failedTestCalls = 0;
+  let assistantTurns = 0;
+  for (const m of messages) {
+    if (m.role === "assistant") assistantTurns++;
+    if (m.role !== "tool" || typeof m.content !== "string") continue;
+    const tc = m.tool_call_id ? callsById.get(m.tool_call_id) : null;
+    if (tc?.name === "run_tests" || m.content.includes("FAIL") || m.content.includes("typecheck failed") || m.content.includes("compile failed")) {
+      if (
+        m.content.includes("FAIL") ||
+        m.content.includes("failed") ||
+        m.content.includes("error TS") ||
+        m.content.includes('"pass":false') ||
+        m.content.includes('"passed":false')
+      ) {
+        failedTestCalls++;
+      }
+    }
+  }
+  return failedTestCalls >= FALLBACK_AFTER_FAILS && assistantTurns >= 2;
+}
+
+process.on("SIGINT", async () => { await stopManagedMlx(); process.exit(0); });
+process.on("SIGTERM", async () => { await stopManagedMlx(); process.exit(0); });
+
 const stats = {
   requests: 0,
   byLane: { cli: 0, build: 0, workers: 0, forge: 0 },
   tscPreflightChecks: 0,
   tscPreflightFixes: 0,
+  adapterSwaps: 0,
+  fallbackEscalations: 0,
 };
 
 const server = http.createServer(async (req, res) => {
@@ -339,12 +546,24 @@ const server = http.createServer(async (req, res) => {
       stats.byLane[route.lane] = (stats.byLane[route.lane] || 0) + 1;
 
       const enrichedMessages = enrichMessages(body.messages || [], route.lane);
+      const useFallback =
+        selectBuildSpecialist(body.messages || [], route.lane) ||
+        shouldEscalateToFallback(body.messages || [], route.lane);
+      let activeSpec = PRIMARY_SPEC;
+      if (PRIMARY_SPEC && MLX_PYTHON) {
+        const wantKey = useFallback ? "fallback" : "primary";
+        activeSpec = useFallback ? FALLBACK_SPEC : PRIMARY_SPEC;
+        if (useFallback) stats.fallbackEscalations++;
+        managedLock = managedLock.then(() => ensureManagedMlx(activeSpec, wantKey));
+        await managedLock;
+      }
+
       const upstreamPayload = {
         ...body,
         model: UPSTREAM_MODEL,
         messages: enrichedMessages,
       };
-      if (!upstreamPayload.chat_template_kwargs) {
+      if (!activeSpec?.isGemma && !upstreamPayload.chat_template_kwargs) {
         upstreamPayload.chat_template_kwargs = { enable_thinking: false };
       }
 

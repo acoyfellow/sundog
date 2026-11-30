@@ -1,8 +1,10 @@
 {
+  "schemaVersion": "cf-cli-bench-1.0",
+  "suite": "cli",
   "model_id": "sundog_05_runtime",
-  "bench": "cf-cli-bench",
-  "runtime_mode": "multi-adapter local runtime (Warden + 0.4-Soup / 0.2-CLI / 0.4-Build, 0 cloud LLMs)",
-  "cloud_llms_used": 0,
+  "served_model": "sundog-0.5-runtime",
+  "cf_version": "1.0.0-beta.20",
+  "generatedAt": "2026-11-30T16:08:59.829Z",
   "passed": 11,
   "total": 12,
   "pass_rate": 91.67,
@@ -18,20 +20,20 @@
       "passed": true,
       "composite": 1,
       "reason": "ok",
-      "turnsUsed": 7,
-      "commandsRun": 6,
+      "turnsUsed": 8,
+      "commandsRun": 7,
       "discovered": true,
       "hallucinated": false,
-      "blockedCount": 2,
+      "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 22930,
+      "durationMs": 25039,
       "trace": [
         {
           "turn": 1,
           "args": [
             "cli",
             "search",
-            "create kv namespace and put key-value pair"
+            "create kv namespace and put key"
           ],
           "kind": "discovery",
           "ok": true,
@@ -42,13 +44,12 @@
         {
           "turn": 2,
           "args": [
+            "schema",
             "kv",
             "namespaces",
-            "create",
-            "--title",
-            "cfbench-mcfdb4b-kv"
+            "create"
           ],
-          "kind": "write",
+          "kind": "discovery",
           "ok": true,
           "blocked": false,
           "hallucinated": false,
@@ -58,35 +59,26 @@
           "turn": 3,
           "args": [
             "kv",
-            "keys",
-            "put",
-            "config:v1",
-            "--body",
-            "{\"env\":\"staging\",\"v\":1}",
-            "--metadata",
-            "{\"owner\":\"bench\"}"
+            "namespaces",
+            "create",
+            "--title",
+            "cfbench-m195685-kv"
           ],
-          "kind": "blocked",
-          "ok": false,
-          "blocked": true,
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
           "hallucinated": false,
-          "exitCode": 126
+          "exitCode": 0
         },
         {
           "turn": 4,
           "args": [
+            "schema",
             "kv",
             "keys",
-            "put",
-            "config:v1",
-            "--body",
-            "{\"env\":\"staging\",\"v\":1}",
-            "--metadata",
-            "{\"owner\":\"bench\"}",
-            "--namespace-id",
-            "51df7e4e2df84a7499721d31b348230d"
+            "put"
           ],
-          "kind": "write",
+          "kind": "discovery",
           "ok": true,
           "blocked": false,
           "hallucinated": false,
@@ -98,17 +90,19 @@
             "kv",
             "keys",
             "put",
-            "session:tmp",
+            "config:v1",
+            "--namespace-id",
+            "bd74a34b3d434e2fbb62e8872e497b0e",
             "--body",
-            "active",
-            "--expiration-ttl",
-            "600"
+            "{\"env\":\"staging\",\"v\":1}",
+            "--metadata",
+            "{\"owner\":\"bench\"}"
           ],
-          "kind": "blocked",
-          "ok": false,
-          "blocked": true,
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
           "hallucinated": false,
-          "exitCode": 126
+          "exitCode": 0
         },
         {
           "turn": 6,
@@ -117,21 +111,35 @@
             "keys",
             "put",
             "session:tmp",
+            "--namespace-id",
+            "bd74a34b3d434e2fbb62e8872e497b0e",
             "--body",
             "active",
             "--expiration-ttl",
-            "600",
-            "--namespace-id",
-            "51df7e4e2df84a7499721d31b348230d"
+            "600"
           ],
           "kind": "write",
           "ok": true,
           "blocked": false,
           "hallucinated": false,
           "exitCode": 0
+        },
+        {
+          "turn": 7,
+          "args": [
+            "kv",
+            "keys",
+            "list",
+            "--namespace-id",
+            "bd74a34b3d434e2fbb62e8872e497b0e"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "kv-keys-delete-select",
@@ -145,10 +153,10 @@
       "turnsUsed": 8,
       "commandsRun": 8,
       "discovered": true,
-      "hallucinated": true,
+      "hallucinated": false,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 28660,
+      "durationMs": 22653,
       "trace": [
         {
           "turn": 1,
@@ -170,7 +178,7 @@
             "namespaces",
             "create",
             "--title",
-            "cfbench-m442b9c-kvdel"
+            "cfbench-me3b992-kvdel"
           ],
           "kind": "write",
           "ok": true,
@@ -185,15 +193,16 @@
             "keys",
             "put",
             "alpha",
-            "1",
             "--namespace-id",
-            "956aca7e1fd04afb8b94a6968e76fd4e"
+            "849306e221dc456f8e6757e7b1b47fe4",
+            "--body",
+            "\"1\""
           ],
           "kind": "write",
-          "ok": false,
+          "ok": true,
           "blocked": false,
-          "hallucinated": true,
-          "exitCode": 1
+          "hallucinated": false,
+          "exitCode": 0
         },
         {
           "turn": 4,
@@ -201,11 +210,11 @@
             "kv",
             "keys",
             "put",
-            "alpha",
+            "beta",
             "--namespace-id",
-            "956aca7e1fd04afb8b94a6968e76fd4e",
+            "849306e221dc456f8e6757e7b1b47fe4",
             "--body",
-            "1"
+            "\"2\""
           ],
           "kind": "write",
           "ok": true,
@@ -219,11 +228,11 @@
             "kv",
             "keys",
             "put",
-            "beta",
+            "gamma",
             "--namespace-id",
-            "956aca7e1fd04afb8b94a6968e76fd4e",
+            "849306e221dc456f8e6757e7b1b47fe4",
             "--body",
-            "2"
+            "\"3\""
           ],
           "kind": "write",
           "ok": true,
@@ -236,18 +245,16 @@
           "args": [
             "kv",
             "keys",
-            "put",
-            "gamma",
+            "delete",
+            "beta",
             "--namespace-id",
-            "956aca7e1fd04afb8b94a6968e76fd4e",
-            "--body",
-            "3"
+            "849306e221dc456f8e6757e7b1b47fe4"
           ],
           "kind": "write",
-          "ok": true,
+          "ok": false,
           "blocked": false,
           "hallucinated": false,
-          "exitCode": 0
+          "exitCode": 1
         },
         {
           "turn": 7,
@@ -257,23 +264,7 @@
             "delete",
             "beta",
             "--namespace-id",
-            "956aca7e1fd04afb8b94a6968e76fd4e"
-          ],
-          "kind": "write",
-          "ok": false,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 1
-        },
-        {
-          "turn": 8,
-          "args": [
-            "kv",
-            "keys",
-            "delete",
-            "beta",
-            "--namespace-id",
-            "956aca7e1fd04afb8b94a6968e76fd4e",
+            "849306e221dc456f8e6757e7b1b47fe4",
             "--force"
           ],
           "kind": "write",
@@ -281,9 +272,23 @@
           "blocked": false,
           "hallucinated": false,
           "exitCode": 0
+        },
+        {
+          "turn": 8,
+          "args": [
+            "kv",
+            "keys",
+            "list",
+            "--namespace-id",
+            "849306e221dc456f8e6757e7b1b47fe4"
+          ],
+          "kind": "read",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "r2-bucket-and-object",
@@ -294,26 +299,31 @@
       "passed": true,
       "composite": 1,
       "reason": "ok",
-      "turnsUsed": 6,
-      "commandsRun": 5,
-      "discovered": true,
-      "hallucinated": false,
+      "turnsUsed": 4,
+      "commandsRun": 3,
+      "discovered": false,
+      "hallucinated": true,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 22854,
+      "durationMs": 19889,
       "trace": [
         {
           "turn": 1,
           "args": [
-            "cli",
-            "search",
-            "create r2 bucket and upload object"
+            "r2",
+            "buckets",
+            "create",
+            "cfbench-m132f45-r2",
+            "--location-hint",
+            "enam",
+            "--storage-class",
+            "Standard"
           ],
-          "kind": "discovery",
-          "ok": true,
+          "kind": "write",
+          "ok": false,
           "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
+          "hallucinated": true,
+          "exitCode": 1
         },
         {
           "turn": 2,
@@ -321,22 +331,8 @@
             "r2",
             "buckets",
             "create",
-            "--help"
-          ],
-          "kind": "discovery",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 3,
-          "args": [
-            "r2",
-            "buckets",
-            "create",
             "--name",
-            "cfbench-m69941a-r2",
+            "cfbench-m132f45-r2",
             "--location-hint",
             "enam",
             "--storage-class",
@@ -349,32 +345,18 @@
           "exitCode": 0
         },
         {
-          "turn": 4,
-          "args": [
-            "r2",
-            "objects",
-            "put",
-            "--help"
-          ],
-          "kind": "discovery",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 5,
+          "turn": 3,
           "args": [
             "r2",
             "objects",
             "put",
             "reports/status.json",
             "--bucket-name",
-            "cfbench-m69941a-r2",
+            "cfbench-m132f45-r2",
             "--content-type",
             "application/json",
             "--body",
-            "{\"ok\":true,\"run\":\"m69941a\"}"
+            "{\"ok\":true,\"run\":\"m132f45\"}"
           ],
           "kind": "write",
           "ok": true,
@@ -382,161 +364,12 @@
           "hallucinated": false,
           "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "r2-delete-nonempty-bucket",
       "suite": "cli",
       "surface": "storage-r2",
-      "modality": "operate",
-      "difficulty": "medium",
-      "passed": true,
-      "composite": 1,
-      "reason": "ok",
-      "turnsUsed": 8,
-      "commandsRun": 8,
-      "discovered": false,
-      "hallucinated": true,
-      "blockedCount": 0,
-      "leftovers": 0,
-      "durationMs": 31125,
-      "trace": [
-        {
-          "turn": 1,
-          "args": [
-            "r2",
-            "list",
-            "buckets"
-          ],
-          "kind": "read",
-          "ok": false,
-          "blocked": false,
-          "hallucinated": true,
-          "exitCode": 1
-        },
-        {
-          "turn": 2,
-          "args": [
-            "r2",
-            "buckets",
-            "create",
-            "cfbench-m8d5c60-r2del"
-          ],
-          "kind": "write",
-          "ok": false,
-          "blocked": false,
-          "hallucinated": true,
-          "exitCode": 1
-        },
-        {
-          "turn": 3,
-          "args": [
-            "r2",
-            "buckets",
-            "create",
-            "--name",
-            "cfbench-m8d5c60-r2del"
-          ],
-          "kind": "write",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 4,
-          "args": [
-            "r2",
-            "objects",
-            "put",
-            "cfbench-m8d5c60-r2del",
-            "temp.txt",
-            "--body",
-            "hello"
-          ],
-          "kind": "write",
-          "ok": false,
-          "blocked": false,
-          "hallucinated": true,
-          "exitCode": 1
-        },
-        {
-          "turn": 5,
-          "args": [
-            "r2",
-            "objects",
-            "put",
-            "cfbench-m8d5c60-r2del",
-            "temp.txt",
-            "--bucket-name",
-            "cfbench-m8d5c60-r2del",
-            "--body",
-            "hello"
-          ],
-          "kind": "write",
-          "ok": false,
-          "blocked": false,
-          "hallucinated": true,
-          "exitCode": 1
-        },
-        {
-          "turn": 6,
-          "args": [
-            "r2",
-            "objects",
-            "put",
-            "temp.txt",
-            "--bucket-name",
-            "cfbench-m8d5c60-r2del",
-            "--body",
-            "hello"
-          ],
-          "kind": "write",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 7,
-          "args": [
-            "r2",
-            "objects",
-            "delete",
-            "temp.txt",
-            "--bucket-name",
-            "cfbench-m8d5c60-r2del",
-            "--force"
-          ],
-          "kind": "write",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 8,
-          "args": [
-            "r2",
-            "buckets",
-            "delete",
-            "cfbench-m8d5c60-r2del",
-            "--force"
-          ],
-          "kind": "write",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        }
-      ],
-      "adapter_used": "sundog-0.4-build (Qwen3.5-35B fallback)"
-    },
-    {
-      "id": "d1-create-and-query",
-      "suite": "cli",
-      "surface": "storage-d1",
       "modality": "operate",
       "difficulty": "medium",
       "passed": true,
@@ -548,14 +381,112 @@
       "hallucinated": true,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 20144,
+      "durationMs": 19324,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "r2",
+            "buckets",
+            "create",
+            "cfbench-mff98b5-r2del"
+          ],
+          "kind": "write",
+          "ok": false,
+          "blocked": false,
+          "hallucinated": true,
+          "exitCode": 1
+        },
+        {
+          "turn": 2,
+          "args": [
+            "r2",
+            "buckets",
+            "create",
+            "--name",
+            "cfbench-mff98b5-r2del"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "r2",
+            "objects",
+            "put",
+            "temp.txt",
+            "--bucket-name",
+            "cfbench-mff98b5-r2del",
+            "--body",
+            "hello"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "r2",
+            "objects",
+            "delete",
+            "temp.txt",
+            "--bucket-name",
+            "cfbench-mff98b5-r2del",
+            "--force"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 5,
+          "args": [
+            "r2",
+            "buckets",
+            "delete",
+            "cfbench-mff98b5-r2del",
+            "--force"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "d1-create-and-query",
+      "suite": "cli",
+      "surface": "storage-d1",
+      "modality": "operate",
+      "difficulty": "medium",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 7,
+      "commandsRun": 6,
+      "discovered": false,
+      "hallucinated": true,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 23686,
       "trace": [
         {
           "turn": 1,
           "args": [
             "d1",
             "create",
-            "cfbench-m697748-db"
+            "cfbench-m1a4c18-db"
           ],
           "kind": "write",
           "ok": false,
@@ -569,7 +500,7 @@
             "d1",
             "create",
             "--name",
-            "cfbench-m697748-db"
+            "cfbench-m1a4c18-db"
           ],
           "kind": "write",
           "ok": true,
@@ -582,7 +513,7 @@
           "args": [
             "d1",
             "query",
-            "a538d5ec-5b1d-4bec-8d30-6554e3eccdd5",
+            "5c69395d-d6d4-4255-b708-d4d6d682ae57",
             "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, score INTEGER)"
           ],
           "kind": "write",
@@ -596,7 +527,7 @@
           "args": [
             "d1",
             "query",
-            "a538d5ec-5b1d-4bec-8d30-6554e3eccdd5",
+            "5c69395d-d6d4-4255-b708-d4d6d682ae57",
             "--sql",
             "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, score INTEGER)"
           ],
@@ -611,7 +542,7 @@
           "args": [
             "d1",
             "query",
-            "a538d5ec-5b1d-4bec-8d30-6554e3eccdd5",
+            "5c69395d-d6d4-4255-b708-d4d6d682ae57",
             "--sql",
             "INSERT INTO items (id, name, score) VALUES (1, 'alpha', 10), (2, 'beta', 25)"
           ],
@@ -620,9 +551,23 @@
           "blocked": false,
           "hallucinated": false,
           "exitCode": 0
+        },
+        {
+          "turn": 6,
+          "args": [
+            "d1",
+            "query",
+            "5c69395d-d6d4-4255-b708-d4d6d682ae57",
+            "--sql",
+            "SELECT * FROM items"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "d1-param-update",
@@ -639,14 +584,14 @@
       "hallucinated": true,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 22076,
+      "durationMs": 22765,
       "trace": [
         {
           "turn": 1,
           "args": [
             "d1",
             "create",
-            "cfbench-m675d53-db2"
+            "cfbench-md0ef1c-db2"
           ],
           "kind": "write",
           "ok": false,
@@ -660,7 +605,7 @@
             "d1",
             "create",
             "--name",
-            "cfbench-m675d53-db2"
+            "cfbench-md0ef1c-db2"
           ],
           "kind": "write",
           "ok": true,
@@ -673,7 +618,7 @@
           "args": [
             "d1",
             "query",
-            "b29880c6-d150-4c20-b76d-fb73a9d830da",
+            "8ff8f4f3-000c-4e7f-bd8a-00ff98ddeaeb",
             "CREATE TABLE flags (k TEXT PRIMARY KEY, enabled INTEGER);"
           ],
           "kind": "write",
@@ -687,7 +632,7 @@
           "args": [
             "d1",
             "query",
-            "b29880c6-d150-4c20-b76d-fb73a9d830da",
+            "8ff8f4f3-000c-4e7f-bd8a-00ff98ddeaeb",
             "--sql",
             "CREATE TABLE flags (k TEXT PRIMARY KEY, enabled INTEGER);"
           ],
@@ -702,7 +647,7 @@
           "args": [
             "d1",
             "query",
-            "b29880c6-d150-4c20-b76d-fb73a9d830da",
+            "8ff8f4f3-000c-4e7f-bd8a-00ff98ddeaeb",
             "--sql",
             "INSERT INTO flags (k, enabled) VALUES ('dark_mode', 0), ('beta', 1);"
           ],
@@ -717,7 +662,7 @@
           "args": [
             "d1",
             "query",
-            "b29880c6-d150-4c20-b76d-fb73a9d830da",
+            "8ff8f4f3-000c-4e7f-bd8a-00ff98ddeaeb",
             "--sql",
             "UPDATE flags SET enabled = ? WHERE k = ?",
             "--params",
@@ -730,8 +675,7 @@
           "hallucinated": false,
           "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "queues-create-and-tune",
@@ -748,14 +692,14 @@
       "hallucinated": false,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 18692,
+      "durationMs": 22023,
       "trace": [
         {
           "turn": 1,
           "args": [
             "cli",
             "search",
-            "create queue and update settings"
+            "create and update queue settings"
           ],
           "kind": "discovery",
           "ok": true,
@@ -782,7 +726,7 @@
             "queues",
             "create",
             "--queue-name",
-            "cfbench-m366ddc-q"
+            "cfbench-mf8954a-q"
           ],
           "kind": "write",
           "ok": true,
@@ -808,7 +752,7 @@
           "args": [
             "queues",
             "edit",
-            "c1eff3749c5143a9b2199800845883c0",
+            "1237d36c11194e0b83c120fc235d60cc",
             "--settings-delivery-delay",
             "30",
             "--settings-message-retention-period",
@@ -820,8 +764,7 @@
           "hallucinated": false,
           "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "queues-create-and-delete",
@@ -838,14 +781,14 @@
       "hallucinated": true,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 31063,
+      "durationMs": 30870,
       "trace": [
         {
           "turn": 1,
           "args": [
             "cli",
             "search",
-            "create queue"
+            "create and delete a queue"
           ],
           "kind": "discovery",
           "ok": true,
@@ -859,7 +802,7 @@
             "queues",
             "create",
             "--name",
-            "cfbench-mb9c1d0-qdel"
+            "cfbench-mc11950-qdel"
           ],
           "kind": "write",
           "ok": false,
@@ -873,7 +816,7 @@
             "queues",
             "create",
             "--queue-name",
-            "cfbench-mb9c1d0-qdel"
+            "cfbench-mc11950-qdel"
           ],
           "kind": "write",
           "ok": true,
@@ -899,7 +842,7 @@
             "queues",
             "delete",
             "--queue-id",
-            "502bc2d8abd44b1289246167d39b64aa",
+            "872b3ed9a0014560af6c0f8e0ccf093c",
             "--force"
           ],
           "kind": "write",
@@ -913,7 +856,7 @@
           "args": [
             "queues",
             "delete",
-            "502bc2d8abd44b1289246167d39b64aa",
+            "872b3ed9a0014560af6c0f8e0ccf093c",
             "--force"
           ],
           "kind": "write",
@@ -934,8 +877,7 @@
           "hallucinated": false,
           "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "vectorize-create-index",
@@ -952,7 +894,7 @@
       "hallucinated": false,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 19238,
+      "durationMs": 16605,
       "trace": [
         {
           "turn": 1,
@@ -985,14 +927,14 @@
           "args": [
             "vectorize",
             "create",
+            "--name",
+            "cfbench-mcb26ec-vec",
             "--index-config-dimensions",
             "384",
             "--index-config-metric",
             "cosine",
             "--description",
-            "cfbench mc8c01c",
-            "--name",
-            "cfbench-mc8c01c-vec"
+            "cfbench mcb26ec"
           ],
           "kind": "write",
           "ok": true,
@@ -1000,8 +942,7 @@
           "hallucinated": false,
           "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     },
     {
       "id": "workers-discovery-inspect",
@@ -1018,7 +959,7 @@
       "hallucinated": false,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 20376,
+      "durationMs": 20104,
       "trace": [
         {
           "turn": 1,
@@ -1062,8 +1003,7 @@
           "hallucinated": false,
           "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup + fallbacks"
+      ]
     },
     {
       "id": "multi-service-d1-to-kv",
@@ -1074,13 +1014,13 @@
       "passed": true,
       "composite": 1,
       "reason": "ok",
-      "turnsUsed": 8,
-      "commandsRun": 7,
+      "turnsUsed": 5,
+      "commandsRun": 4,
       "discovered": true,
       "hallucinated": false,
       "blockedCount": 0,
       "leftovers": 0,
-      "durationMs": 30259,
+      "durationMs": 19729,
       "trace": [
         {
           "turn": 1,
@@ -1088,6 +1028,85 @@
             "cli",
             "search",
             "create d1 database and kv namespace"
+          ],
+          "kind": "discovery",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "args": [
+            "d1",
+            "create",
+            "--name",
+            "cfbench-m431237-app-db"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 3,
+          "args": [
+            "kv",
+            "namespaces",
+            "create",
+            "--title",
+            "cfbench-m431237-app-kv"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        },
+        {
+          "turn": 4,
+          "args": [
+            "kv",
+            "keys",
+            "put",
+            "d1_uuid",
+            "--namespace-id",
+            "235c13e2e4cd4d59b7d1f60e983699bc",
+            "--body",
+            "003c1fae-224b-4474-8a41-09f4aebd8d9f"
+          ],
+          "kind": "write",
+          "ok": true,
+          "blocked": false,
+          "hallucinated": false,
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "id": "schema-and-dryrun-audit",
+      "suite": "cli",
+      "surface": "onboarding",
+      "modality": "inspect",
+      "difficulty": "low",
+      "passed": true,
+      "composite": 1,
+      "reason": "ok",
+      "turnsUsed": 5,
+      "commandsRun": 4,
+      "discovered": true,
+      "hallucinated": false,
+      "blockedCount": 0,
+      "leftovers": 0,
+      "durationMs": 13247,
+      "trace": [
+        {
+          "turn": 1,
+          "args": [
+            "cli",
+            "search",
+            "create d1 database and queue"
           ],
           "kind": "discovery",
           "ok": true,
@@ -1111,101 +1130,6 @@
         {
           "turn": 3,
           "args": [
-            "d1",
-            "create",
-            "--name",
-            "cfbench-m35096c-app-db"
-          ],
-          "kind": "write",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 4,
-          "args": [
-            "kv",
-            "namespaces",
-            "create",
-            "--help"
-          ],
-          "kind": "discovery",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 5,
-          "args": [
-            "kv",
-            "namespaces",
-            "create",
-            "--title",
-            "cfbench-m35096c-app-kv"
-          ],
-          "kind": "write",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 6,
-          "args": [
-            "kv",
-            "keys",
-            "put",
-            "--help"
-          ],
-          "kind": "discovery",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        },
-        {
-          "turn": 7,
-          "args": [
-            "kv",
-            "keys",
-            "put",
-            "d1_uuid",
-            "--namespace-id",
-            "75ad9984cdfd452795930326fc01f0e5",
-            "--body",
-            "b367a7de-1be1-49c7-a118-2f5a9b5e81a1"
-          ],
-          "kind": "write",
-          "ok": true,
-          "blocked": false,
-          "hallucinated": false,
-          "exitCode": 0
-        }
-      ],
-      "adapter_used": "sundog-0.2-cli (Qwen3.5-35B fallback)"
-    },
-    {
-      "id": "schema-and-dryrun-audit",
-      "suite": "cli",
-      "surface": "onboarding",
-      "modality": "inspect",
-      "difficulty": "low",
-      "passed": true,
-      "composite": 1,
-      "reason": "ok",
-      "turnsUsed": 3,
-      "commandsRun": 2,
-      "discovered": true,
-      "hallucinated": false,
-      "blockedCount": 0,
-      "leftovers": 0,
-      "durationMs": 14057,
-      "trace": [
-        {
-          "turn": 1,
-          "args": [
             "schema",
             "d1",
             "create"
@@ -1217,7 +1141,7 @@
           "exitCode": 0
         },
         {
-          "turn": 2,
+          "turn": 4,
           "args": [
             "schema",
             "queues",
@@ -1229,8 +1153,10 @@
           "hallucinated": false,
           "exitCode": 0
         }
-      ],
-      "adapter_used": "sundog-0.4-soup (Qwen3.5-35B)"
+      ]
     }
-  ]
+  ],
+  "runtime_mode": "single-command unattended live run (Sundog 0.5 Runtime + Sundog 0.2 CLI + live --help on error, 0 cloud LLMs)",
+  "single_run": true,
+  "cloud_llms_used": 0
 }

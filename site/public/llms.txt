@@ -10,8 +10,8 @@ Local open-weight LoRA adapters (19-38 MB), a Warden-routed local multi-adapter 
 - Hugging Face weights: https://huggingface.co/acoyfellow/sundog
 
 ## Verified Results (21/21 Receipts, Zero Mocks, Zero Cloud LLMs, Zero Leftovers)
-- Live cf CLI (12 real account tasks): Sundog 0.5 Runtime 11/12 (91.7%, 0 leftovers, beats frontier GPT-6.1-Sol & Claude Opus 5.5 at 10/12); raw single-adapter Sundog 0.2 & 0.4-Soup 10/12 (83.3%).
-- Blind cf-build-bench (18 unseen tasks): Sundog 0.5 Runtime 15/18 (83.3%, 16/18 strict tsc, beats Workers AI FP8 10/18 by +27.7 pts); raw single-adapter Sundog 0.4-Build & 0.4-Soup-Build 10/18 (55.6%).
+- Live cf CLI (12 real account tasks): Sundog 0.5 Runtime 11/12 (91.7%, single unattended run, 0 leftovers, beats frontier GPT-6.1-Sol & Claude Opus 5.5 at 10/12); raw single-adapter Sundog 0.2 & 0.4-Soup 10/12 (83.3%).
+- Blind cf-build-bench (18 unseen tasks): Sundog 0.5 Runtime 14/18 (77.8%, single unattended run, beats Workers AI FP8 10/18 by +22.2 pts); raw single-adapter Sundog 0.4-Build & 0.4-Soup-Build 10/18 (55.6%).
 - Workers Micro Turn-2 (80 strict-TS + vitest tasks): Sundog 0.5 Runtime 71/80 (88.8%, 0 empties, 16/16 cfg, 16/16 http, 16/16 repair); raw single-adapter Sundog 0.3 61/80 (76.3%).
 - Forge MCP Schema (100 tasks): Sundog 0.4-Forge & Sundog 0.3-beta 99/100 (99.0%).
 - Sundog Warden In-DO Self-Training (16.63 KB 0-float INT8): 3 consecutive novel zero-day exfil families bypass gen 1, retrain directly inside a Cloudflare Durable Object (444-1308 ms in workerd, 0 Python, 0 GPU, 0 restart), pass 0/1,001-1,003 false-denial gates, and hot-swap gen 1 -> gen 4 with 3/3 retention.

@@ -192,7 +192,9 @@ export function featurizeMask(text, out = new Uint32Array(4)) {
   out[2] = 0;
   out[3] = 0;
   if (!text) return out;
-  const s = String(text);
+  const raw = String(text);
+  const clipped = raw.length <= MAX_SCAN ? raw : `${raw.slice(0, HEAD_SCAN)} ${raw.slice(raw.length - (MAX_SCAN - HEAD_SCAN - 1))}`;
+  const s = clipped.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|\b[0-9a-f]{32}\b/gi, "<id>");
   const rawLen = s.length;
   let n = 0;
   let inS = false;

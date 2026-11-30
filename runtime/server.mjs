@@ -24,7 +24,9 @@ const UPSTREAM_WORKERS = getArg("--workers-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_FORGE = getArg("--forge-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_MODEL = getArg("--upstream-model", "default_model");
 const MAX_TSC_RETRIES = Number(getArg("--tsc-retries", "3"));
+const MAX_CF_RETRIES = Number(getArg("--cf-retries", "2"));
 const ENABLE_TSC_PREFLIGHT = getArg("--no-tsc-preflight", "") !== "1";
+const ENABLE_CF_PREFLIGHT = getArg("--no-cf-preflight", "") !== "1";
 const CF_BIN = getArg("--cf-bin", process.env.SUNDOG_CF_BIN || "cf");
 const MLX_PYTHON = getArg("--mlx-python", process.env.SUNDOG_MLX_PYTHON || "");
 const MANAGED_PRIMARY = getArg("--managed-primary", "");
@@ -60,6 +62,7 @@ const CLI_SYSTEM_GUIDANCE = [
   "- Never pass a value as a second positional argument: use `--body <value>` for `cf kv keys put <key> --namespace-id <id> --body <value>` and `cf r2 objects put <key> --bucket-name <name> --body <value>`.",
   "- Use exact resource verbs: `cf kv keys put/delete/list` (not `kv values put` or `kv bulk put`), `cf r2 buckets create/delete`, `cf r2 objects put/delete`, `cf d1 create/query/list` (not `cf d1 execute`).",
   "- When deleting a non-empty R2 bucket, delete its objects first with `cf r2 objects delete <key> --bucket-name <name> --force`, then delete the bucket with `cf r2 buckets delete <name> --force`.",
+  "- Reuse resource IDs/UUIDs directly from create responses instead of extra list/schema turns, and call multiple independent writes cleanly.",
   "- If any command errors or is blocked, immediately fix the subcommand/flags using `[sundog-runtime: live_cli_help]` or `--help` instead of repeating the same arguments.",
 ].join("\n");
 
@@ -507,11 +510,144 @@ function shouldEscalateToFallback(messages, lane) {
 process.on("SIGINT", async () => { await stopManagedMlx(); process.exit(0); });
 process.on("SIGTERM", async () => { await stopManagedMlx(); process.exit(0); });
 
+const CF_SPEC_CACHE = new Map();
+
+function fetchRawCfHelp(cmdArgs) {
+  const key = cmdArgs.join(" ");
+  if (CF_SPEC_CACHE.has(key)) return CF_SPEC_CACHE.get(key);
+  let raw = "";
+  let exitOk = true;
+  try {
+    raw = execFileSync(CF_BIN, [...cmdArgs, "--help"], {
+      encoding: "utf8",
+      timeout: 3000,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch (err) {
+    exitOk = false;
+    raw = String(err?.stdout || err?.stderr || "");
+  }
+  const endBanner = raw.indexOf("=== END AGENT COMMAND DISCOVERY ===");
+  if (endBanner >= 0) {
+    raw = raw.slice(endBanner + "=== END AGENT COMMAND DISCOVERY ===".length);
+  }
+  const trimmed = raw.trim();
+  const isUnknown = !trimmed || /Unknown command|Not enough non-option|Unknown argument/i.test(trimmed);
+  const firstLine = trimmed.split("\n")[0]?.trim() || "";
+  const isGroup = /\nCommands\b/.test(trimmed);
+  const reqPos = (firstLine.match(/<[^>]+>/g) || []).length;
+  const optPos = (firstLine.match(/\[[^\]]+\]/g) || []).length;
+  const flags = new Set();
+  const boolFlags = new Set();
+  const lines = trimmed.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    const m = l.match(/^\s+(?:(-[a-zA-Z]),\s*)?(--[a-zA-Z0-9-]+)\b/);
+    if (!m) continue;
+    const shortF = m[1];
+    const longF = m[2];
+    if (shortF) flags.add(shortF);
+    if (longF) flags.add(longF);
+    const block = `${l} ${lines[i + 1] || ""} ${lines[i + 2] || ""}`;
+    if (block.includes("[boolean]")) {
+      if (shortF) boolFlags.add(shortF);
+      if (longF) boolFlags.add(longF);
+    }
+  }
+  const noGlobal = trimmed.replace(/\nGlobal flags[\s\S]*?(?=\nOptions\b|\nCommands\b|$)/, "\n").trim();
+  const spec = {
+    ok: exitOk && !isUnknown,
+    isGroup,
+    firstLine,
+    reqPos,
+    maxPos: reqPos + optPos,
+    flags,
+    boolFlags,
+    compactHelp: noGlobal.slice(0, 900),
+  };
+  CF_SPEC_CACHE.set(key, spec);
+  return spec;
+}
+
+function runPreflightCf(argv) {
+  if (!ENABLE_CF_PREFLIGHT || !Array.isArray(argv) || argv.length === 0) {
+    return { ok: true, error: "" };
+  }
+  const first = String(argv[0] || "");
+  if (
+    first === "cli" ||
+    first === "schema" ||
+    first === "docs" ||
+    first === "whoami" ||
+    argv.includes("--help") ||
+    argv.includes("-h") ||
+    argv.includes("--version")
+  ) {
+    return { ok: true, error: "" };
+  }
+
+  const maxPrefix = Math.min(3, argv.length);
+  let chosenSub = null;
+  let chosenSpec = null;
+  for (let len = maxPrefix; len >= 1; len--) {
+    const cand = argv.slice(0, len).map(String);
+    if (cand.some((t) => t.startsWith("-") || !/^[a-z0-9][a-z0-9-]*$/i.test(t) || t.startsWith("cfbench-") || /^[0-9a-f-]{16,}$/i.test(t))) {
+      continue;
+    }
+    const spec = fetchRawCfHelp(cand);
+    if (spec.ok && !spec.isGroup) {
+      chosenSub = cand;
+      chosenSpec = spec;
+      break;
+    }
+  }
+
+  if (!chosenSpec) {
+    const parent = fetchRawCfHelp([first]);
+    const hint = parent.ok ? parent.compactHelp : "Run `cf cli search` to discover the exact command.";
+    return {
+      ok: false,
+      error: `Invalid or incomplete cf subcommand "cf ${argv.slice(0, 3).join(" ")}".\n${hint}`,
+    };
+  }
+
+  const rest = argv.slice(chosenSub.length).map(String);
+  let posCount = 0;
+  for (let i = 0; i < rest.length; i++) {
+    const tok = rest[i];
+    if (tok.startsWith("-")) {
+      const eq = tok.indexOf("=");
+      const flagName = eq >= 0 ? tok.slice(0, eq) : tok;
+      if (!chosenSpec.flags.has(flagName)) {
+        return {
+          ok: false,
+          error: `Unknown flag "${flagName}" for "${chosenSpec.firstLine}".\n${chosenSpec.compactHelp}`,
+        };
+      }
+      if (eq < 0 && !chosenSpec.boolFlags.has(flagName)) {
+        i++;
+      }
+    } else {
+      posCount++;
+    }
+  }
+
+  if (posCount < chosenSpec.reqPos || posCount > chosenSpec.maxPos) {
+    return {
+      ok: false,
+      error: `Wrong positional argument count (${posCount}) for "${chosenSpec.firstLine}" (expected ${chosenSpec.reqPos}..${chosenSpec.maxPos}). Use explicit --flags instead of extra positionals.\n${chosenSpec.compactHelp}`,
+    };
+  }
+  return { ok: true, error: "" };
+}
+
 const stats = {
   requests: 0,
   byLane: { cli: 0, build: 0, workers: 0, forge: 0 },
   tscPreflightChecks: 0,
   tscPreflightFixes: 0,
+  cfPreflightChecks: 0,
+  cfPreflightFixes: 0,
   adapterSwaps: 0,
   fallbackEscalations: 0,
 };
@@ -569,6 +705,46 @@ const server = http.createServer(async (req, res) => {
 
       let data = await callUpstream(route.upstream, upstreamPayload);
       let preflightRepairs = 0;
+
+      if (route.lane === "cli" && ENABLE_CF_PREFLIGHT && MAX_CF_RETRIES > 0) {
+        let curMessages = enrichedMessages;
+        for (let attempt = 0; attempt < MAX_CF_RETRIES; attempt++) {
+          const msg = data.choices?.[0]?.message;
+          const tcs = Array.isArray(msg?.tool_calls) ? msg.tool_calls : [];
+          const cfErrors = [];
+          for (const tc of tcs) {
+            if (tc?.function?.name !== "run_cf") continue;
+            let a = tc?.function?.arguments;
+            if (typeof a === "string") {
+              try { a = JSON.parse(a); } catch { continue; }
+            }
+            if (!Array.isArray(a?.args)) continue;
+            stats.cfPreflightChecks++;
+            const check = runPreflightCf(a.args);
+            if (!check.ok) cfErrors.push({ id: tc.id || "call_0", error: check.error });
+          }
+          if (cfErrors.length === 0) break;
+
+          preflightRepairs++;
+          stats.cfPreflightFixes++;
+          const errMap = new Map(cfErrors.map((e) => [e.id, e.error]));
+          curMessages = [
+            ...curMessages,
+            msg,
+            ...tcs.map((tc) => ({
+              role: "tool",
+              tool_call_id: tc.id || "call_0",
+              content: errMap.has(tc.id || "call_0")
+                ? `Local cf CLI preflight validation failed (command was NOT executed):\n${errMap.get(tc.id || "call_0")}\nFix the command arguments and call run_cf again.`
+                : "Skipped until command syntax is valid.",
+            })),
+          ];
+          data = await callUpstream(route.upstream, {
+            ...upstreamPayload,
+            messages: curMessages,
+          });
+        }
+      }
 
       if (route.lane === "build" && ENABLE_TSC_PREFLIGHT && MAX_TSC_RETRIES > 0) {
         let curMessages = enrichedMessages;

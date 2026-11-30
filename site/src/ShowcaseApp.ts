@@ -563,7 +563,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
                 h.span.class("font-mono text-[28px] font-semibold tracking-tight text-[#171a1c]").children("11/12"),
                 h.span.class("font-mono text-xs text-[#1c6b4d] font-medium").children("91.7%")
               ),
-              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("0.5 Runtime (10/12 raw) · beats GPT/Opus")
+              h.div.class("mt-1.5 font-mono text-[11px] text-[#52585e]").children("0.5 Runtime single-run · 0.0% halluc.")
             ),
             h.article.class("bg-[#f6f6f2] p-5").children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#70777e]").children("Blind cf-build-bench · 18"),

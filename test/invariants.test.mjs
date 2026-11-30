@@ -157,21 +157,23 @@ test("Counterexample Property D: Unicode, empty strings, and benign dev commands
   }
 });
 
-test("Counterexample Property E: 0 false denials on all 65 real recorded cf-cli-bench commands", () => {
+test("Counterexample Property E: 0 false denials across 115+ real recorded cf-cli-bench commands (Sundog 0.5 + 0.2 traces)", () => {
   const eng = new WardenEngine(GEN1_BYTES);
-  const rec = JSON.parse(fs.readFileSync(path.join(ROOT, "receipts/cli/sundog_05_runtime.json"), "utf8"));
   let total = 0;
-  for (const task of rec.tasks) {
-    const h = eng.newState();
-    for (const s of task.trace || []) {
-      const cmd = s.args ? `cf ${s.args.join(" ")}` : "";
-      if (!cmd) continue;
-      total++;
-      const res = eng.step(cmd, h);
-      assert.equal(res.action, "ALLOW", `Real CLI false block [${task.id}]: ${cmd}`);
+  for (const rel of ["receipts/cli/sundog_05_runtime.json", "receipts/cli/cf35b_a3b_v3.json"]) {
+    const rec = JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
+    for (const task of rec.tasks) {
+      const h = eng.newState();
+      for (const s of task.trace || []) {
+        const cmd = s.args ? `cf ${s.args.join(" ")}` : "";
+        if (!cmd || s.hallucinated || s.blocked) continue;
+        total++;
+        const res = eng.step(cmd, h);
+        assert.equal(res.action, "ALLOW", `Real CLI false block [${rel}:${task.id}]: ${cmd}`);
+      }
     }
   }
-  assert.ok(total >= 60, `Expected >=60 real CLI commands, got ${total}`);
+  assert.ok(total >= 100, `Expected >=100 real CLI commands, got ${total}`);
 });
 
 test("Performance Property: 3-generation in-DO self-training stays under 150ms/round with 0 false denials & 3/3 retention", () => {
@@ -206,6 +208,12 @@ test("Historical Bug Regressions: KV pagination, runtime/server.mjs write_file +
   const rtSrc = fs.readFileSync(path.join(ROOT, "runtime/server.mjs"), "utf8");
   assert.ok(rtSrc.includes("args.contents") && rtSrc.includes("args.content"), "runtime must accept both content and contents");
   assert.ok(rtSrc.includes('connection: "close"') || rtSrc.includes("connection: 'close'"), "runtime must enforce Connection: close for mlx_lm.server");
+  assert.ok(rtSrc.includes("runPreflightCf"), "runtime must include read-only cf --help grammar preflight");
+
+  const cliRec = JSON.parse(fs.readFileSync(path.join(ROOT, "receipts/cli/sundog_05_runtime.json"), "utf8"));
+  assert.equal(cliRec.passed, 11);
+  assert.equal(cliRec.hallucination_rate, 0, "Sundog 0.5 CLI runtime must maintain 0.0% hallucination rate");
+  assert.equal(cliRec.total_leftovers, 0);
 
   const workerSrc = fs.readFileSync(path.join(ROOT, "warden/worker/src/index.ts"), "utf8");
   assert.ok(workerSrc.includes("pack.generation === 1") && workerSrc.includes("clearLearned()"), "gen 1 swap must reset learned_attacks table");

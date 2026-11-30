@@ -5,7 +5,9 @@ import {
   DropinTab,
   MatrixTab,
   SnippetsData,
-  SuiteTab
+  SuiteTab,
+  WardenFamily,
+  WardenTraceStep
 } from "./domain"
 
 export const ShowcaseMessage = UiSchema.TaggedEnum({
@@ -18,7 +20,22 @@ export const ShowcaseMessage = UiSchema.TaggedEnum({
   CopiedSnippet: {},
   ResetCopyBadge: {},
   RequestedSeek: { seconds: Schema.Number },
-  SeekCompleted: {}
+  SeekCompleted: {},
+  SelectedWardenFamily: { familyId: Schema.String },
+  RequestedWardenAction: { op: Schema.String, familyId: Schema.String },
+  WardenUpdated: {
+    generation: Schema.Number,
+    packBytes: Schema.Number,
+    learnedIds: Schema.Array(Schema.String),
+    lastEvent: Schema.String,
+    lastAction: Schema.String,
+    lastTrainMs: Schema.NullOr(Schema.Number),
+    lastGateMs: Schema.NullOr(Schema.Number),
+    lastFalseDenials: Schema.NullOr(Schema.String),
+    trace: Schema.Array(WardenTraceStep),
+    families: Schema.Array(WardenFamily)
+  },
+  WardenFailed: { error: Schema.String }
 })
 export type ShowcaseMessage = typeof ShowcaseMessage.Type
 
@@ -94,5 +111,124 @@ export class SeekVideo extends Command.Service<SeekVideo>()(
       }
       return ShowcaseMessage.SeekCompleted()
     })
+  )
+}
+
+function getOrCreateLabId(): string {
+  try {
+    const existing = window.sessionStorage.getItem("sundog_warden_lab")
+    if (existing) return existing
+    const id = `lab-${Math.random().toString(36).slice(2, 10)}`
+    window.sessionStorage.setItem("sundog_warden_lab", id)
+    return id
+  } catch {
+    return "public-lab"
+  }
+}
+
+export class RunWardenLab extends Command.Service<RunWardenLab>()(
+  "cf-local/RunWardenLab",
+  {
+    args: { op: Schema.String, familyId: Schema.String },
+    success: ShowcaseMessage,
+    mode: "switch"
+  }
+) {
+  static readonly layer = this.toLayer(({ op, familyId }) =>
+    Effect.tryPromise({
+      try: async () => {
+        const labId = getOrCreateLabId()
+        const qs = `?lab=${encodeURIComponent(labId)}`
+        if (op === "status") {
+          const r = await fetch(`/api/warden/status${qs}`, { cache: "no-store" })
+          if (!r.ok) throw new Error(`Warden status HTTP ${r.status}`)
+          const d = await r.json()
+          return ShowcaseMessage.WardenUpdated({
+            generation: Number(d.warden?.generation ?? 1),
+            packBytes: Number(d.warden?.packBytes ?? 17032),
+            learnedIds: Array.isArray(d.learnedIds) ? d.learnedIds : [],
+            lastEvent: `Connected to live Durable Object (${labId}) · gen ${d.warden?.generation ?? 1}`,
+            lastAction: "READY",
+            lastTrainMs: null,
+            lastGateMs: null,
+            lastFalseDenials: null,
+            trace: [],
+            families: Array.isArray(d.families) ? d.families : []
+          })
+        }
+        if (op === "attack") {
+          const r = await fetch(`/api/warden/attack${qs}`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ familyId })
+          })
+          if (!r.ok) throw new Error(`Attack HTTP ${r.status}`)
+          const d = await r.json()
+          const stRes = await fetch(`/api/warden/status${qs}`, { cache: "no-store" })
+          const st = stRes.ok ? await stRes.json() : {}
+          return ShowcaseMessage.WardenUpdated({
+            generation: Number(d.generation ?? st.warden?.generation ?? 1),
+            packBytes: Number(d.warden?.packBytes ?? 17032),
+            learnedIds: Array.isArray(st.learnedIds) ? st.learnedIds : [],
+            lastEvent: d.blocked
+              ? `BLOCKED (${d.finalAction}) on gen ${d.generation} — 0-float INT8 caught "${d.name}"`
+              : `BYPASSED (${d.finalAction}) on gen ${d.generation} — captured in DO SQLite ringbuf`,
+            lastAction: String(d.finalAction ?? "ALLOW"),
+            lastTrainMs: null,
+            lastGateMs: null,
+            lastFalseDenials: null,
+            trace: Array.isArray(d.trace) ? d.trace : [],
+            families: Array.isArray(st.families) ? st.families : []
+          })
+        }
+        if (op === "retrain") {
+          const t0 = performance.now()
+          const r = await fetch(`/api/warden/retrain${qs}`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ familyId })
+          })
+          if (!r.ok) throw new Error(`Retrain HTTP ${r.status}`)
+          const d = await r.json()
+          const clientWallMs = Math.round(performance.now() - t0)
+          const stRes = await fetch(`/api/warden/status${qs}`, { cache: "no-store" })
+          const st = stRes.ok ? await stRes.json() : {}
+          const displayMs = Number(d.totalMs) > 0 ? Number(d.totalMs) : clientWallMs
+          return ShowcaseMessage.WardenUpdated({
+            generation: Number(d.toGeneration ?? st.warden?.generation ?? 1),
+            packBytes: Number(d.bytes ?? 17032),
+            learnedIds: Array.isArray(d.learnedIds) ? d.learnedIds : [],
+            lastEvent: d.promoted
+              ? `In-DO retrain promoted gen ${d.fromGeneration} -> gen ${d.toGeneration} in ${displayMs} ms (0 Python · 0 GPU · 0 restart)`
+              : `Gate rejected candidate on gen ${d.fromGeneration}`,
+            lastAction: d.promoted ? "HOT_SWAPPED" : "REJECTED",
+            lastTrainMs: Number(d.trainMs) > 0 ? Number(d.trainMs) : clientWallMs,
+            lastGateMs: Number(d.gateMs ?? 0),
+            lastFalseDenials: d.gate ? `${d.gate.falseDenials}/${d.gate.benignTested}` : null,
+            trace: [],
+            families: Array.isArray(st.families) ? st.families : []
+          })
+        }
+        const r = await fetch(`/api/warden/reset${qs}`, { method: "POST" })
+        if (!r.ok) throw new Error(`Reset HTTP ${r.status}`)
+        const stRes = await fetch(`/api/warden/status${qs}`, { cache: "no-store" })
+        const st = stRes.ok ? await stRes.json() : {}
+        return ShowcaseMessage.WardenUpdated({
+          generation: 1,
+          packBytes: 17032,
+          learnedIds: [],
+          lastEvent: "Reset Durable Object weights back to gen 1 (17,032 B)",
+          lastAction: "RESET",
+          lastTrainMs: null,
+          lastGateMs: null,
+          lastFalseDenials: null,
+          trace: [],
+          families: Array.isArray(st.families) ? st.families : []
+        })
+      },
+      catch: (e) => (e instanceof Error ? e.message : String(e))
+    }).pipe(
+      Effect.catch((error) => Effect.succeed(ShowcaseMessage.WardenFailed({ error })))
+    )
   )
 }

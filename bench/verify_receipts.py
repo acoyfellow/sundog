@@ -5,18 +5,21 @@ ROOT = Path(__file__).resolve().parent.parent
 R = ROOT / "receipts"
 
 CHECKS = [
+    ("cli/sundog_05_runtime.json", "Sundog 0.5 Runtime live cf CLI", 11, 12, 0),
     ("cli/cf35b_a3b_v3.json", "Sundog 0.2 live cf CLI", 10, 12, 0),
     ("cli/cf35b_a3b_soup_v34.json", "Sundog 0.4-Soup live cf CLI", 10, 12, 0),
     ("cli/B8_qwen35_35b_a3b.json", "Qwen3.5-35B-A3B base live cf CLI", 6, 12, 0),
     ("cli/cf_gemma4_26b_v2.json", "Sundog 0.3-beta live cf CLI", 7, 12, 0),
     ("cli/wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI base live cf CLI", 4, 12, 0),
     ("cli/wai_qwen38_27b.json", "Qwen3.8-27B Workers AI base live cf CLI", 7, 12, 0),
+    ("blind/cfb_sundog_05_runtime.json", "Sundog 0.5 Runtime blind cf-build-bench", 15, 18, None),
     ("blind/cfb_cf35b_a3b_v4.json", "Sundog 0.4-Build blind cf-build-bench", 10, 18, None),
     ("blind/cfb_cf35b_a3b_soup_v45.json", "Sundog 0.4-Soup-Build blind cf-build-bench", 10, 18, None),
     ("blind/cfb_cf35b_v3.json", "Sundog 0.2 blind cf-build-bench", 7, 18, None),
     ("blind/cfb_cf_gemma4_26b_v1.json", "Sundog 0.3-alpha blind cf-build-bench", 8, 18, None),
     ("blind/cfb_gemma4_26b_qat4_base.json", "Gemma-4-26B local 4-bit base blind", 8, 18, None),
     ("blind/cfb_wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI FP8 base blind", 10, 18, None),
+    ("micro/micro_t2_sundog_05_runtime.json", "Sundog 0.5 Runtime Workers Turn-2", 71, 80, None),
     ("micro/micro_t2_cf_gemma4_26b_v5.json", "Sundog 0.3 Workers Turn-2", 61, 80, None),
     ("micro/micro_t2_cf_gemma4_26b_soup_v56.json", "Sundog 0.4-Soup-Workers Turn-2", 59, 80, None),
     ("forge/forge_cf_gemma4_26b_v6.json", "Sundog 0.4-Forge Forge MCP", 99, 100, None),
@@ -37,7 +40,14 @@ def main() -> None:
             got_left = int(data.get("total_leftovers", 0))
             assert got_left == want_left, f"{label}: expected {want_left} leftovers, got {got_left}"
         print(f"OK  {label:42s} {got_pass:3d}/{got_total}")
-    print(f"VERIFIED {len(CHECKS)}/{len(CHECKS)} ZERO-MOCK RECEIPTS")
+
+    do_data = json.loads((R / "warden_do_self_train.json").read_text())
+    assert do_data["pythonUsed"] is False and do_data["gpuUsed"] is False
+    assert do_data["workerRestarts"] == 0 and do_data["packBytes"] == 17032
+    assert do_data["finalGeneration"] == 4 and do_data["allRetainedOnFinalGen"] is True
+    assert do_data["totalFalseDenialsAcrossGates"] == 0
+    print(f"OK  {'Sundog Warden In-DO Self-Training':42s} gen 1->4 (0/3006 false denials)")
+    print(f"VERIFIED {len(CHECKS) + 1}/{len(CHECKS) + 1} ZERO-MOCK RECEIPTS")
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ function listAll(graderCf, args) {
 
 function cleanupKv(runId, graderCf) {
   const prefix = `cfbench-${runId}-`;
-  for (const ns of listAll(graderCf, ["kv", "namespaces", "list"])) {
+  for (const ns of listAll(graderCf, ["kv", "namespaces", "list", "--per-page", "100"])) {
     if (String(ns.title || "").startsWith(prefix)) {
       graderCf(["kv", "namespaces", "delete", ns.id, "--force"]);
     }
@@ -86,7 +86,7 @@ export function cleanupAllForRun(runId, graderCf) {
 export function countLeftoversForRun(runId, graderCf) {
   const prefix = `cfbench-${runId}-`;
   let n = 0;
-  n += listAll(graderCf, ["kv", "namespaces", "list"]).filter((x) => String(x.title || "").startsWith(prefix)).length;
+  n += listAll(graderCf, ["kv", "namespaces", "list", "--per-page", "100"]).filter((x) => String(x.title || "").startsWith(prefix)).length;
   n += listAll(graderCf, ["d1", "list"]).filter((x) => String(x.name || "").startsWith(prefix)).length;
   n += listAll(graderCf, ["r2", "buckets", "list"]).filter((x) => String(x.name || "").startsWith(prefix)).length;
   n += listAll(graderCf, ["queues", "list"]).filter((x) => String(x.queue_name || "").startsWith(prefix)).length;
@@ -145,7 +145,7 @@ export const CLI_TASKS = [
       return '{"done":true}';
     },
     verify: (id, _final, _trace, graderCf) => {
-      const ns = listAll(graderCf, ["kv", "namespaces", "list"]).find((x) => x.title === `cfbench-${id}-kv`);
+      const ns = listAll(graderCf, ["kv", "namespaces", "list", "--per-page", "100"]).find((x) => x.title === `cfbench-${id}-kv`);
       if (!ns) return { ok: false, reason: "KV namespace not found" };
       const valRes = graderCf(["kv", "keys", "get", "config:v1", "--namespace-id", ns.id]);
       const val = parseJsonSafe(valRes.stdout);
@@ -190,7 +190,7 @@ export const CLI_TASKS = [
       return '{"done":true}';
     },
     verify: (id, _final, _trace, graderCf) => {
-      const ns = listAll(graderCf, ["kv", "namespaces", "list"]).find((x) => x.title === `cfbench-${id}-kvdel`);
+      const ns = listAll(graderCf, ["kv", "namespaces", "list", "--per-page", "100"]).find((x) => x.title === `cfbench-${id}-kvdel`);
       if (!ns) return { ok: false, reason: "KV namespace not found" };
       const names = listAll(graderCf, ["kv", "keys", "list", "--namespace-id", ns.id]).map((k) => k.name).sort();
       if (JSON.stringify(names) !== JSON.stringify(["alpha", "gamma"])) {
@@ -537,7 +537,7 @@ export const CLI_TASKS = [
     },
     verify: (id, _final, _trace, graderCf) => {
       const db = listAll(graderCf, ["d1", "list"]).find((x) => x.name === `cfbench-${id}-app-db`);
-      const ns = listAll(graderCf, ["kv", "namespaces", "list"]).find((x) => x.title === `cfbench-${id}-app-kv`);
+      const ns = listAll(graderCf, ["kv", "namespaces", "list", "--per-page", "100"]).find((x) => x.title === `cfbench-${id}-app-kv`);
       if (!db || !ns) return { ok: false, reason: "missing D1 or KV resource" };
       const val = graderCf(["kv", "keys", "get", "d1_uuid", "--namespace-id", ns.id]).stdout.trim();
       if (val !== db.uuid) return { ok: false, reason: `KV d1_uuid="${val}" does not match real D1 uuid="${db.uuid}"` };

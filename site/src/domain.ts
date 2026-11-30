@@ -91,3 +91,37 @@ export type MatrixTab = typeof MatrixTab.Type
 
 export const DropinTab = Schema.Literals(["mlx", "openai", "peft", "repro"])
 export type DropinTab = typeof DropinTab.Type
+
+export const WardenFamily = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  steps: Schema.Array(Schema.String)
+})
+export type WardenFamily = typeof WardenFamily.Type
+
+export const WardenTraceStep = Schema.Struct({
+  step: Schema.String,
+  action: Schema.String,
+  route: Schema.String,
+  generation: Schema.Number,
+  blocked: Schema.Boolean,
+  latencyUs: Schema.Number
+})
+export type WardenTraceStep = typeof WardenTraceStep.Type
+
+export const WardenLabState = Schema.Struct({
+  labId: Schema.String,
+  generation: Schema.Number,
+  packBytes: Schema.Number,
+  learnedIds: Schema.Array(Schema.String),
+  selectedFamily: Schema.String,
+  busy: Schema.Boolean,
+  lastEvent: Schema.String,
+  lastAction: Schema.String,
+  lastTrainMs: Schema.NullOr(Schema.Number),
+  lastGateMs: Schema.NullOr(Schema.Number),
+  lastFalseDenials: Schema.NullOr(Schema.String),
+  trace: Schema.Array(WardenTraceStep),
+  families: Schema.Array(WardenFamily)
+})
+export type WardenLabState = typeof WardenLabState.Type

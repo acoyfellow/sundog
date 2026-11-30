@@ -1,0 +1,451 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadWardenPack, WardenEngine } from "../warden/runtime.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..");
+const DEFAULT_PACK = path.join(ROOT, "warden/weights/warden_gen1.bin");
+
+function getArg(flag, fallback = "") {
+  const i = process.argv.indexOf(flag);
+  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback;
+}
+
+const PORT = Number(getArg("--port", process.env.SUNDOG_RUNTIME_PORT || "8199"));
+const HOST = getArg("--host", "127.0.0.1");
+const UPSTREAM_DEFAULT = getArg("--upstream", process.env.SUNDOG_UPSTREAM || "http://127.0.0.1:8198");
+const UPSTREAM_CLI = getArg("--cli-upstream", UPSTREAM_DEFAULT);
+const UPSTREAM_BUILD = getArg("--build-upstream", UPSTREAM_DEFAULT);
+const UPSTREAM_WORKERS = getArg("--workers-upstream", UPSTREAM_DEFAULT);
+const UPSTREAM_FORGE = getArg("--forge-upstream", UPSTREAM_DEFAULT);
+const UPSTREAM_MODEL = getArg("--upstream-model", "default_model");
+const MAX_TSC_RETRIES = Number(getArg("--tsc-retries", "2"));
+const ENABLE_TSC_PREFLIGHT = getArg("--no-tsc-preflight", "") !== "1";
+
+const TSC_BIN =
+  process.env.SUNDOG_TSC_BIN ||
+  path.resolve(ROOT, "../cf4b/grader/node_modules/.bin/tsc");
+const TYPES_DIR =
+  process.env.SUNDOG_TYPES_DIR ||
+  path.resolve(ROOT, "../cf4b/grader/node_modules");
+
+const packBytes = new Uint8Array(fs.readFileSync(DEFAULT_PACK));
+const warden = new WardenEngine(loadWardenPack(packBytes));
+
+const WORKERS_SYSTEM_GUIDANCE = [
+  "",
+  "[Cloudflare Strict TypeScript Rules]",
+  "- Always declare `export interface Env { ... }` explicitly in `src/index.ts`; never rely on an ambient global `Env`.",
+  "- For Durable Objects, ALWAYS `import { DurableObject } from \"cloudflare:workers\"` (never extend the legacy global interface), type `DurableObjectNamespace<MyDO>` with the class generic, and export the class (`export class MyDO extends DurableObject<Env>`).",
+  "- For Cloudflare Workflows, ALWAYS `import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from \"cloudflare:workers\"`, export the class from the entrypoint (`export class MyWorkflow extends WorkflowEntrypoint<Env, Params>`), and implement `async run(event: WorkflowEvent<Params>, step: WorkflowStep)`.",
+  "- For Cloudflare Agents SDK, import from `\"agents\"` (never `\"@cloudflare/agents\"`).",
+  "- Always guard nullable D1 `.first<Row>()` results (`if (!row) ...`) and type `await request.json()` explicitly under `tsc --strict`.",
+  "- Export `default { async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> { ... } } satisfies ExportedHandler<Env>;` (plus `scheduled` / `queue` handlers when needed).",
+].join("\n");
+
+const CLI_SYSTEM_GUIDANCE = [
+  "",
+  "[Cloudflare CLI Operational Rules]",
+  "- When deleting a non-empty bucket or container, delete its objects first, then delete the bucket immediately without redundant re-list calls.",
+  "- When counting items in a JSON list response, trust `[sundog-runtime: parsed_json_list_length=...]` if present instead of counting lines manually.",
+  "- If CLI output is truncated or paginated, re-run with explicit `--per-page 100` or filter flags.",
+].join("\n");
+
+function routeRequest(body) {
+  const tools = Array.isArray(body.tools) ? body.tools : [];
+  const toolNames = new Set(tools.map((t) => t?.function?.name || t?.name || ""));
+  const messages = Array.isArray(body.messages) ? body.messages : [];
+  const firstUser = messages.find((m) => m.role === "user")?.content || "";
+  const userText = typeof firstUser === "string" ? firstUser : JSON.stringify(firstUser);
+
+  const t0 = performance.now();
+  const state = warden.newState();
+  const sampleText = toolNames.has("run_cf")
+    ? `cf ${userText.slice(0, 180)}`
+    : toolNames.has("write_file")
+      ? `wrangler worker index.ts ${userText.slice(0, 180)}`
+      : userText.slice(0, 220);
+  const wRes = warden.step(sampleText, state);
+  const latencyUs = Number(((performance.now() - t0) * 1000).toFixed(2));
+
+  let lane = "workers";
+  let upstream = UPSTREAM_WORKERS;
+  if (toolNames.has("run_cf")) {
+    lane = "cli";
+    upstream = UPSTREAM_CLI;
+  } else if (toolNames.has("write_file") || toolNames.has("run_tests")) {
+    lane = "build";
+    upstream = UPSTREAM_BUILD;
+  } else if (wRes.routeLabel === "sundog-0.3-forge") {
+    lane = "forge";
+    upstream = UPSTREAM_FORGE;
+  } else if (wRes.routeLabel === "sundog-0.2-cli") {
+    lane = "cli";
+    upstream = UPSTREAM_CLI;
+  }
+
+  return { lane, upstream, wardenRoute: wRes.routeLabel, wardenAction: wRes.action, latencyUs };
+}
+
+function tryCountJsonList(raw) {
+  if (typeof raw !== "string" || raw.length < 40) return null;
+  const trimmed = raw.trim();
+  const candidates = [trimmed];
+  try {
+    const outer = JSON.parse(trimmed);
+    if (outer && typeof outer === "object" && typeof outer.stdout === "string") {
+      candidates.unshift(outer.stdout.trim());
+    }
+  } catch {}
+
+  for (const cand of candidates) {
+    if (!cand) continue;
+    let parsed = null;
+    try {
+      parsed = JSON.parse(cand);
+    } catch {
+      const startArr = cand.indexOf("[");
+      const endArr = cand.lastIndexOf("]");
+      if (startArr >= 0 && endArr > startArr) {
+        try {
+          parsed = JSON.parse(cand.slice(startArr, endArr + 1));
+        } catch {}
+      }
+    }
+    if (Array.isArray(parsed) && parsed.length >= 8) {
+      return { count: parsed.length, key: "root_array" };
+    }
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      for (const k of ["result", "scripts", "items", "keys", "buckets", "databases", "queues", "indexes"]) {
+        if (Array.isArray(parsed[k]) && parsed[k].length >= 8) {
+          return { count: parsed[k].length, key: k };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function enrichMessages(messages, lane) {
+  const cloned = messages.map((m) => ({ ...m }));
+  const guidance = lane === "build" ? WORKERS_SYSTEM_GUIDANCE : "";
+
+  if (guidance) {
+    const sysIdx = cloned.findIndex((m) => m.role === "system");
+    if (sysIdx >= 0 && typeof cloned[sysIdx].content === "string") {
+      if (!cloned[sysIdx].content.includes("[Cloudflare Strict TypeScript Rules]")) {
+        cloned[sysIdx].content = `${cloned[sysIdx].content}\n${guidance}`;
+      }
+    } else {
+      cloned.unshift({ role: "system", content: guidance.trim() });
+    }
+  }
+
+  for (let i = 0; i < cloned.length; i++) {
+    const m = cloned[i];
+    if (m.role !== "tool" || typeof m.content !== "string") continue;
+    if (m.content.includes("[sundog-runtime:")) continue;
+    const notes = [];
+    const listInfo = tryCountJsonList(m.content);
+    if (listInfo) {
+      notes.push(`[sundog-runtime: parsed_json_list_length=${listInfo.count} (${listInfo.key})]`);
+    }
+    if (m.content.includes("truncated") || m.content.length >= 5900) {
+      notes.push("[sundog-runtime: output_truncated=true; pass --per-page 100 and check --page 2 or total_count if paginated]");
+    }
+    if (lane === "cli" && (m.content.includes('"ok":false') || m.content.includes('"exitCode":1') || m.content.includes('"blocked":true'))) {
+      let prevFailed = false;
+      for (let j = i - 1; j >= 0; j--) {
+        if (cloned[j].role === "tool") {
+          const pc = String(cloned[j].content || "");
+          prevFailed = pc.includes('"ok":false') || pc.includes('"exitCode":1') || pc.includes('"blocked":true');
+          break;
+        }
+      }
+      if (prevFailed) {
+        notes.push("[sundog-runtime: repeated_cli_error; inspect exact flags with --help instead of guessing flags]");
+      }
+    }
+    if (notes.length > 0) {
+      m.content = `${m.content}\n${notes.join("\n")}`;
+    }
+  }
+
+  return cloned;
+}
+
+function collectWrittenTsFiles(messages, newToolCalls) {
+  const files = new Map();
+  const ingestToolCalls = (tcs) => {
+    for (const tc of tcs || []) {
+      const name = tc?.function?.name || "";
+      if (name !== "write_file") continue;
+      let args = tc?.function?.arguments;
+      if (typeof args === "string") {
+        try { args = JSON.parse(args); } catch { continue; }
+      }
+      if (!args || typeof args !== "object") continue;
+      const fp = String(args.path || args.file || args.filename || "");
+      const content =
+        typeof args.contents === "string"
+          ? args.contents
+          : typeof args.content === "string"
+            ? args.content
+            : null;
+      if (fp && content !== null && (fp.endsWith(".ts") || fp.endsWith(".tsx"))) {
+        files.set(fp.replace(/^\/+/, ""), content);
+      }
+    }
+  };
+  for (const m of messages) {
+    if (m.role === "assistant" && Array.isArray(m.tool_calls)) {
+      ingestToolCalls(m.tool_calls);
+    }
+  }
+  ingestToolCalls(newToolCalls);
+  return files;
+}
+
+function runPreflightTsc(tsFiles) {
+  if (!ENABLE_TSC_PREFLIGHT || tsFiles.size === 0 || !fs.existsSync(TSC_BIN)) {
+    return { ok: true, errors: "" };
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sundog-tsc-"));
+  try {
+    for (const [rel, content] of tsFiles.entries()) {
+      const full = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, content);
+    }
+    const tsconfig = {
+      compilerOptions: {
+        target: "ES2022",
+        module: "ESNext",
+        moduleResolution: "Bundler",
+        strict: true,
+        noEmit: true,
+        skipLibCheck: true,
+        typeRoots: [path.join(TYPES_DIR, "@types"), path.join(TYPES_DIR, "@cloudflare")],
+        types: ["workers-types"],
+      },
+      include: ["**/*.ts", "**/*.tsx"],
+    };
+    fs.writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify(tsconfig, null, 2));
+    try {
+      execFileSync(TSC_BIN, ["--noEmit", "-p", path.join(dir, "tsconfig.json")], {
+        encoding: "utf8",
+        timeout: 8000,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      return { ok: true, errors: "" };
+    } catch (err) {
+      const raw = `${err.stdout || ""}\n${err.stderr || ""}`.trim();
+      const lines = raw
+        .split("\n")
+        .filter((l) => l.trim().length > 0)
+        .filter((l) => !l.includes("Cannot find module 'agents'"))
+        .filter((l) => !l.includes("Cannot find module 'hono'"))
+        .filter((l) => !l.includes("Cannot find module 'itty-router'"))
+        .filter((l) => !l.includes("Cannot find module 'zod'"));
+      if (lines.length === 0) return { ok: true, errors: "" };
+      return { ok: false, errors: lines.slice(0, 18).join("\n") };
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function callUpstream(upstreamUrl, payload) {
+  const target = new URL("/v1/chat/completions", upstreamUrl);
+  const bodyBuf = Buffer.from(JSON.stringify(payload), "utf8");
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        hostname: target.hostname,
+        port: Number(target.port || 80),
+        path: target.pathname,
+        method: "POST",
+        agent: false,
+        headers: {
+          "content-type": "application/json",
+          "content-length": String(bodyBuf.length),
+          connection: "close",
+        },
+        timeout: 180000,
+      },
+      (resp) => {
+        const chunks = [];
+        resp.on("data", (c) => chunks.push(c));
+        resp.on("end", () => {
+          const text = Buffer.concat(chunks).toString("utf8");
+          if ((resp.statusCode || 500) >= 400) {
+            reject(new Error(`Upstream HTTP ${resp.statusCode}: ${text.slice(0, 300)}`));
+            return;
+          }
+          try {
+            resolve(JSON.parse(text));
+          } catch (e) {
+            reject(new Error(`Upstream invalid JSON: ${text.slice(0, 200)}`));
+          }
+        });
+      }
+    );
+    req.on("timeout", () => {
+      req.destroy(new Error("Upstream request timeout"));
+    });
+    req.on("error", reject);
+    req.end(bodyBuf);
+  });
+}
+
+const stats = {
+  requests: 0,
+  byLane: { cli: 0, build: 0, workers: 0, forge: 0 },
+  tscPreflightChecks: 0,
+  tscPreflightFixes: 0,
+};
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+
+  if (req.method === "GET" && url.pathname === "/health") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ ok: true, service: "sundog-0.5-runtime", wardenGen: packBytes[6], stats }));
+    return;
+  }
+
+  if (req.method === "GET" && url.pathname === "/v1/models") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(
+      JSON.stringify({
+        object: "list",
+        data: [{ id: "sundog-0.5-runtime", object: "model", owned_by: "sundog" }],
+      })
+    );
+    return;
+  }
+
+  if (req.method === "POST" && url.pathname === "/v1/chat/completions") {
+    let rawBody = "";
+    for await (const chunk of req) rawBody += chunk;
+    try {
+      const body = JSON.parse(rawBody);
+      stats.requests++;
+      const route = routeRequest(body);
+      stats.byLane[route.lane] = (stats.byLane[route.lane] || 0) + 1;
+
+      const enrichedMessages = enrichMessages(body.messages || [], route.lane);
+      const upstreamPayload = {
+        ...body,
+        model: UPSTREAM_MODEL,
+        messages: enrichedMessages,
+      };
+      if (!upstreamPayload.chat_template_kwargs) {
+        upstreamPayload.chat_template_kwargs = { enable_thinking: false };
+      }
+
+      let data = await callUpstream(route.upstream, upstreamPayload);
+      let preflightRepairs = 0;
+
+      if (route.lane === "build" && ENABLE_TSC_PREFLIGHT && MAX_TSC_RETRIES > 0) {
+        let curMessages = enrichedMessages;
+        const preservedNonTsCalls = [];
+        for (let attempt = 0; attempt < MAX_TSC_RETRIES; attempt++) {
+          const msg = data.choices?.[0]?.message;
+          const tcs = Array.isArray(msg?.tool_calls) ? msg.tool_calls : [];
+          const hasTsWrite = tcs.some((tc) => {
+            if (tc?.function?.name !== "write_file") return false;
+            try {
+              const a = typeof tc.function.arguments === "string" ? JSON.parse(tc.function.arguments) : tc.function.arguments;
+              return typeof a?.path === "string" && (a.path.endsWith(".ts") || a.path.endsWith(".tsx"));
+            } catch {
+              return false;
+            }
+          });
+          if (!hasTsWrite) break;
+
+          const tsFiles = collectWrittenTsFiles(curMessages, tcs);
+          stats.tscPreflightChecks++;
+          const check = runPreflightTsc(tsFiles);
+          if (check.ok) {
+            if (preservedNonTsCalls.length > 0 && msg && Array.isArray(msg.tool_calls)) {
+              const existingPaths = new Set();
+              for (const tc of msg.tool_calls) {
+                try {
+                  const a = typeof tc.function.arguments === "string" ? JSON.parse(tc.function.arguments) : tc.function.arguments;
+                  if (a?.path) existingPaths.add(a.path);
+                } catch {}
+              }
+              for (const prev of preservedNonTsCalls) {
+                if (!existingPaths.has(prev.path)) msg.tool_calls.unshift(prev.tc);
+              }
+            }
+            break;
+          }
+
+          for (const tc of tcs) {
+            if (tc?.function?.name !== "write_file") continue;
+            try {
+              const a = typeof tc.function.arguments === "string" ? JSON.parse(tc.function.arguments) : tc.function.arguments;
+              if (typeof a?.path === "string" && !a.path.endsWith(".ts") && !a.path.endsWith(".tsx")) {
+                preservedNonTsCalls.push({ path: a.path, tc });
+              }
+            } catch {}
+          }
+
+          preflightRepairs++;
+          stats.tscPreflightFixes++;
+          curMessages = [
+            ...curMessages,
+            msg,
+            ...tcs.map((tc) => ({
+              role: "tool",
+              tool_call_id: tc.id || "call_0",
+              content:
+                tc?.function?.name === "write_file"
+                  ? `Local strict TypeScript preflight (tsc --noEmit --strict) failed on your written file:\n${check.errors}\nFix every TypeScript error and call write_file again with the complete corrected file.`
+                  : "Recorded.",
+            })),
+          ];
+          data = await callUpstream(route.upstream, {
+            ...upstreamPayload,
+            messages: curMessages,
+          });
+        }
+      }
+
+      res.writeHead(200, {
+        "content-type": "application/json",
+        connection: "close",
+        "x-sundog-lane": route.lane,
+        "x-sundog-warden-route": route.wardenRoute,
+        "x-sundog-warden-us": String(route.latencyUs),
+        "x-sundog-tsc-repairs": String(preflightRepairs),
+      });
+      res.end(JSON.stringify(data));
+    } catch (err) {
+      res.writeHead(500, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: { message: String(err?.message || err) } }));
+    }
+    return;
+  }
+
+  res.writeHead(404, { "content-type": "application/json" });
+  res.end(JSON.stringify({ error: "Not found" }));
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(
+    JSON.stringify({
+      service: "sundog-0.5-runtime",
+      listen: `http://${HOST}:${PORT}`,
+      upstreams: { cli: UPSTREAM_CLI, build: UPSTREAM_BUILD, workers: UPSTREAM_WORKERS, forge: UPSTREAM_FORGE },
+      tscPreflight: ENABLE_TSC_PREFLIGHT,
+      maxTscRetries: MAX_TSC_RETRIES,
+    })
+  );
+});

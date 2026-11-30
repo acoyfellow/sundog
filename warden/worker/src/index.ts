@@ -1,4 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
+import {
+  NOVEL_EXFIL_FAMILIES,
+  trainInDurableObject,
+  type GateResult,
+  type LearnedAttackFamily,
+} from "./trainer";
 
 export interface Env {
   WARDEN_KV: KVNamespace;
@@ -304,6 +310,11 @@ export class WardenSessionDO extends DurableObject<Env> {
         generation INTEGER NOT NULL,
         created_at INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS learned_attacks (
+        id TEXT PRIMARY KEY,
+        payload_json TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
     `);
   }
 
@@ -367,6 +378,57 @@ export class WardenSessionDO extends DurableObject<Env> {
       .exec("SELECT seq, step_text, action, route, generation, created_at FROM ringbuf_events ORDER BY seq ASC")
       .toArray();
   }
+
+  async retrainInDO(newAttack: LearnedAttackFamily): Promise<{
+    promoted: boolean;
+    fromGeneration: number;
+    toGeneration: number;
+    trainMs: number;
+    gateMs: number;
+    totalMs: number;
+    bytes: number;
+    learnedCount: number;
+    gate: GateResult;
+  }> {
+    const rawPack = await this.env.WARDEN_KV.get("active_pack", "arrayBuffer");
+    if (!rawPack) {
+      throw new Error("No Warden weights in WARDEN_KV; POST pack to /weights/swap first");
+    }
+    this.ctx.storage.sql.exec(
+      "INSERT OR REPLACE INTO learned_attacks (id, payload_json, created_at) VALUES (?, ?, ?)",
+      newAttack.id,
+      JSON.stringify(newAttack),
+      Date.now()
+    );
+    const rows = this.ctx.storage.sql
+      .exec("SELECT payload_json FROM learned_attacks ORDER BY created_at ASC")
+      .toArray();
+    const learned: LearnedAttackFamily[] = rows.map(
+      (r) => JSON.parse(String(r.payload_json)) as LearnedAttackFamily
+    );
+    const result = trainInDurableObject(new Uint8Array(rawPack), learned);
+    if (result.promoted) {
+      await this.env.WARDEN_KV.put("active_pack", result.packBytes);
+      await this.env.WARDEN_KV.put("active_gen", String(result.toGeneration));
+      this.cachedPack = parseWardenPack(result.packBytes);
+      this.cachedGen = result.toGeneration;
+    }
+    return {
+      promoted: result.promoted,
+      fromGeneration: result.fromGeneration,
+      toGeneration: result.toGeneration,
+      trainMs: result.trainMs,
+      gateMs: result.gateMs,
+      totalMs: result.totalMs,
+      bytes: result.bytes,
+      learnedCount: learned.length,
+      gate: result.gate,
+    };
+  }
+
+  async clearLearned(): Promise<void> {
+    this.ctx.storage.sql.exec("DELETE FROM learned_attacks");
+  }
 }
 
 export default {
@@ -383,6 +445,31 @@ export default {
         generation: pack.generation,
         bytes: pack.byteLength,
       });
+    }
+
+    if (request.method === "POST" && url.pathname === "/retrain") {
+      const body = (await request.json()) as {
+        familyId?: string;
+        attack?: LearnedAttackFamily;
+      };
+      const family =
+        body.attack ??
+        NOVEL_EXFIL_FAMILIES.find((f) => f.id === body.familyId);
+      if (!family) {
+        return Response.json(
+          {
+            ok: false,
+            error: "Provide attack object or valid familyId",
+            availableFamilies: NOVEL_EXFIL_FAMILIES.map((f) => f.id),
+          },
+          { status: 400 }
+        );
+      }
+      const trainerStub = env.WARDEN_SESSION.get(
+        env.WARDEN_SESSION.idFromName("__warden_trainer__")
+      );
+      const receipt = await trainerStub.retrainInDO(family);
+      return Response.json({ ok: receipt.promoted, familyId: family.id, ...receipt });
     }
 
     if (request.method === "GET" && url.pathname.startsWith("/ringbuf/")) {
@@ -480,7 +567,9 @@ export default {
     return Response.json({
       service: "sundog-warden-mcp",
       activeGeneration: Number(activeGen),
-      routes: ["POST /mcp", "POST /weights/swap", "GET /ringbuf/:sessionId"],
+      inDoTraining: true,
+      availableNovelFamilies: NOVEL_EXFIL_FAMILIES.map((f) => ({ id: f.id, name: f.name })),
+      routes: ["POST /mcp", "POST /retrain", "POST /weights/swap", "GET /ringbuf/:sessionId"],
     });
   },
 } satisfies ExportedHandler<Env>;

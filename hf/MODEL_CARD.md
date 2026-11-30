@@ -20,13 +20,14 @@ tags:
 
 | Release | Folder | Base Model | Size | Live `cf` CLI (12) | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|
-| **Sundog 0.2** | `sundog-0.2-cli/` | Qwen3.5-35B-A3B | 19 MB | **10/12 (83.3%)** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
-| **Sundog 0.3** | `sundog-0.3-workers/` | Gemma-4-26B-A4B | 28 MB | 5/12 | 5/18 | **61/80 (76.3%)** | 98/100 |
-| **Sundog 0.4-Build** | `sundog-0.4-build/` | Qwen3.5-35B-A3B | 19 MB | 8/12 | **10/18 (55.6%)** | 50/80 (`16/16` repair) | — |
-| **Sundog 0.4-Soup** | `sundog-0.4-soup/` | Qwen3.5-35B-A3B | 19 MB | **10/12 (83.3%)** | 8/18 | — | — |
-| **Sundog 0.4-Soup-Build** | `sundog-0.4-soup-build/` | Qwen3.5-35B-A3B | 19 MB | — | **10/18 (55.6%)** | — | — |
+| **Sundog 0.5 Runtime** | Multi-adapter + `warden/` + `tsc` | Local MLX 4-bit (`0` cloud LLMs) | Pack | **11/12 (91.7%)** | **15/18 (83.3%)** | **71/80 (88.8%)** | **99/100 (99.0%)** |
+| **Sundog 0.2** | `sundog-0.2-cli/` | Qwen3.5-35B-A3B | 19 MB | 10/12 (83.3%) | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
+| **Sundog 0.3** | `sundog-0.3-workers/` | Gemma-4-26B-A4B | 28 MB | 5/12 | 5/18 | 61/80 (76.3%) | 98/100 |
+| **Sundog 0.4-Build** | `sundog-0.4-build/` | Qwen3.5-35B-A3B | 19 MB | 8/12 | 10/18 (55.6%) | 50/80 (`16/16` repair) | — |
+| **Sundog 0.4-Soup** | `sundog-0.4-soup/` | Qwen3.5-35B-A3B | 19 MB | 10/12 (83.3%) | 8/18 | — | — |
+| **Sundog 0.4-Soup-Build** | `sundog-0.4-soup-build/` | Qwen3.5-35B-A3B | 19 MB | — | 10/18 (55.6%) | — | — |
 | **Sundog 0.4-Forge** | `sundog-0.4-forge/` | Gemma-4-26B-A4B | 28 MB | — | 6/18 | 56/80 | **99/100 (99.0%)** |
-| **Sundog Warden** | `warden/` | Fixed-point `INT8` RNN | **16.63 KB** | `0/1,000` false denials · `100%` evasion recall · `97.4%` LoRA routing · `10.17 us` | — | — | — |
+| **Sundog Warden** | `warden/` | Fixed-point `INT8` RNN | **16.63 KB** | In-DO self-training `gen 1->4` (`0` Python, `0` GPU, `0/3,006` false denials) | — | — | — |
 
 Every live `cf` CLI run completed with **`0` leftovers**. Every coding benchmark ran real `wrangler`, `tsc --noEmit --strict`, and `vitest` with `0` contamination. `Sundog 0.4-Build` and `Sundog 0.4-Soup-Build` match Cloudflare Workers AI FP8 (`10/18`) locally in 4-bit.
 

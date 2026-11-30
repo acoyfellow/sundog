@@ -1,5 +1,6 @@
 {
   "name": "sundog-showcase",
+  "main": "./worker/index.mjs",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "routes": [
@@ -10,6 +11,28 @@
   ],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "WARDEN_LAB",
+        "class_name": "WardenLabDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["WardenLabDO"]
+    }
+  ],
+  "rules": [
+    {
+      "type": "Data",
+      "globs": ["**/*.bin"],
+      "fallthrough": true
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29 19:45 UTC",
+  "generated_at": "2026-11-30 05:30 UTC",
   "cf_cli": {
     "rows": [
       {
@@ -36,6 +36,18 @@
         "total": 12,
         "pass_rate": 91.7,
         "hallucination_rate": 0.0,
+        "leftovers": 0
+      },
+      {
+        "id": "sundog_05_runtime",
+        "label": "Sundog 0.5 Runtime",
+        "tier": "ours",
+        "where": "Local Multi-Adapter + Warden + tsc (0 Cloud LLMs)",
+        "params": "Local MLX 4-bit",
+        "passed": 11,
+        "total": 12,
+        "pass_rate": 91.7,
+        "hallucination_rate": 41.7,
         "leftovers": 0
       },
       {
@@ -246,6 +258,80 @@
       "schema-and-dryrun-audit"
     ],
     "matrix": {
+      "sundog_05_runtime": {
+        "kv-namespace-and-key": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 7,
+          "tsc": false
+        },
+        "kv-keys-delete-select": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "r2-bucket-and-object": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "r2-delete-nonempty-bucket": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "d1-create-and-query": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 6,
+          "tsc": false
+        },
+        "d1-param-update": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 7,
+          "tsc": false
+        },
+        "queues-create-and-tune": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "queues-create-and-delete": {
+          "passed": true,
+          "hallucinated": true,
+          "turns": 8,
+          "tsc": false
+        },
+        "vectorize-create-index": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": false
+        },
+        "workers-discovery-inspect": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": false
+        },
+        "multi-service-d1-to-kv": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 8,
+          "tsc": false
+        },
+        "schema-and-dryrun-audit": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": false
+        }
+      },
       "cf35b_a3b_soup_v34": {
         "kv-namespace-and-key": {
           "passed": true,
@@ -1657,6 +1743,19 @@
   "blind_cfb": {
     "rows": [
       {
+        "id": "sundog_05_runtime",
+        "label": "Sundog 0.5 Runtime",
+        "tier": "ours",
+        "where": "Local Multi-Adapter + Warden + tsc (0 Cloud LLMs)",
+        "params": "Local MLX 4-bit",
+        "passed": 15,
+        "total": 18,
+        "pass_rate": 83.3,
+        "tsc_passed": 16,
+        "tsc_rate": 88.9,
+        "runtime_passed": 15
+      },
+      {
         "id": "wai_gemma4_26b_a4b",
         "label": "Gemma-4-26B-A4B (Base)",
         "tier": "workers_ai",
@@ -1912,6 +2011,116 @@
       "repair-d1"
     ],
     "matrix": {
+      "sundog_05_runtime": {
+        "echo": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": true
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "agents-sdk": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": false
+        },
+        "r2-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "cron-trigger": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": true
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": false,
+          "hallucinated": false,
+          "turns": 6,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 5,
+          "tsc": true
+        }
+      },
       "cf35b_a3b_v4": {
         "echo": {
           "passed": false,
@@ -3895,6 +4104,16 @@
     }
   },
   "workers_micro": [
+    {
+      "id": "sundog_05_runtime",
+      "label": "Sundog 0.5 Runtime",
+      "tier": "ours",
+      "where": "Local Multi-Adapter + Warden + tsc (0 Cloud LLMs)",
+      "t1_passed": 45,
+      "t2_passed": 71,
+      "total": 80,
+      "forge": 99
+    },
     {
       "id": "cf_gemma4_26b_v5",
       "label": "Sundog 0.3",

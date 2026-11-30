@@ -1,20 +1,21 @@
 # Sundog
 
-Local `19–38 MB` MoE LoRA adapters for Cloudflare CLI, Workers, and Forge MCP tooling, paired with a `16.6 KB` fixed-point `INT8` recurrent guardrail (`Sundog Warden`).
+Local `19–38 MB` MoE LoRA adapters + multi-adapter runtime (`Sundog 0.5`) for Cloudflare CLI, Workers, and Forge MCP tooling, paired with a `16.6 KB` fixed-point `INT8` recurrent guardrail (`Sundog Warden`) that trains, regression-gates, and hot-swaps itself inside a Cloudflare Durable Object with zero GPUs and zero Python.
 
-[Live showcase](https://sundog.customer0.dev) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Warden](#sundog-warden-166-kb-int8-guardrail--lora-router) · [Quick start](#quick-start)
+[Live showcase & DO lab](https://sundog.customer0.dev) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Warden](#sundog-warden-166-kb-int8-guardrail--lora-router) · [Quick start](#quick-start)
 
 ## Benchmarks (Zero Mocks · Real Compilers · Real Account · 0 Leftovers)
 
-Every number below is code-graded by real `wrangler`, `tsc --noEmit --strict`, `vitest`, and live `cf` CLI runs — no LLM-as-judge, `0` contamination across held-out prompts, and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`17/17` receipts):
+Every number below is code-graded by real `wrangler`, `tsc --noEmit --strict`, `vitest`, and live `cf` CLI runs — no LLM-as-judge, `0` contamination across held-out prompts, and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`21/21` receipts). **Sundog 0.5 Runtime** (`runtime/server.mjs`) routes our local MLX adapters via `Sundog Warden` with local `tsc --strict` preflight repair and `0` cloud LLMs, shown transparently beside single-adapter raw scores:
 
 | Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|
-| **Sundog 0.4-Build** | `19 MB` LoRA | Qwen3.5-35B-A3B (MLX 4-bit) | 8/12 (66.7%) | — | **10/18 (55.6%)** | 50/80 (`16/16` repair) | — |
-| **Sundog 0.4-Soup** | `19 MB` LoRA soup | Qwen3.5-35B-A3B (MLX 4-bit) | **10/12 (83.3%)** | 50.0% | 8/18 (44.4%) | — | — |
-| **Sundog 0.4-Forge** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | — | — | 6/18 (33.3%) | 56/80 (70.0%) | **99/100** |
-| **Sundog 0.2** | `19 MB` LoRA | Qwen3.5-35B-A3B (MLX 4-bit) | **10/12 (83.3%)** | **25.0%** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
-| **Sundog 0.3** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 83.3% | 5/18 | **61/80 (76.3%)** | 98/100 |
+| **Sundog 0.5 Runtime** | Multi-adapter + Warden + `tsc` | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | 41.7% | **15/18 (83.3%)** (`16/18` tsc) | **71/80 (88.8%)** | **99/100** |
+| **Sundog 0.4-Build** | `19 MB` LoRA (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 8/12 (66.7%) | — | 10/18 (55.6%) | 50/80 (`16/16` repair) | — |
+| **Sundog 0.4-Soup** | `19 MB` LoRA soup (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 10/12 (83.3%) | 50.0% | 8/18 (44.4%) | — | — |
+| **Sundog 0.4-Forge** | `28 MB` LoRA (raw) | Gemma-4-26B-A4B (MLX 4-bit) | — | — | 6/18 (33.3%) | 56/80 (70.0%) | **99/100** |
+| **Sundog 0.2** | `19 MB` LoRA (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 10/12 (83.3%) | **25.0%** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
+| **Sundog 0.3** | `28 MB` LoRA (raw) | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 83.3% | 5/18 | 61/80 (76.3%) | 98/100 |
 | **Sundog 0.3-alpha** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 75.0% | 8/18 (44.4%) | — | — |
 | **Sundog 0.3-beta** | `38 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 7/12 (58.3%) | 75.0% | 5/18 | 53/80 (66.3%) | **99/100** |
 | **Sundog 0.1** | `2.2 GB` fused | Qwen3.5-4B (MLX 4-bit) | 1/12 (8.3%) | 91.7% | 2/18 | 35/80 (43.8%) | 98/100 |
@@ -32,7 +33,7 @@ Inspired by [Alexey Fateev's (`alesha-pro`) 21 KB recurrent `INT8` eBPF LSM ward
 
 - **16.63 KB binary weight pack (`17,032` bytes), `0` floats at inference:** Fixed-point Q6 `INT8` forward pass (`FNV-1a` 3-gram + token hashing → `64` emb + `32`-byte recurrent state `h[32]` → `64` hidden → 4 guardrail heads + 4 Sundog LoRA router heads in parallel).
 - **32-byte per-session memory (`h[32]`):** Survives across multi-step tool calls, subshells, and Cloudflare Worker isolates (fits inside a 44-char base64 header or KV value). Remembers whether the agent touched `.dev.vars`/secrets or received `approval_granted` earlier in the session.
-- **3-second CPU retrain + `0`-downtime live hot-swap (`gen 1 → gen 2`):** Stream `ESCALATE` / missed events out → retrain `warden.bin` on CPU in **`2.96 s`** → hot-swap into the running Worker (`POST /weights/swap`) in **`124 µs`** with zero redeploy.
+- **Zero-GPU in-Durable-Object self-training (`0` Python, `0` GPUs, `0` restart):** `warden/trainer.mjs` and `warden/worker/src/trainer.ts` run pure-JS BPTT warm-start fine-tuning + a `1,000+`-workflow `0`-float `INT8` regression gate directly inside a Cloudflare Durable Object (`444–1,308 ms` in `workerd`), promoting `gen 1 → gen 4` across 3 consecutive unseen exfiltration families (`dns_tunnel_exfil`, `git_mirror_exfil`, `raw_socket_tar_exfil`) with **`0/3,006` total false denials** and `100%` retention ([`receipts/warden_do_self_train.json`](receipts/warden_do_self_train.json)). Try it live on [`https://sundog.customer0.dev/#warden-lab`](https://sundog.customer0.dev/#warden-lab).
 
 ### Benchmark Across `3,840` Unseen Multi-Step Cloudflare Agent Workflows
 
@@ -92,6 +93,7 @@ node warden/bench.mjs
 node warden/hot_swap_demo.mjs
 node --test warden/worker/test/worker.test.mjs
 node warden/worker/e2e_mcp_dogfood.mjs
+node warden/worker/e2e_do_self_train.mjs
 ```
 
 `e2e_mcp_dogfood.mjs` boots real `wrangler dev --local` (`workerd`) composing **Cloudflare Workers + SQLite Durable Objects (`WardenSessionDO` holding `h[32]` + `ringbuf_events`) + Workers KV (`WARDEN_KV`) + Streamable HTTP MCP JSON-RPC 2.0 (`POST /mcp`)**, verifies benign dev allow, multi-step exfil blocking, unapproved vs. approved destructive `cf` CLI gating, LoRA routing headers, and live `2.91 s` CPU retrain → `POST /weights/swap` KV hot-swap (`gen 1 → gen 2`) with **zero Worker restart** (receipt in [`warden/worker/e2e_mcp_dogfood_receipt.json`](warden/worker/e2e_mcp_dogfood_receipt.json)).

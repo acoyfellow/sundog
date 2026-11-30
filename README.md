@@ -10,7 +10,8 @@ Every number below is code-graded by real `wrangler`, `tsc --noEmit --strict`, `
 
 | Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|
-| **Sundog 0.5 Runtime** | Single-run local runtime + Warden + `tsc`/`cf` preflight | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | **0.0%** | **14/18 (77.8%)** | **71/80 (88.8%)** | **99/100** |
+| **Sundog 0.6 Runtime** | Single-run 3-layer shield (`cf` + `tsc` + `wrangler --dry-run`) + Warden | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | **0.0%** | **16/18 (88.9%)** (`17/18` tsc) | **71/80 (88.8%)** | **99/100** |
+| Sundog 0.5 Runtime | Single-run local runtime + Warden + `tsc`/`cf` preflight | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | **0.0%** | 14/18 (77.8%) | **71/80 (88.8%)** | **99/100** |
 | **Sundog 0.4-Build** | `19 MB` LoRA (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 8/12 (66.7%) | — | 10/18 (55.6%) | 50/80 (`16/16` repair) | — |
 | **Sundog 0.4-Soup** | `19 MB` LoRA soup (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 10/12 (83.3%) | 50.0% | 8/18 (44.4%) | — | — |
 | **Sundog 0.4-Forge** | `28 MB` LoRA (raw) | Gemma-4-26B-A4B (MLX 4-bit) | — | — | 6/18 (33.3%) | 56/80 (70.0%) | **99/100** |

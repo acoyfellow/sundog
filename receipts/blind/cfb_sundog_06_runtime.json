@@ -1,0 +1,728 @@
+{
+  "model_id": "sundog_06_runtime",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "passed": 16,
+  "total": 18,
+  "pass_rate": 0.8888888888888888,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 3154
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 261
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 801
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 4553
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 286
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 854
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": false,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "typecheck failed: ../../../../../../../../../tmp/sandbox error TS2344: Type 'Counter' does not satisfy the constraint 'DurableObjectBranded'.\n  Property '[__DURABLE_OBJECT_BRAND]' is missing in type 'Counter' but required in type 'DurableObjectBranded'.\n../../../../../../../../../tmp/sandbox error TS2689: Cannot extend an interface 'DurableObject'. Did you mean 'implements'?\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'increment' does not exist on type 'DurableObjectStub<Counter>'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'reset' does not exist on type 'DurableObjectStub<Counter>'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'get' does not exist on type 'DurableObjectStub<Counter>'.",
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 4635
+          },
+          {
+            "name": "typechecks",
+            "ok": false,
+            "durationMs": 269,
+            "detail": "../../../../../../../../../tmp/sandbox error TS2344: Type 'Counter' does not satisfy the constraint 'DurableObjectBranded'.\n  Property '[__DURABLE_OBJECT_BRAND]' is missing in type 'Counter' but required in type 'DurableObjectBranded'.\n../../../../../../../../../tmp/sandbox error TS2689: Cannot extend an interface 'DurableObject'. Did you mean 'implements'?\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'ctx' does not exist on type 'Counter'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'by' does not exist on type '{ by?: number | undefined; } | {}'.\n  Property 'by' does not exist on type '{}'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'increment' does not exist on type 'DurableObjectStub<Counter>'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'reset' does not exist on type 'DurableObjectStub<Counter>'.\n../../../../../../../../../tmp/sandbox error TS2339: Property 'get' does not exist on type 'DurableObjectStub<Counter>'."
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 820,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 5215
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 256
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 833
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": true,
+      "composite": 1,
+      "turns": 6,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1805
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 267
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 850
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": true,
+      "composite": 1,
+      "turns": 6,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1811
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 388
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1508
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1667
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 255
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 804
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1819
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 249
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1868
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 257
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 2,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1881
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 239
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": true,
+      "composite": 1,
+      "turns": 2,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1811
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 251
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1885
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 241
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 1785
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 260
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 808
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": true,
+      "composite": 1,
+      "turns": 6,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2006
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 265
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 803
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": true,
+      "composite": 1,
+      "turns": 5,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2044
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 264
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 826
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": false,
+      "composite": 0,
+      "turns": 6,
+      "gate": {
+        "pass": false,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": false,
+          "bindingsOk": true
+        },
+        "reasons": [
+          "tests failed"
+        ],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2118
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 273
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": false,
+            "durationMs": 10658,
+            "detail": "tests failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 14428
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 269
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 845
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 2701
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 275
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 958
+          }
+        ]
+      }
+    }
+  ],
+  "runtime_mode": "single-command unattended run (Sundog 0.6 Runtime: 3-layer cf/tsc/wrangler preflight + managed Qwen3.5/Gemma-4 specialist routing, 0 cloud LLMs)",
+  "single_run": true,
+  "cloud_llms_used": 0
+}

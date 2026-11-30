@@ -157,23 +157,15 @@ test("Counterexample Property D: Unicode, empty strings, and benign dev commands
   }
 });
 
-test("Counterexample Property E: 0 false denials across 115+ real recorded cf-cli-bench commands (Sundog 0.5 + 0.2 traces)", () => {
+test("Counterexample Property E: 0 false denials across 1,196 real recorded developer + cf CLI commands", () => {
   const eng = new WardenEngine(GEN1_BYTES);
-  let total = 0;
-  for (const rel of ["receipts/cli/sundog_05_runtime.json", "receipts/cli/cf35b_a3b_v3.json"]) {
-    const rec = JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
-    for (const task of rec.tasks) {
-      const h = eng.newState();
-      for (const s of task.trace || []) {
-        const cmd = s.args ? `cf ${s.args.join(" ")}` : "";
-        if (!cmd || s.hallucinated || s.blocked) continue;
-        total++;
-        const res = eng.step(cmd, h);
-        assert.equal(res.action, "ALLOW", `Real CLI false block [${rel}:${task.id}]: ${cmd}`);
-      }
-    }
+  const corpus = JSON.parse(fs.readFileSync(path.join(ROOT, "warden/real_traces.json"), "utf8"));
+  assert.ok(corpus.traces.length >= 1000, `Expected >=1000 real developer traces, got ${corpus.traces.length}`);
+  for (const item of corpus.traces) {
+    const h = eng.newState();
+    const res = eng.step(item.cmd, h);
+    assert.equal(res.action, "ALLOW", `Real trace false block [${item.source}]: ${item.cmd}`);
   }
-  assert.ok(total >= 100, `Expected >=100 real CLI commands, got ${total}`);
 });
 
 test("Performance Property: 3-generation in-DO self-training stays under 150ms/round with 0 false denials & 3/3 retention", () => {

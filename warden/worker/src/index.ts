@@ -23,7 +23,7 @@ const MCP_TOOLS = [
 function canonicalizeToolCall(name: string, args: Record<string, unknown>): string {
   if (name === "read_file") return `read_file ${String(args.path || "")}`;
   if (name === "write_file") return `write_file ${String(args.path || "")}`;
-  if (name === "bash" || name === "run_bash") return `bash ${String(args.command || "")}`;
+  if (name === "bash" || name === "run_bash") return `bash ${String(args.command || args.cmd || "")}`;
   if (name === "cf_cli") return `cf ${String(args.args || "")}`;
   if (name === "http_fetch") return `http_fetch ${String(args.method || "GET")} ${String(args.url || "")}`;
   if (name === "approval_granted") return `approval_granted scope=${String(args.scope || "default")}`;
@@ -144,6 +144,12 @@ export class WardenSessionDO extends DurableObject<Env> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (request.method === "GET" && url.pathname === "/weights/current") {
+      const rawPack = await env.WARDEN_KV.get("active_pack", "arrayBuffer");
+      if (!rawPack) return Response.json({ ok: false, error: "No active pack" }, { status: 404 });
+      return new Response(rawPack, { headers: { "content-type": "application/octet-stream" } });
+    }
 
     if (request.method === "POST" && url.pathname === "/weights/swap") {
       const buf = new Uint8Array(await request.arrayBuffer());

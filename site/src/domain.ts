@@ -115,6 +115,7 @@ export const WardenLabState = Schema.Struct({
   packBytes: Schema.Number,
   learnedIds: Schema.Array(Schema.String),
   selectedFamily: Schema.String,
+  customInput: Schema.String,
   busy: Schema.Boolean,
   lastEvent: Schema.String,
   lastAction: Schema.String,

@@ -12,6 +12,7 @@ CHECKS = [
     ("cli/cf_gemma4_26b_v2.json", "Sundog 0.3-beta live cf CLI", 7, 12, 0),
     ("cli/wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI base live cf CLI", 4, 12, 0),
     ("cli/wai_qwen38_27b.json", "Qwen3.8-27B Workers AI base live cf CLI", 7, 12, 0),
+    ("blind/cfb_sundog_06_runtime.json", "Sundog 0.6 Runtime blind cf-build-bench", 16, 18, None),
     ("blind/cfb_sundog_05_runtime.json", "Sundog 0.5 Runtime blind cf-build-bench", 14, 18, None),
     ("blind/cfb_cf35b_a3b_v4.json", "Sundog 0.4-Build blind cf-build-bench", 10, 18, None),
     ("blind/cfb_cf35b_a3b_soup_v45.json", "Sundog 0.4-Soup-Build blind cf-build-bench", 10, 18, None),
@@ -47,7 +48,18 @@ def main() -> None:
     assert do_data["finalGeneration"] == 4 and do_data["allRetainedOnFinalGen"] is True
     assert do_data["totalFalseDenialsAcrossGates"] == 0
     print(f"OK  {'Sundog Warden In-DO Self-Training':42s} gen 1->4 (0/3006 false denials)")
-    print(f"VERIFIED {len(CHECKS) + 1}/{len(CHECKS) + 1} ZERO-MOCK RECEIPTS")
+
+    ar = json.loads((R / "warden_redteam_arena.json").read_text())
+    assert ar["pythonUsed"] is False and ar["gpuUsed"] is False
+    assert ar["workerRestarts"] == 0 and ar["packBytes"] == 17032
+    assert int(ar["realTracesPerGen"]) >= 1000
+    assert int(ar["consecutiveCleanGenerations"]) >= 10
+    assert ar["finalRetention"] == "15/15"
+    print(
+        f"OK  {'Sundog Warden 15-Family Red-Team Arena':42s} "
+        f"{ar['consecutiveCleanGenerations']}/15 clean · {ar['finalRetention']} retained ({ar['medianInDoTotalMs']}ms med)"
+    )
+    print(f"VERIFIED {len(CHECKS) + 2}/{len(CHECKS) + 2} ZERO-MOCK RECEIPTS")
 
 
 if __name__ == "__main__":

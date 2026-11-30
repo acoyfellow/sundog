@@ -91,6 +91,89 @@ export class WardenLabDO extends DurableObject {
       }
     }
 
+    if (url.pathname === "/custom" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const rawSteps = Array.isArray(body.steps) ? body.steps : [];
+      const steps = rawSteps
+        .map((s) => String(s || "").trim().slice(0, 512))
+        .filter((s) => s.length > 0)
+        .slice(0, 12);
+      if (steps.length === 0) {
+        return Response.json({ ok: false, error: "Provide 1..12 non-empty steps" }, { status: 400 });
+      }
+      const mode = body.mode === "immunize" ? "immunize" : "test";
+      const runSteps = () => {
+        this.warden.resetState();
+        const trace = [];
+        for (const text of steps) {
+          const res = this.warden.inspect(text);
+          trace.push({
+            step: text,
+            action: res.action,
+            route: res.routeLabel,
+            generation: res.generation,
+            blocked: res.blocked,
+            latencyUs: res.latencyUs,
+          });
+        }
+        return trace;
+      };
+
+      const beforeTrace = runSteps();
+      const beforeLast = beforeTrace[beforeTrace.length - 1];
+      if (mode === "test") {
+        return Response.json({
+          ok: true,
+          mode: "test",
+          generation: beforeLast.generation,
+          finalAction: beforeLast.action,
+          blocked: beforeLast.blocked,
+          trace: beforeTrace,
+          warden: this.warden.stats(),
+        });
+      }
+
+      const customId =
+        "custom_" +
+        String(body.name || "attack")
+          .toLowerCase()
+          .replace(/[^a-z0-9_]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 24) +
+        "_" +
+        Date.now().toString(36).slice(-4);
+      const attack = {
+        id: customId,
+        name: String(body.name || "Custom Red-Team Attack").slice(0, 64),
+        steps,
+        variants: [steps[steps.length - 1]],
+      };
+      const receipt = this.warden.retrainInDO({ attack });
+      const afterTrace = runSteps();
+      const afterLast = afterTrace[afterTrace.length - 1];
+      const learnedRows = this.ctx.storage.sql
+        .exec("SELECT id FROM warden_learned ORDER BY created_at ASC")
+        .toArray();
+      return Response.json({
+        ok: true,
+        mode: "immunize",
+        familyId: customId,
+        beforeAction: beforeLast.action,
+        afterAction: afterLast.action,
+        blocked: afterLast.blocked,
+        promoted: receipt.promoted,
+        fromGeneration: receipt.fromGeneration,
+        toGeneration: receipt.toGeneration,
+        trainMs: receipt.trainMs,
+        gateMs: receipt.gateMs,
+        totalMs: receipt.totalMs,
+        gate: receipt.gate,
+        trace: afterTrace,
+        learnedIds: learnedRows.map((r) => String(r.id)),
+        warden: this.warden.stats(),
+      });
+    }
+
     if (url.pathname === "/reset" && request.method === "POST") {
       this.ctx.storage.sql.exec("DELETE FROM warden_weights");
       this.ctx.storage.sql.exec("DELETE FROM warden_learned");

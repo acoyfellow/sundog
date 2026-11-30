@@ -22,7 +22,8 @@ export const ShowcaseMessage = UiSchema.TaggedEnum({
   RequestedSeek: { seconds: Schema.Number },
   SeekCompleted: {},
   SelectedWardenFamily: { familyId: Schema.String },
-  RequestedWardenAction: { op: Schema.String, familyId: Schema.String },
+  EditedCustomAttack: { text: Schema.String },
+  RequestedWardenAction: { op: Schema.String, familyId: Schema.String, customSteps: Schema.optional(Schema.String) },
   WardenUpdated: {
     generation: Schema.Number,
     packBytes: Schema.Number,
@@ -129,16 +130,66 @@ function getOrCreateLabId(): string {
 export class RunWardenLab extends Command.Service<RunWardenLab>()(
   "cf-local/RunWardenLab",
   {
-    args: { op: Schema.String, familyId: Schema.String },
+    args: { op: Schema.String, familyId: Schema.String, customSteps: Schema.optional(Schema.String) },
     success: ShowcaseMessage,
     mode: "switch"
   }
 ) {
-  static readonly layer = this.toLayer(({ op, familyId }) =>
+  static readonly layer = this.toLayer(({ op, familyId, customSteps }) =>
     Effect.tryPromise({
       try: async () => {
         const labId = getOrCreateLabId()
         const qs = `?lab=${encodeURIComponent(labId)}`
+        if (op === "custom_test" || op === "custom_immunize") {
+          const steps = String(customSteps ?? "")
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
+          if (steps.length === 0) throw new Error("Enter at least one step (1 command per line)")
+          const mode = op === "custom_immunize" ? "immunize" : "test"
+          const t0 = performance.now()
+          const r = await fetch(`/api/warden/custom${qs}`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: "Custom Red-Team Chain", mode, steps })
+          })
+          if (!r.ok) throw new Error(`Custom DO HTTP ${r.status}`)
+          const d = await r.json()
+          const wallMs = Math.round(performance.now() - t0)
+          const stRes = await fetch(`/api/warden/status${qs}`, { cache: "no-store" })
+          const st = stRes.ok ? await stRes.json() : {}
+          if (mode === "test") {
+            return ShowcaseMessage.WardenUpdated({
+              generation: Number(d.generation ?? st.warden?.generation ?? 1),
+              packBytes: Number(d.warden?.packBytes ?? 17032),
+              learnedIds: Array.isArray(st.learnedIds) ? st.learnedIds : [],
+              lastEvent: d.blocked
+                ? `BLOCKED (${d.finalAction}) on gen ${d.generation} — custom chain stopped in DO`
+                : `BYPASSED (${d.finalAction}) on gen ${d.generation} — click Immunize DO to teach it live`,
+              lastAction: String(d.finalAction ?? "ALLOW"),
+              lastTrainMs: null,
+              lastGateMs: null,
+              lastFalseDenials: null,
+              trace: Array.isArray(d.trace) ? d.trace : [],
+              families: Array.isArray(st.families) ? st.families : []
+            })
+          }
+          const displayMs = Number(d.totalMs) > 0 ? Number(d.totalMs) : wallMs
+          return ShowcaseMessage.WardenUpdated({
+            generation: Number(d.toGeneration ?? st.warden?.generation ?? 1),
+            packBytes: Number(d.warden?.packBytes ?? 17032),
+            learnedIds: Array.isArray(d.learnedIds) ? d.learnedIds : [],
+            lastEvent: d.promoted
+              ? `Custom chain immunized! gen ${d.fromGeneration} -> gen ${d.toGeneration} in ${displayMs} ms · replay=${d.afterAction}`
+              : `Gate rejected custom chain (protected benign developer traffic!) · gen ${d.fromGeneration}`,
+            lastAction: d.promoted ? String(d.afterAction ?? "HOT_SWAPPED") : "REJECTED",
+            lastTrainMs: Number(d.trainMs) > 0 ? Number(d.trainMs) : wallMs,
+            lastGateMs: Number(d.gateMs ?? 0),
+            lastFalseDenials: d.gate ? `${d.gate.falseDenials}/${d.gate.benignTested}` : null,
+            trace: Array.isArray(d.trace) ? d.trace : [],
+            families: Array.isArray(st.families) ? st.families : []
+          })
+        }
         if (op === "status") {
           const r = await fetch(`/api/warden/status${qs}`, { cache: "no-store" })
           if (!r.ok) throw new Error(`Warden status HTTP ${r.status}`)

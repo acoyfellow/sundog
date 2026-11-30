@@ -37,6 +37,9 @@ const FALLBACK_AFTER_FAILS = Number(getArg("--fallback-after-fails", "1"));
 const TSC_BIN =
   process.env.SUNDOG_TSC_BIN ||
   path.resolve(ROOT, "../cf4b/grader/node_modules/.bin/tsc");
+const WRANGLER_BIN =
+  process.env.SUNDOG_WRANGLER_BIN ||
+  path.resolve(ROOT, "../cf4b/grader/node_modules/.bin/wrangler");
 const TYPES_DIR =
   process.env.SUNDOG_TYPES_DIR ||
   path.resolve(ROOT, "../cf4b/grader/node_modules");
@@ -47,13 +50,16 @@ const warden = new WardenEngine(loadWardenPack(packBytes));
 const WORKERS_SYSTEM_GUIDANCE = [
   "",
   "[Cloudflare Strict TypeScript Rules]",
-  "- Always declare `export interface Env { ... }` explicitly in `src/index.ts`; never rely on an ambient global `Env`.",
-  "- For Durable Objects, ALWAYS `import { DurableObject } from \"cloudflare:workers\"` (never extend the legacy global interface), type `DurableObjectNamespace<MyDO>` with the class generic, and export the class (`export class MyDO extends DurableObject<Env>`).",
-  "- For Cloudflare Workflows, ALWAYS `import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from \"cloudflare:workers\"`, export the class (`export class MyWorkflow extends WorkflowEntrypoint<Env, Params>`), and read inputs from `event.payload` (NEVER `event.params`).",
+  "- Always declare `export interface Env { ... }` explicitly in `src/index.ts`; never rely on an ambient global `Env`, and ALWAYS include a top-level `\"compatibility_date\"` (e.g. `\"2025-05-01\"`) in `wrangler.jsonc`.",
+  "- For Durable Objects, ALWAYS `import { DurableObject } from \"cloudflare:workers\"` (never extend the legacy global interface), type `DurableObjectNamespace<MyDO>` with the class generic, export the class (`export class MyDO extends DurableObject<Env>`), and include matching `durable_objects.bindings` + `migrations` (`new_sqlite_classes` or `new_classes`) in `wrangler.jsonc`.",
+  "- For Cloudflare Workflows, ALWAYS `import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from \"cloudflare:workers\"`, export `class MyWorkflow extends WorkflowEntrypoint<Env, Params>`, implement `async run(event: WorkflowEvent<Params>, step: WorkflowStep)` using `await step.do(\"step-name\", async () => ...)` for each durable step, read inputs from `event.payload` (NEVER `event.params`), type the binding in `Env` as `Workflow<Params>` or `Workflow` (NEVER `Workflow<MyWorkflow>`), call `env.MY_WORKFLOW.create({ params })`, wrap `env.MY_WORKFLOW.get(id)` (plain `string`, NEVER `{ id }`) in `try/catch` returning `404` when unknown, and declare `workflows: [{ name, binding, class_name }]` in `wrangler.jsonc`.",
+  "- For Cloudflare Agents SDK, `import { Agent, routeAgentRequest } from \"agents\"` (never `\"@cloudflare/agents\"`), extend `Agent<Env, State>` with `initialState: State = ...`, implement `async onRequest(request: Request): Promise<Response>` (NEVER `request()`; note `routeAgentRequest` forwards `/agents/<kebab-class>/<instance-name>` so dispatch on `request.method` without rejecting `/<instance-name>`), read `this.state` directly and update via `this.setState(next)` (NEVER `this.state.value` or `this.namespace`), return `(await routeAgentRequest(request, env)) ?? new Response(\"Not found\", { status: 404 })`, and ALWAYS include top-level `\"compatibility_flags\": [\"nodejs_compat\"]`, top-level `\"durable_objects\"`, and top-level `\"migrations\"` (`new_sqlite_classes`) in `wrangler.jsonc` (NEVER nest `\"migrations\"` inside `\"durable_objects\"` and NEVER add a top-level `\"agents\"` key).",
+  "- For Cloudflare Service Bindings / RPC, `import { WorkerEntrypoint } from \"cloudflare:workers\"` when exposing named RPC entrypoints, and declare `services: [{ binding, service, entrypoint? }]` in `wrangler.jsonc`.",
   "- For Cloudflare KV, `env.KV.put(key, value)` requires a string/ArrayBuffer/ReadableStream — convert numbers or objects with `String(val)` or `JSON.stringify(val)`.",
-  "- For Cloudflare Agents SDK, import from `\"agents\"` (never `\"@cloudflare/agents\"`) and ensure `\"agents\"` is listed in `package.json` dependencies (or avoid importing packages not installed in `package.json`).",
-  "- Always guard nullable D1 `.first<Row>()` results (`if (!row) ...`) and type `await request.json()` explicitly under `tsc --strict`.",
+  "- For Cloudflare Custom Domains in `wrangler.jsonc`, declare `routes: [{ \"pattern\": \"host.example.com\", \"custom_domain\": true }]` (always include `custom_domain: true`).",
+  "- Always guard nullable D1 `.first<Row>()` results and optional fields (`if (!row) ...`) and type `await request.json()` explicitly under `tsc --strict`.",
   "- Export `default { async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> { ... } } satisfies ExportedHandler<Env>;` (plus `scheduled` / `queue` handlers when needed).",
+  "- Batch multiple `write_file` calls (`wrangler.jsonc` + `src/index.ts`) in a SINGLE turn so you can call `run_tests` by Turn 2-3 and fix any failing test within the turn budget.",
 ].join("\n");
 
 const CLI_SYSTEM_GUIDANCE = [
@@ -276,6 +282,89 @@ function enrichMessages(messages, lane) {
   return cloned;
 }
 
+function collectWrittenWorkspaceFiles(messages, newToolCalls) {
+  const files = new Map();
+  const ingestToolCalls = (tcs) => {
+    for (const tc of tcs || []) {
+      const name = tc?.function?.name || "";
+      if (name !== "write_file") continue;
+      let args = tc?.function?.arguments;
+      if (typeof args === "string") {
+        try { args = JSON.parse(args); } catch { continue; }
+      }
+      if (!args || typeof args !== "object") continue;
+      const fp = String(args.path || args.file || args.filename || "");
+      const content =
+        typeof args.contents === "string"
+          ? args.contents
+          : typeof args.content === "string"
+            ? args.content
+            : null;
+      if (fp && content !== null) {
+        files.set(fp.replace(/^\/+/, ""), content);
+      }
+    }
+  };
+  for (const m of messages) {
+    if (m.role === "assistant" && Array.isArray(m.tool_calls)) {
+      ingestToolCalls(m.tool_calls);
+    }
+  }
+  ingestToolCalls(newToolCalls);
+  return files;
+}
+
+function runPreflightWranglerDryRun(allFiles) {
+  const hasWranglerCfg = allFiles.has("wrangler.jsonc") || allFiles.has("wrangler.toml");
+  const cfgText = allFiles.get("wrangler.jsonc") || allFiles.get("wrangler.toml") || "";
+  if (hasWranglerCfg && !/compatibility_date/i.test(cfgText)) {
+    return {
+      ok: false,
+      errors: 'wrangler config preflight failed: missing top-level "compatibility_date" (e.g. "compatibility_date": "2025-05-01"). Add compatibility_date to wrangler.jsonc.',
+    };
+  }
+  const hasEntrySource = [...allFiles.keys()].some((k) => /\.(?:ts|tsx|js|mjs)$/.test(k));
+  const usesAgentsSdk = [...allFiles.values()].some((v) => /from\s+["']agents["']/.test(v));
+  if (hasWranglerCfg && usesAgentsSdk && !/nodejs_compat/i.test(cfgText)) {
+    return {
+      ok: false,
+      errors: 'wrangler config preflight failed: Cloudflare Agents SDK requires "compatibility_flags": ["nodejs_compat"] in wrangler.jsonc.',
+    };
+  }
+  if (!hasWranglerCfg || !hasEntrySource || !fs.existsSync(WRANGLER_BIN)) {
+    return { ok: true, errors: "" };
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sundog-wrangler-"));
+  try {
+    try {
+      fs.symlinkSync(TYPES_DIR, path.join(dir, "node_modules"), "dir");
+    } catch {}
+    for (const [rel, content] of allFiles.entries()) {
+      const full = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, content);
+    }
+    try {
+      execFileSync(WRANGLER_BIN, ["deploy", "--dry-run", "--outdir", path.join(dir, ".dry")], {
+        cwd: dir,
+        encoding: "utf8",
+        timeout: 12000,
+        env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "true" },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      return { ok: true, errors: "" };
+    } catch (wErr) {
+      const rawW = `${wErr.stdout || ""}\n${wErr.stderr || ""}`.replace(/\x1b\[[0-9;]*m/g, "").trim();
+      if (/Build failed|Could not resolve|ERROR|must be exported|migration/i.test(rawW)) {
+        return { ok: false, errors: `wrangler deploy --dry-run failed:\n${rawW.slice(0, 900)}` };
+      }
+      return { ok: true, errors: "" };
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function collectWrittenTsFiles(messages, newToolCalls) {
   const files = new Map();
   const ingestToolCalls = (tcs) => {
@@ -314,6 +403,9 @@ function runPreflightTsc(tsFiles) {
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sundog-tsc-"));
   try {
+    try {
+      fs.symlinkSync(TYPES_DIR, path.join(dir, "node_modules"), "dir");
+    } catch {}
     for (const [rel, content] of tsFiles.entries()) {
       const full = path.join(dir, rel);
       fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -763,9 +855,48 @@ const server = http.createServer(async (req, res) => {
           });
           if (!hasTsWrite) break;
 
+          const allFiles = collectWrittenWorkspaceFiles(curMessages, tcs);
           const tsFiles = collectWrittenTsFiles(curMessages, tcs);
           stats.tscPreflightChecks++;
-          const check = runPreflightTsc(tsFiles);
+          const tscCheck = runPreflightTsc(tsFiles);
+          const cfgText = allFiles.get("wrangler.jsonc") || allFiles.get("wrangler.toml") || "";
+          const hasWranglerCfg = allFiles.has("wrangler.jsonc") || allFiles.has("wrangler.toml");
+          const usesAgentsSdk = [...allFiles.values()].some((v) => /from\s+["']agents["']/.test(v));
+          const allTsCode = [...tsFiles.values()].join("\n");
+          const staticCfgErrs = [];
+          if (hasWranglerCfg && !/compatibility_date/i.test(cfgText)) {
+            staticCfgErrs.push('wrangler.jsonc missing top-level "compatibility_date" (e.g. "2025-05-01").');
+          }
+          if (hasWranglerCfg && usesAgentsSdk && !/nodejs_compat/i.test(cfgText)) {
+            staticCfgErrs.push('Cloudflare Agents SDK requires "compatibility_flags": ["nodejs_compat"] in wrangler.jsonc.');
+          }
+          if (hasWranglerCfg && /"agents"\s*:/.test(cfgText)) {
+            staticCfgErrs.push('Invalid top-level "agents" key in wrangler.jsonc: remove "agents" and configure top-level "durable_objects" + top-level "migrations" with "new_sqlite_classes".');
+          }
+          if (hasWranglerCfg && /"durable_objects"\s*:\s*\{[\s\S]*?"migrations"\s*:/.test(cfgText)) {
+            staticCfgErrs.push('"migrations" MUST be a top-level key in wrangler.jsonc, NOT nested inside "durable_objects".');
+          }
+          if (hasWranglerCfg && /\bFetcher\b/.test(allTsCode) && !/"services"\s*:/.test(cfgText) && !/"assets"\s*:/.test(cfgText)) {
+            staticCfgErrs.push('Env declares a `Fetcher` binding but wrangler.jsonc is missing top-level `"services"` (or `"assets"`). Preserve/declare the binding in wrangler.jsonc.');
+          }
+          if (usesAgentsSdk && /return\s+routeAgentRequest\s*\(/.test(allTsCode)) {
+            staticCfgErrs.push('routeAgentRequest(request, env) returns Promise<Response | null>: you MUST await it inside parentheses before ?? — e.g. `return (await routeAgentRequest(request, env)) ?? new Response("Not found", { status: 404 });`.');
+          }
+          if ((hasWranglerCfg && /"workflows"\s*:/.test(cfgText)) || /WorkflowEvent/.test(allTsCode)) {
+            if (!/extends\s+WorkflowEntrypoint\b/.test(allTsCode)) {
+              staticCfgErrs.push('Cloudflare Workflows class MUST extend `WorkflowEntrypoint<Env, Params>` imported from `"cloudflare:workers"` (NEVER `DurableObject`).');
+            }
+            if (!/\bstep\.do\s*\(/.test(allTsCode)) {
+              staticCfgErrs.push('Cloudflare Workflows `run(event, step)` MUST execute durable work via `await step.do("name", async () => ...)`.');
+            }
+          }
+          const wrCheck = tscCheck.ok && staticCfgErrs.length === 0 ? runPreflightWranglerDryRun(allFiles) : { ok: true, errors: "" };
+          const combinedErrs = [
+            !tscCheck.ok ? tscCheck.errors : "",
+            ...staticCfgErrs,
+            !wrCheck.ok ? wrCheck.errors : "",
+          ].filter(Boolean);
+          const check = { ok: combinedErrs.length === 0, errors: combinedErrs.join("\n\n") };
           if (check.ok) {
             if (preservedNonTsCalls.length > 0 && msg && Array.isArray(msg.tool_calls)) {
               const existingPaths = new Set();
@@ -794,6 +925,9 @@ const server = http.createServer(async (req, res) => {
 
           preflightRepairs++;
           stats.tscPreflightFixes++;
+          const extraHint = check.errors.includes("Type 'Response | null' is not assignable to type 'Response'")
+            ? "\nHint: await the promise inside parentheses BEFORE ?? — e.g. `return (await routeAgentRequest(request, env)) ?? new Response(\"Not found\", { status: 404 });`."
+            : "";
           curMessages = [
             ...curMessages,
             msg,
@@ -802,7 +936,7 @@ const server = http.createServer(async (req, res) => {
               tool_call_id: tc.id || "call_0",
               content:
                 tc?.function?.name === "write_file"
-                  ? `Local strict TypeScript preflight (tsc --noEmit --strict) failed on your written file:\n${check.errors}\nFix every TypeScript error and call write_file again with the complete corrected file.`
+                  ? `Local strict TypeScript preflight (tsc --noEmit --strict) failed on your written file:\n${check.errors}${extraHint}\nFix every TypeScript error and call write_file again with the complete corrected file.`
                   : "Recorded.",
             })),
           ];

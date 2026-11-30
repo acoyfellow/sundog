@@ -1,31 +1,28 @@
-<h1 align="center">Sundog: Cloudflare-native local MoE adapters + a 16.6 KB microsecond agent warden</h1>
+# Sundog
 
-<p align="center"><b>19–38 MB dense-keys MoE LoRA adapters trained locally on ONE Apple Silicon MacBook — 10/12 (83.3%) live <code>cf</code> CLI with 0 leftovers, 61/80 (76.3%) Workers Turn-2 repair, 99/100 Forge MCP schemas — paired with <code>Sundog Warden</code>, a 16.6 KB fixed-point INT8 recurrent decision model that catches multi-step Cloudflare secret exfiltration &amp; routes to the right LoRA in 10.2 microseconds with 0 floats and 3-second live weight hot-swap.</b></p>
+Local `19–38 MB` MoE LoRA adapters for Cloudflare CLI, Workers, and Forge MCP tooling, paired with a `16.6 KB` fixed-point `INT8` recurrent guardrail (`Sundog Warden`).
 
-<p align="center">
-<a href="docs/GUIDE.md"><b>Read the guide</b></a> ·
-<a href="#quick-start"><b>Quick start</b></a> ·
-<a href="#sundog-warden-166-kb-int8-guardrail--lora-router"><b>Sundog Warden (16.6 KB)</b></a> ·
-<a href="hf/MODEL_CARD.md"><b>Weights (HF Pack)</b></a> ·
-<a href="site/"><b>Effect 4 Showcase</b></a>
-</p>
+[Live showcase](https://sundog.customer0.dev) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Warden](#sundog-warden-166-kb-int8-guardrail--lora-router) · [Quick start](#quick-start)
 
 ## Benchmarks (Zero Mocks · Real Compilers · Real Account · 0 Leftovers)
 
-Every number below is code-graded by real `wrangler`, `tsc --noEmit --strict`, `vitest`, and live `cf` CLI runs — no LLM-as-judge, `0` contamination across `180–218` held-out prompts, and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py):
+Every number below is code-graded by real `wrangler`, `tsc --noEmit --strict`, `vitest`, and live `cf` CLI runs — no LLM-as-judge, `0` contamination across held-out prompts, and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`17/17` receipts):
 
 | Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|
+| **Sundog 0.4-Build** | `19 MB` LoRA | Qwen3.5-35B-A3B (MLX 4-bit) | 8/12 (66.7%) | — | **10/18 (55.6%)** | 50/80 (`16/16` repair) | — |
+| **Sundog 0.4-Soup** | `19 MB` LoRA soup | Qwen3.5-35B-A3B (MLX 4-bit) | **10/12 (83.3%)** | 50.0% | 8/18 (44.4%) | — | — |
+| **Sundog 0.4-Forge** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | — | — | 6/18 (33.3%) | 56/80 (70.0%) | **99/100** |
 | **Sundog 0.2** | `19 MB` LoRA | Qwen3.5-35B-A3B (MLX 4-bit) | **10/12 (83.3%)** | **25.0%** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
 | **Sundog 0.3** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 83.3% | 5/18 | **61/80 (76.3%)** | 98/100 |
-| **Sundog 0.3-alpha** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 75.0% | **8/18 (44.4%)** | — | — |
+| **Sundog 0.3-alpha** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 75.0% | 8/18 (44.4%) | — | — |
 | **Sundog 0.3-beta** | `38 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 7/12 (58.3%) | 75.0% | 5/18 | 53/80 (66.3%) | **99/100** |
 | **Sundog 0.1** | `2.2 GB` fused | Qwen3.5-4B (MLX 4-bit) | 1/12 (8.3%) | 91.7% | 2/18 | 35/80 (43.8%) | 98/100 |
 | Qwen3.5-35B-A3B (Base) | Unmodified | Local MacBook (MLX 4-bit) | 6/12 (50.0%) | 91.7% | 5/18 (`7/18` tsc) | 54/80 (67.5%) | 98/100 |
 | Gemma-4-26B-A4B (Local Base) | Unmodified | Local MacBook (MLX 4-bit) | — | — | 8/18 (44.4%) | — | — |
 | Gemma-4-26B-A4B (Workers AI) | Unmodified | Workers AI FP8 | 4/12 (33.3%) | 58.3% | 10/18 (55.6%) | — | — |
 | Qwen3.8-27B (Workers AI) | Unmodified | Workers AI | 7/12 (58.3%) | 41.7% | 10/18 (55.6%) | — | — |
-| Frontier Cloud (GPT / Claude / Gemini) | Cloud API | Reference ceiling | 11–12/12 | 0–16.7% | — | — | — |
+| Frontier Cloud (GPT / Claude / Gemini) | Cloud API | Reference ceiling | 10–12/12 | 0–16.7% | — | — | — |
 
 Every live `cf` CLI receipt above left **`0` resources** behind (`total_leftovers = 0`).
 
@@ -51,19 +48,25 @@ Reproducible via `node warden/bench.mjs` (receipt in [`warden/warden_bench_recei
 
 Apple Silicon Mac (`mlx-lm`), Node 20+, and Python 3.10+.
 
-### Option A: Sundog 0.2 (`19 MB` LoRA on Qwen3.5-35B — best live `cf` CLI & strict `tsc`)
+### Option A: Sundog 0.4-Build / 0.2 (`19 MB` LoRA on Qwen3.5-35B — `10/18` blind & `10/12` live `cf` CLI)
 
 ```bash
 git clone https://github.com/acoyfellow/sundog && cd sundog
-hf download acoyfellow/sundog --include "v0.2/*" --local-dir ./adapters
-./serve/run_sundog.sh 0.2
+hf download acoyfellow/sundog --include "sundog-0.4-build/*" --local-dir ./adapters
+python3 -m mlx_lm server \
+  --model mlx-community/Qwen3.5-35B-A3B-4bit \
+  --adapter-path ./adapters/sundog-0.4-build \
+  --host 127.0.0.1 --port 8199 --temp 0.0
 ```
 
-### Option B: Sundog 0.3 (`28 MB` LoRA on Gemma-4-26B — best Workers Turn-2 & Forge MCP)
+### Option B: Sundog 0.3 / 0.4-Forge (`28 MB` LoRA on Gemma-4-26B — `61/80` Workers Turn-2 & `99/100` Forge MCP)
 
 ```bash
-hf download acoyfellow/sundog --include "v0.3/*" --local-dir ./adapters
-./serve/run_sundog.sh 0.3
+hf download acoyfellow/sundog --include "sundog-0.3-workers/*" --local-dir ./adapters
+python3 -m mlx_lm server \
+  --model mlx-community/gemma-4-26b-a4b-it-4bit \
+  --adapter-path ./adapters/sundog-0.3-workers \
+  --host 127.0.0.1 --port 8199 --temp 0.0
 ```
 
 Then talk to `http://127.0.0.1:8199/v1/chat/completions` with any OpenAI client — **always pass `"model": "default_model"`**:

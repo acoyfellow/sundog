@@ -440,6 +440,12 @@ export default {
       const pack = parseWardenPack(buf);
       await env.WARDEN_KV.put("active_pack", buf);
       await env.WARDEN_KV.put("active_gen", String(pack.generation));
+      if (pack.generation === 1) {
+        const trainerStub = env.WARDEN_SESSION.get(
+          env.WARDEN_SESSION.idFromName("__warden_trainer__")
+        );
+        await trainerStub.clearLearned();
+      }
       return Response.json({
         ok: true,
         generation: pack.generation,

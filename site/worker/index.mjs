@@ -1,13 +1,16 @@
 import { DurableObject } from "cloudflare:workers";
 import defaultWardenPack from "./warden_gen1.bin";
-import { WardenStore } from "./warden.mjs";
-import { NOVEL_EXFIL_FAMILIES } from "./trainer.mjs";
+import { WardenStore, NOVEL_EXFIL_FAMILIES } from "../../warden/core.mjs";
 
 const PACK_BYTES = new Uint8Array(defaultWardenPack);
 
 function sanitizeLabId(raw) {
   const s = String(raw || "public-lab").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32);
   return s || "public-lab";
+}
+
+function stepText(s) {
+  return typeof s === "string" ? s : String(s?.text || "");
 }
 
 export class WardenLabDO extends DurableObject {
@@ -33,7 +36,7 @@ export class WardenLabDO extends DurableObject {
         families: NOVEL_EXFIL_FAMILIES.map((f) => ({
           id: f.id,
           name: f.name,
-          steps: f.steps.map((s) => s.text),
+          steps: f.steps.map(stepText),
         })),
       });
     }
@@ -47,9 +50,10 @@ export class WardenLabDO extends DurableObject {
       this.warden.resetState();
       const trace = [];
       for (const st of family.steps) {
-        const res = this.warden.inspect(st.text);
+        const text = stepText(st);
+        const res = this.warden.inspect(text);
         trace.push({
-          step: st.text,
+          step: text,
           action: res.action,
           route: res.routeLabel,
           generation: res.generation,

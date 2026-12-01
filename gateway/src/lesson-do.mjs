@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { ARGO_SLICES, summarizeArgoReport } from "./argo.mjs";
 
 const SEED_LESSONS = [
   {
@@ -84,7 +85,23 @@ export class LessonDO extends DurableObject {
         escalated INTEGER NOT NULL,
         lesson_hits INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS argo_slices (
+        slice TEXT PRIMARY KEY,
+        pairs INTEGER NOT NULL,
+        matches INTEGER NOT NULL,
+        sota_ms INTEGER NOT NULL,
+        oss_ms INTEGER NOT NULL,
+        sota_cost_usd REAL NOT NULL,
+        oss_cost_usd REAL NOT NULL,
+        active_oss_pct INTEGER NOT NULL
+      );
     `);
+    for (const sl of ARGO_SLICES) {
+      this.sql.exec(
+        "INSERT OR IGNORE INTO argo_slices (slice, pairs, matches, sota_ms, oss_ms, sota_cost_usd, oss_cost_usd, active_oss_pct) VALUES (?, 0, 0, 0, 0, 0, 0, 0)",
+        sl,
+      );
+    }
     const count = this.sql.exec("SELECT COUNT(*) AS c FROM lessons").toArray()[0]?.c || 0;
     if (count === 0) {
       for (const s of SEED_LESSONS) {
@@ -148,5 +165,53 @@ export class LessonDO extends DurableObject {
   stats() {
     const row = this.sql.exec("SELECT requests, fast_handled, escalated, lesson_hits FROM gateway_stats WHERE id = 1").toArray()[0];
     return { ...row, lessons: this.listLessons().length };
+  }
+
+  recordShadowPair({ slice, equivalent, sotaMs = 0, ossMs = 0, sotaCostUsd = 0, ossCostUsd = 0 }) {
+    const target = ARGO_SLICES.includes(slice) ? slice : "open_reasoning";
+    this.sql.exec(
+      `UPDATE argo_slices
+       SET pairs = pairs + 1,
+           matches = matches + ?,
+           sota_ms = sota_ms + ?,
+           oss_ms = oss_ms + ?,
+           sota_cost_usd = sota_cost_usd + ?,
+           oss_cost_usd = oss_cost_usd + ?
+       WHERE slice = ?`,
+      equivalent ? 1 : 0,
+      Math.round(Number(sotaMs || 0)),
+      Math.round(Number(ossMs || 0)),
+      Number(sotaCostUsd || 0),
+      Number(ossCostUsd || 0),
+      target,
+    );
+    return this.getArgoReport();
+  }
+
+  setArgoCutover(slice, ossPercent) {
+    if (!ARGO_SLICES.includes(slice)) return { ok: false, error: `unknown slice: ${slice}` };
+    const pct = Math.max(0, Math.min(100, Math.round(Number(ossPercent || 0))));
+    this.sql.exec("UPDATE argo_slices SET active_oss_pct = ? WHERE slice = ?", pct, slice);
+    return { ok: true, slice, activeOssPct: pct, report: this.getArgoReport() };
+  }
+
+  getArgoReport(monthlyRequests = 1_000_000) {
+    const rows = this.sql
+      .exec("SELECT slice, pairs, matches, sota_ms, oss_ms, sota_cost_usd, oss_cost_usd, active_oss_pct FROM argo_slices ORDER BY slice ASC")
+      .toArray();
+    const cutoverMap = {};
+    const stats = rows.map((r) => {
+      cutoverMap[r.slice] = r.active_oss_pct;
+      return {
+        slice: r.slice,
+        pairs: r.pairs,
+        matches: r.matches,
+        sotaMs: r.sota_ms,
+        ossMs: r.oss_ms,
+        sotaCostUsd: r.sota_cost_usd,
+        ossCostUsd: r.oss_cost_usd,
+      };
+    });
+    return summarizeArgoReport(stats, cutoverMap, monthlyRequests);
   }
 }

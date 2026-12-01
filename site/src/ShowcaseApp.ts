@@ -1237,6 +1237,83 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
+        h.section.attr("id", "argo-gateway").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
+          h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
+            h.div.children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.9 · Small Models Outside the Kernel"),
+              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Argo for AI Gateway: live SOTA shadow cutover")
+            ),
+            h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("gemini-4-neon → granite-4.0-h-micro")
+          ),
+          h.p.class("text-[15px] text-[#454b52] max-w-[66ch] leading-[1.6] mb-6").children(
+            "A 2.0 KB INT8 EdgeClassifier buckets live gateway traffic in 25 µs (48/48 = 100% accuracy, 0 GPUs), forks shadow traffic to Workers AI, and only switches slices that prove exact equivalence against frontier gemini-4-neon — keeping hard reasoning safely on SOTA."
+          ),
+          h.div.class("grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#cfd2c9] p-px mb-6").children(
+            [
+              { num: "2.0 KB", label: "Edge traffic router", sub: "48/48 (100%) · 25 µs" },
+              { num: "100%", label: "Switched equivalence", sub: "24/24 vs gemini-4-neon" },
+              { num: "3.4×", label: "Faster on switched", sub: "3.64s → 1.07s avg" },
+              { num: "-98.9%", label: "Bill on switched", sub: "-39.9% total (1M req/mo)" }
+            ].map((k) =>
+              h.div.key(k.label).class("bg-[#f6f6f2] p-3.5 sm:p-4").children(
+                h.div.class("font-mono text-xl sm:text-2xl font-semibold text-[#171a1c]").children(k.num),
+                h.div.class("mt-1 text-xs font-semibold text-[#1c6b4d]").children(k.label),
+                h.div.class("mt-0.5 font-mono text-[10.5px] text-[#52585e]").children(k.sub)
+              )
+            )
+          ),
+          h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] divide-y divide-[#dde0d8]").children(
+            [
+              { slice: "classification", eq: "12/12 (100%)", speed: "3,308 ms → 861 ms (3.8×)", cost: "$32.08 → $0.38/mo", verdict: "READY_TO_SWITCH", ready: true },
+              { slice: "tool_call", eq: "12/12 (100%)", speed: "3,975 ms → 1,279 ms (3.1×)", cost: "$96.35 → $0.97/mo", verdict: "READY_TO_SWITCH", ready: true },
+              { slice: "structured_json", eq: "10/12 (83.3%)", speed: "3,980 ms → 1,633 ms", cost: "$88.26 → held on SOTA", verdict: "KEEP_ON_SOTA", ready: false },
+              { slice: "open_reasoning", eq: "0/12 (0.0%)", speed: "15,280 ms → held on SOTA", cost: "$101.64 → held on SOTA", verdict: "KEEP_ON_SOTA", ready: false }
+            ].map((row) =>
+              h.div.key(row.slice).class("px-4 py-3.5", row.ready ? "bg-[#f8efe7] border-l-2 border-l-[#f38020]" : "bg-[#f6f6f2]").children(
+                h.div.class("flex flex-wrap items-center justify-between gap-2").children(
+                  h.span.class("font-mono text-xs sm:text-[13px] font-semibold text-[#171a1c]").children(row.slice),
+                  h.span
+                    .class(
+                      "font-mono text-[10.5px] px-2 py-0.5 border font-semibold",
+                      row.ready
+                        ? "bg-[#e4f0ea] text-[#1c6b4d] border-[#bfd9cc]"
+                        : "bg-[#eaebe5] text-[#454b52] border-[#cfd2c9]"
+                    )
+                    .children(row.verdict)
+                ),
+                h.div.class("mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-[#52585e]").children(
+                  h.span.children(`Equiv: ${row.eq}`),
+                  h.span.children(`Latency: ${row.speed}`),
+                  h.span.children(`250k req/mo: ${row.cost}`)
+                )
+              )
+            )
+          )
+        ),
+
+        h.section.attr("id", "releases").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
+          h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("Release History"),
+          h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c] mb-5").children("Sundog 0.1 → 0.9"),
+          h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] divide-y divide-[#dde0d8]").children(
+            [
+              { ver: "v0.9", tag: "Latest", note: "Argo for AI Gateway (2.0 KB router + live gemini-4-neon shadow cutover, 100% switched eq, -39.9% total / -98.9% switched bill), HandwiredHybridGuard (45 branchless cells, 91.4% Mutant Court), First-Divergence Replay Grounding (8/10 git tasks), Workers Micro 80 live WAI eval, 40/40 receipts." },
+              { ver: "v0.8", tag: "Primitives", note: "7 drop-in zero-dependency primitives (EdgeClassifier, SequenceGuard, EdgeModelDO, LessonStore, PatchLoop, CascadeRouter, SundogGateway), 5/5 Workers AI cores lifted (+22.5 to +67.5 pts), cross-model transfer (0/5 → 3/5), 7/10 brownfield git-time-machine." },
+              { ver: "v0.7", tag: "100% Blind", note: "18/18 (100%) official Docker blind cf-build-bench on a single 19 MB local LoRA ($0/task), 36/40 cf-field-bench, live workerd TriageDO (60.5 KB, -90% cloud LLM), Workers AI PEFT export, PASS_ZERO_LEAK auditor." },
+              { ver: "v0.6", tag: "Shield", note: "3-layer preflight shield (cf CLI + strict tsc + wrangler dry-run) pushing blind cf-build-bench to 16/18 (88.9%) and 15-family live Red-Team Warden Arena." },
+              { ver: "v0.5", tag: "Runtime", note: "11/12 live cf CLI (0% hallucinations, 0 leftovers), 71/80 (88.8%) Workers Micro Turn-2, and 16.6 KB INT8 in-Durable-Object self-training Warden." },
+              { ver: "v0.1–0.4", tag: "Adapters", note: "Dense-keys MoE LoRAs (19 MB Qwen3.5-35B, 28 MB Gemma-4-26B), LoRA soups, 99/100 Forge MCP schema accuracy, and 4B compact baseline." }
+            ].map((r) =>
+              h.div.key(r.ver).class("px-4 py-3.5", r.ver === "v0.9" ? "bg-[#f8efe7] border-l-2 border-l-[#f38020]" : "bg-[#f6f6f2]").children(
+                h.div.class("flex flex-wrap items-center gap-2 mb-1").children(
+                  h.span.class("font-mono text-xs font-semibold text-[#171a1c]").children(r.ver),
+                  h.span.class("font-mono text-[10px] px-1.5 py-0.5 border", r.ver === "v0.9" ? TIER_TAG.ours : TIER_TAG.local_base).children(r.tag)
+                ),
+                h.p.class("text-xs text-[#454b52] leading-relaxed").children(r.note)
+              )
+            )
+          )
+        ),
+
         h.section.attr("id", "warden-lab").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
             h.div.children(

@@ -116,3 +116,21 @@ test("EdgeModelDO wraps both EdgeClassifier and SequenceGuard with SQLite persis
 });
 
 import "./handwired.test.mjs";
+import { classifyTrafficSlice, gradeEquivalence, summarizeArgoReport } from "../../gateway/src/argo.mjs";
+
+test("Argo for AI Gateway classifies slices in microseconds, grades equivalence strictly, and gates cutover", () => {
+  const c1 = classifyTrafficSlice("Classify this support ticket into one label: billing, auth, outage, or feature.");
+  const c2 = classifyTrafficSlice("Choose the tool call JSON {tool, args} to purge cache for zone example.com.");
+  assert.equal(c1.slice, "classification");
+  assert.equal(c2.slice, "tool_call");
+  assert.equal(gradeEquivalence("classification", "billing", "billing").equivalent, true);
+  assert.equal(gradeEquivalence("tool_call", '{"tool":"purge_cache","args":{"zone":"example.com"}}', '{"tool":"purge_cache","args":{"zone":"example.com"}}').equivalent, true);
+  assert.equal(gradeEquivalence("tool_call", '{"tool":"purge_cache","args":{"zone":"example.com"}}', '{"tool":"create_kv","args":{"name":"x"}}').equivalent, false);
+  const report = summarizeArgoReport([
+    { slice: "classification", pairs: 12, matches: 12, sotaMs: 36000, ossMs: 9000, sotaCostUsd: 0.004, ossCostUsd: 0.00005 },
+    { slice: "open_reasoning", pairs: 12, matches: 0, sotaMs: 120000, ossMs: 60000, sotaCostUsd: 0.012, ossCostUsd: 0.0002 },
+  ]);
+  assert.equal(report.slices[0].verdict, "READY_TO_SWITCH");
+  assert.equal(report.slices[1].verdict, "KEEP_ON_SOTA");
+  assert.equal(report.switchedEquivalencePct, 100);
+});

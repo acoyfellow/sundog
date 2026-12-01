@@ -4,7 +4,7 @@ Core-agnostic outer-ring primitives, glass-box branchless safety circuits, micro
 
 ## Live URLs
 - Overview page: https://sundog.customer0.dev/
-- Full interactive lab & 39 receipts: https://sundog.customer0.dev/lab
+- Full interactive lab & 40 receipts: https://sundog.customer0.dev/lab
 - Live SundogGateway OpenAI-compatible Worker: https://sundog-gw.customer0.dev/health
 - Live Durable Object Warden API: https://sundog.customer0.dev/api/warden/status
 - Structured receipts JSON: https://sundog.customer0.dev/benchmarks.json
@@ -12,7 +12,8 @@ Core-agnostic outer-ring primitives, glass-box branchless safety circuits, micro
 - GitHub repo: https://github.com/acoyfellow/sundog
 - Hugging Face weights: https://huggingface.co/acoyfellow/sundog
 
-## Verified Results (39/39 Receipts, Zero Mocks, Zero Leaks, Zero Leftovers)
+## Verified Results (40/40 Receipts, Zero Mocks, Zero Leaks, Zero Leftovers)
+- Sundog 0.9 Argo for AI Gateway (gateway/src/argo.mjs, receipts/gateway/argo_shadow_cutover.json): 2.0 KB INT8 EdgeClassifier routes 48/48 (100.0%) mixed traffic slices in 24.96 us (0 GPUs); live shadow equivalence against frontier gemini-4-neon proves 12/12 (100%) on classification (3.8x faster, -98.8% bill) and 12/12 (100%) on tool_call (3.1x faster, -99.0% bill) while safely holding structured_json (10/12) and open_reasoning (0/12) as KEEP_ON_SOTA — cutting total projected monthly bill by 39.9% ($318.33 -> $191.24 / 1M reqs) at 100% switched equivalence.
 - Sundog 0.9 Handwired + SequenceGuard Hybrid Circuit (edge/handwired-guard.mjs, receipts/edge/handwired_hybrid_guard.json): 45 branchless cells + 17,032 B INT8 SequenceGuard, 0/1,196 real dev trace false denials (9.79 us p50), 100% bit-exact replay across 1,200 workflows, 100% exfil & destructive recall, 3/3 zero-shot novel exfil caught on gen 1, Mutant Court 32/35 killed (91.43%).
 - Sundog 0.9 First-Divergence Shrinking + Replay Grounding (runtime/patch.mjs, receipts/brownfield/first_divergence_lift.json): 8/10 (80.0%) on 10 real git-history brownfield tasks (beats 0.8 at 7/10 and bare at 3/10, lower cost at 819.32 neurons vs 885.99, 100% grounded precision with 14 ungrounded false claims rejected).
 - Sundog 0.9 Workers Micro (80) Live Workers AI Eval (bench/workers_micro_80.mjs, receipts/micro/micro_t2_sundog_09_runtime.json): live @cf/openai/gpt-oss-20b lifts from 20/80 (25.0%) Turn-1 to 41/80 (51.25%, +21 tasks) via Turn-2 first-divergence repair, while Sundog's 19 MB local LoRA achieves 71/80 (88.8%) at $0.00.

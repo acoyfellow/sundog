@@ -147,7 +147,18 @@ def main() -> None:
         f"T1 {m09['t1_passed']}/80 -> T2 {m09['passed']}/80 (+{lift} via 1st-div)"
     )
 
-    total_receipts = len(CHECKS) + 11
+    argo = json.loads((R / "gateway/argo_shadow_cutover.json").read_text())
+    assert argo["edge_classifier"]["accuracy_pct"] == 100
+    assert argo["argo_report"]["switchedEquivalencePct"] == 100
+    assert argo["argo_report"]["billCutPct"] >= 30.0
+    reasoning_slice = [s for s in argo["argo_report"]["slices"] if s["slice"] == "open_reasoning"][0]
+    assert reasoning_slice["verdict"] == "KEEP_ON_SOTA"
+    print(
+        f"OK  {'Argo for AI Gateway (gemini-4-neon)':42s} "
+        f"2.0 KB clf 100% · {argo['argo_report']['switchedTrafficSharePct']}% switched @ 100% eq (-{argo['argo_report']['billCutPct']}% bill)"
+    )
+
+    total_receipts = len(CHECKS) + 12
     print(f"VERIFIED {total_receipts}/{total_receipts} ZERO-MOCK RECEIPTS")
 
 

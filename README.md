@@ -2,18 +2,20 @@
 
 Core-agnostic outer-ring primitives, microsecond self-training `INT8` edge models (`6–60 KB`), and small owned LoRAs (`19–28 MB`) that lift any local or hosted model on Cloudflare APIs, Workers, brownfield codebases, and edge routing — with zero GPUs on the edge and zero customer data leaks.
 
-[Overview](https://sundog.customer0.dev) · [Live lab & 39 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
+[Overview](https://sundog.customer0.dev) · [Live lab & 40 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
 
-## What's New in Sundog 0.9 (Glass-Box Safety Circuit · First-Divergence Grounding · 39/39 Receipts)
+## What's New in Sundog 0.9 (Argo for AI Gateway · Glass-Box Hybrid Guard · 40/40 Receipts)
 
-Sundog 0.9 adds **3 frontier primitives and 3 new zero-mock receipts** (`39/39` verified in `bench/verify_receipts.py`):
+Sundog 0.9 adds **4 frontier capabilities and 4 new zero-mock receipts** (`40/40` verified in `bench/verify_receipts.py`):
 
+- **Argo for AI Gateway (`gateway/src/argo.mjs`, `gateway/src/lesson-do.mjs`, `gateway/src/index.mjs`)** — *"Small models outside the kernel"* for progressive SOTA-to-OSS traffic cutover: a `2.0 KB` `INT8` `EdgeClassifier` buckets traffic in `25 µs` (`0` GPUs), forks shadow traffic to Workers AI (`@cf/ibm-granite/granite-4.0-h-micro`), runs deterministic equivalence grading against frontier **`gemini-4-neon`**, and only marks slices `READY_TO_SWITCH` once exact equivalence holds (while keeping hard reasoning on SOTA).
 - **`HandwiredHybridGuard` (`sundog/edge`, `edge/handwired-guard.mjs`)** — A branchless, inspectable `45`-cell / `34`-op safety circuit paired with `SequenceGuard` (`17,032 B` `INT8` RNN): bit-for-bit input-journal replay, live cell inspection, zero-shot hard-law catching, and a built-in **Mutant Court** (`enumerateMutantSites`, `findFirstDivergence`, `shrinkFailingJournal`, `runMutantCourt`).
 - **First-Divergence Shrinking + Replay Grounding (`runtime/patch.mjs`)** — `extractFirstDivergence()`, `autoLocateFocusLine()`, `findUniqueTrimmedMatch()`, and `replayGroundCandidate()` (requiring fail-before → pass-after verification) so edits stay surgical and false-pass claims are rejected before promotion.
 - **`ReflectiveEvolver` (`sundog/runtime/evolve`, `runtime/evolve.mjs`)** — GEPA-style Pareto frontier tracking over accuracy × cost × latency with verify-before-promote reflection.
 
 | Sundog 0.9 Proof | Repro Command | Verified Result |
 |---|---|---|
+| **Argo for AI Gateway (`gemini-4-neon` SOTA)** | `node bench/argo_gateway_bench.mjs` | `2.0 KB` `EdgeClassifier` **`48/48 (100%)`** in `25 µs`; `classification` (`12/12`) & `tool_call` (`12/12`) **`100%` equivalent** (`3.4×` faster, **`-98.9%`** bill on switched / **`-39.9%`** overall); `structured_json` (`10/12`) & `open_reasoning` (`0/12`) safely held `KEEP_ON_SOTA` ([receipt](receipts/gateway/argo_shadow_cutover.json)) |
 | **Glass-Box Hybrid Safety Circuit** | `node bench/handwired_hybrid_bench.mjs` | `0/1,196` real dev false denials (`9.79 µs` p50), `100%` bit-exact replay across `1,200` workflows, `3/3` zero-shot novel exfil caught on gen 1, Mutant Court `32/35` killed (`91.43%`) ([receipt](receipts/edge/handwired_hybrid_guard.json)) |
 | **First-Divergence + Replay Grounding** | `node bench/first_divergence_lift.mjs` | **`8/10 (80%)`** on real `git-time-machine` repos (beats `0.8`'s `7/10` and bare `3/10` at lower cost: `819.32n` vs `885.99n`, `100%` grounded precision, `14` false claims rejected) ([receipt](receipts/brownfield/first_divergence_lift.json)) |
 | **Workers Micro (80) Live WAI Eval** | `node bench/workers_micro_80.mjs` | Live Workers AI `gpt-oss-20b` `20/80 (25.0%) → 41/80 (51.25%, +21 tasks)` via Turn-2 First-Divergence Repair — quantifying the `+30`-task (`+37.5 pt`) lead of Sundog's `19 MB` local LoRA (`71/80`, `$0.00`) ([receipt](receipts/micro/micro_t2_sundog_09_runtime.json)) |
@@ -63,7 +65,7 @@ Reproducible via `node bench/edge_three_domains.mjs` ([`receipts/edge/three_doma
 
 ## Benchmarks (Zero Mocks · Official Docker · Real Account · 0 Leftovers)
 
-Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, live Workers AI, and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`36/36` receipts):
+Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, live Workers AI, live frontier `gemini-4-neon`, and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`40/40` receipts):
 
 | Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | `cf-field-bench` (40) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|---:|

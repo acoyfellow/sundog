@@ -4586,5 +4586,10 @@
       "total": 80,
       "forge": 93
     }
-  ]
+  ],
+  "meta": {
+    "generated_at": "2026-12-01 20:35 UTC",
+    "version": "0.9",
+    "verified_receipts": 40
+  }
 }

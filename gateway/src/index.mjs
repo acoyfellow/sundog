@@ -1,4 +1,5 @@
 import { LessonDO } from "./lesson-do.mjs";
+import { classifyTrafficSlice, estimateRequestCostUsd, gradeEquivalence } from "./argo.mjs";
 
 export { LessonDO };
 
@@ -53,9 +54,10 @@ export default {
       return Response.json({
         ok: true,
         service: "sundog-gateway",
-        version: "0.8.0",
+        version: "0.9.0",
         fastCore: FAST_CORE,
         strongCore: STRONG_CORE,
+        argoShadowRouter: true,
         prefixCacheSafe: true,
         authRequired: true,
       });
@@ -84,6 +86,68 @@ export default {
         return Response.json(res, { status: res.ok ? 201 : 400 });
       }
       return Response.json({ lessons: await stub.listLessons() });
+    }
+
+    if (url.pathname === "/v1/argo/classify" && request.method === "POST") {
+      const body = await request.json();
+      return Response.json(classifyTrafficSlice(body?.prompt || ""));
+    }
+
+    if (url.pathname === "/v1/argo/report" && request.method === "GET") {
+      const monthly = Number(url.searchParams.get("monthly") || 1_000_000);
+      return Response.json(await stub.getArgoReport(monthly));
+    }
+
+    if (url.pathname === "/v1/argo/cutover" && request.method === "POST") {
+      const body = await request.json();
+      const res = await stub.setArgoCutover(String(body?.slice || ""), Number(body?.ossPercent ?? 0));
+      return Response.json(res, { status: res.ok ? 200 : 400 });
+    }
+
+    if (url.pathname === "/v1/argo/shadow" && request.method === "POST") {
+      const body = await request.json();
+      const prompt = String(body?.prompt || "");
+      const sotaContent = String(body?.sotaContent || "");
+      const sotaMs = Number(body?.sotaMs || 0);
+      const sotaInTokens = Number(body?.sotaInTokens || Math.ceil(prompt.length / 4));
+      const sotaOutTokens = Number(body?.sotaOutTokens || Math.ceil(sotaContent.length / 4));
+      const cls = classifyTrafficSlice(prompt);
+      const slice = body?.slice || cls.slice;
+      const matched = await stub.match(prompt, 3);
+      const messages = attachLessonsTail(
+        [
+          { role: "system", content: String(body?.system || "Follow the user's format contract strictly.") },
+          { role: "user", content: prompt },
+        ],
+        matched,
+      );
+      const t0 = performance.now();
+      const ossOut = await runCore(env, FAST_CORE, messages, body?.max_tokens || 256, 0);
+      const ossMs = Math.round(performance.now() - t0);
+      const grade = gradeEquivalence(slice, sotaContent, ossOut.content, body?.spec || null);
+      const sotaCostUsd = estimateRequestCostUsd(sotaInTokens, sotaOutTokens, "sota");
+      const ossCostUsd = estimateRequestCostUsd(
+        Number(ossOut.usage?.prompt_tokens || sotaInTokens),
+        Number(ossOut.usage?.completion_tokens || Math.ceil(ossOut.content.length / 4)),
+        "fast",
+      );
+      const report = await stub.recordShadowPair({
+        slice,
+        equivalent: grade.equivalent,
+        sotaMs,
+        ossMs,
+        sotaCostUsd,
+        ossCostUsd,
+      });
+      return Response.json({
+        slice,
+        classifier: cls,
+        ossModel: FAST_CORE,
+        ossContent: ossOut.content,
+        ossMs,
+        grade,
+        report,
+      });
     }
 
     if (url.pathname === "/v1/chat/completions" && request.method === "POST") {

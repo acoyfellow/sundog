@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120" role="img" aria-label="Sundog 3D orbiting parhelia mark">
+  <defs>
+    <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f38020" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#f38020" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#f38020" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun-body" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ff993b"/>
+      <stop offset="52%" stop-color="#f38020"/>
+      <stop offset="100%" stop-color="#d6600c"/>
+    </linearGradient>
+    <radialGradient id="orb1-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffad5c" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f38020" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffad5c" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#f38020" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g opacity="0.22">
+    <ellipse cx="100" cy="60" rx="64" ry="20" fill="none" stroke="#f38020" stroke-width="0.9" stroke-dasharray="2.5 4" transform="rotate(-14 100 60)"/>
+    <ellipse cx="100" cy="60" rx="62" ry="18" fill="none" stroke="#f38020" stroke-width="0.9" stroke-dasharray="2.5 4" transform="rotate(15 100 60)"/>
+  </g>
+
+  <g transform="translate(100, 60) rotate(-14)">
+    <g>
+      <animateMotion dur="5.8s" begin="0s" repeatCount="indefinite" path="M -64 0 A 64 20 0 1 0 64 0 A 64 20 0 1 0 -64 0"/>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.499;0.5;0.999;1" calcMode="discrete" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values="0.94;1.30;0.94;0.58;0.94" keyTimes="0;0.25;0.5;0.75;1" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="19" fill="url(#orb1-glow)" opacity="0.35"/>
+        <rect x="-10.5" y="-10.5" width="21" height="21" rx="7.5" fill="#f38020">
+          <animate attributeName="fill" values="#f38020;#f38020;#f38020;#b04706;#f38020" keyTimes="0;0.25;0.5;0.75;1" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.9;0.9;0.82;0.56;0.9" keyTimes="0;0.25;0.5;0.75;1" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+        </rect>
+        
+      </g>
+    </g>
+  </g>
+  <g transform="translate(100, 60) rotate(15)">
+    <g>
+      <animateMotion dur="7.1s" begin="-3.55s" repeatCount="indefinite" path="M -62 0 A 62 18 0 1 0 62 0 A 62 18 0 1 0 -62 0"/>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.499;0.5;0.999;1" calcMode="discrete" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values="0.94;1.30;0.94;0.58;0.94" keyTimes="0;0.25;0.5;0.75;1" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="19" fill="url(#orb2-glow)" opacity="0.35"/>
+        <rect x="-10.5" y="-10.5" width="21" height="21" rx="7.5" fill="#f38020">
+          <animate attributeName="fill" values="#f38020;#f38020;#f38020;#b04706;#f38020" keyTimes="0;0.25;0.5;0.75;1" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.9;0.9;0.82;0.56;0.9" keyTimes="0;0.25;0.5;0.75;1" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+        </rect>
+        
+      </g>
+    </g>
+  </g>
+
+  <circle cx="100" cy="60" r="46" fill="url(#sun-glow)">
+    <animate attributeName="r" values="42;50;44;48;42" dur="6.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <g>
+    <rect x="76" y="36" width="48" height="48" rx="10.5" fill="url(#sun-body)"/>
+    <rect x="81" y="40" width="22" height="8" rx="4" fill="#ffe1c2" opacity="0.24"/>
+  </g>
+
+  <g transform="translate(100, 60) rotate(-14)">
+    <g>
+      <animateMotion dur="5.8s" begin="0s" repeatCount="indefinite" path="M -64 0 A 64 20 0 1 0 64 0 A 64 20 0 1 0 -64 0"/>
+      <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.499;0.5;0.999;1" calcMode="discrete" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values="0.94;1.30;0.94;0.58;0.94" keyTimes="0;0.25;0.5;0.75;1" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="19" fill="url(#orb1-glow)" opacity="0.95"/>
+        <rect x="-10.5" y="-10.5" width="21" height="21" rx="7.5" fill="#f38020">
+          <animate attributeName="fill" values="#f38020;#ff9f47;#f38020;#c45508;#f38020" keyTimes="0;0.25;0.5;0.75;1" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.95;1;0.95;0.75;0.95" keyTimes="0;0.25;0.5;0.75;1" dur="5.8s" begin="0s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="-6.5" y="-7.5" width="7" height="4.5" rx="2.2" fill="#ffe1c2" opacity="0.48"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(100, 60) rotate(15)">
+    <g>
+      <animateMotion dur="7.1s" begin="-3.55s" repeatCount="indefinite" path="M -62 0 A 62 18 0 1 0 62 0 A 62 18 0 1 0 -62 0"/>
+      <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.499;0.5;0.999;1" calcMode="discrete" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values="0.94;1.30;0.94;0.58;0.94" keyTimes="0;0.25;0.5;0.75;1" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="19" fill="url(#orb2-glow)" opacity="0.95"/>
+        <rect x="-10.5" y="-10.5" width="21" height="21" rx="7.5" fill="#f38020">
+          <animate attributeName="fill" values="#f38020;#ff9f47;#f38020;#c45508;#f38020" keyTimes="0;0.25;0.5;0.75;1" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.95;1;0.95;0.75;0.95" keyTimes="0;0.25;0.5;0.75;1" dur="7.1s" begin="-3.55s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="-6.5" y="-7.5" width="7" height="4.5" rx="2.2" fill="#ffe1c2" opacity="0.48"/>
+      </g>
+    </g>
+  </g>
+</svg>

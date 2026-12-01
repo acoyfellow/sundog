@@ -46,15 +46,53 @@
     font-family: var(--font-sans);
     background-color: #efefe9;
     color: #171a1c;
+    overflow-x: clip;
+    max-width: 100%;
   }
   body {
     font-family: var(--font-sans);
     background-color: #efefe9;
     color: #171a1c;
     line-height: 1.55;
+    overflow-x: clip;
+    max-width: 100%;
   }
   code, pre, .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+}
+
+.peek {
+  pointer-events: none;
+  z-index: 4;
+  width: min(148px, 32vw);
+  height: 134px;
+  position: absolute;
+  bottom: 100%;
+  right: 16px;
+  overflow: hidden;
+}
+
+.peek .astronaut {
+  width: 100%;
+  height: auto;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform-origin: 50% 100%;
+  filter: saturate(1.1) contrast(1.04);
+  animation: 6s ease-in-out infinite chill;
+}
+
+@keyframes chill {
+  0%, 100% { translate: 0; rotate: 0deg; }
+  30% { translate: 0 -4px; rotate: -3deg; }
+  60% { translate: 0 -1px; rotate: 2.5deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek .astronaut {
+    animation: none;
   }
 }

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 296" width="920" height="296" role="img" aria-label="Sundog Architecture: 19 MB LoRA adapter + self-training Edge micro-models + zero-leak learning loop">
+  <defs>
+    <pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1" fill="#d8dbd2"/>
+    </pattern>
+
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#f38020"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#1c6b4d"/>
+    </marker>
+
+    <style>
+      .sans { font-family: 'Katagami Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif; }
+      .mono { font-family: 'Katagami Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .dash-orange { stroke-dasharray: 8 8; animation: flow 1.5s linear infinite; }
+      .dash-green { stroke-dasharray: 6 6; animation: flow 1.8s linear infinite; }
+      @keyframes flow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .dash-orange, .dash-green { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="295" fill="#f6f6f2" stroke="#cfd2c9" stroke-width="1"/>
+  <rect x="1" y="1" width="918" height="294" fill="url(#dotgrid)"/>
+
+  <g>
+    <rect x="28" y="30" width="252" height="164" fill="#ffffff" stroke="#171a1c" stroke-width="1.5"/>
+    <rect x="28" y="30" width="252" height="6" fill="#f38020"/>
+    <text x="48" y="62" class="mono" font-size="11" font-weight="700" fill="#c45508" letter-spacing="0.06em">1. BUILD LOCAL</text>
+    <text x="48" y="94" class="sans" font-size="22" font-weight="700" fill="#171a1c">19 MB Adapter</text>
+    <text x="48" y="119" class="sans" font-size="14" fill="#52585e">Owned weights + live build checks</text>
+    <rect x="48" y="140" width="212" height="34" fill="#e4f0ea" stroke="#bfd9cc" stroke-width="1"/>
+    <text x="154" y="162" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1c6b4d">18/18 (100%) · $0/task</text>
+  </g>
+
+  <g>
+    <path d="M 280 112 L 330 112" stroke="#1c6b4d" stroke-width="2" class="dash-green" marker-end="url(#arr-green)"/>
+    <circle r="4" fill="#1c6b4d">
+      <animateMotion dur="1.7s" repeatCount="indefinite" path="M 280 112 L 330 112"/>
+    </circle>
+  </g>
+
+  <g>
+    <rect x="334" y="30" width="252" height="164" fill="#ffffff" stroke="#171a1c" stroke-width="1.5"/>
+    <rect x="334" y="30" width="252" height="6" fill="#171a1c"/>
+    <text x="354" y="62" class="mono" font-size="11" font-weight="700" fill="#52585e" letter-spacing="0.06em">2. RUN ON EDGE (0 GPUs)</text>
+    <text x="354" y="94" class="sans" font-size="22" font-weight="700" fill="#171a1c">Edge Micro-Models</text>
+    <text x="354" y="119" class="sans" font-size="14" fill="#52585e">Self-training security + triage</text>
+    <rect x="354" y="140" width="212" height="34" fill="#e4f0ea" stroke="#bfd9cc" stroke-width="1"/>
+    <text x="460" y="162" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1c6b4d">-90% cloud AI · 39 ms</text>
+  </g>
+
+  <g>
+    <path d="M 586 112 L 636 112" stroke="#1c6b4d" stroke-width="2" class="dash-green" marker-end="url(#arr-green)"/>
+    <circle r="4" fill="#1c6b4d">
+      <animateMotion dur="1.7s" begin="-0.85s" repeatCount="indefinite" path="M 586 112 L 636 112"/>
+    </circle>
+  </g>
+
+  <g>
+    <rect x="640" y="30" width="252" height="164" fill="#ffffff" stroke="#171a1c" stroke-width="1.5"/>
+    <rect x="640" y="30" width="252" height="6" fill="#1c6b4d"/>
+    <text x="660" y="62" class="mono" font-size="11" font-weight="700" fill="#1c6b4d" letter-spacing="0.06em">3. LEARN IN PROD</text>
+    <text x="660" y="94" class="sans" font-size="22" font-weight="700" fill="#171a1c">Zero-Leak Loop</text>
+    <text x="660" y="119" class="sans" font-size="14" fill="#52585e">Real errors → tiny new weights</text>
+    <rect x="660" y="140" width="212" height="34" fill="#e4f0ea" stroke="#bfd9cc" stroke-width="1"/>
+    <text x="766" y="162" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1c6b4d">0 leaks · 90% fix rate</text>
+  </g>
+
+  <g>
+    <path d="M 766 194 L 766 254 L 154 254 L 154 200" fill="none" stroke="#f38020" stroke-width="2.5" class="dash-orange" marker-end="url(#arr-orange)"/>
+    <path d="M 460 254 L 460 200" fill="none" stroke="#f38020" stroke-width="2.5" class="dash-orange" marker-end="url(#arr-orange)"/>
+
+    <circle r="5" fill="#f38020">
+      <animateMotion dur="3.2s" repeatCount="indefinite" path="M 766 194 L 766 254 L 154 254 L 154 200"/>
+    </circle>
+    <circle r="5" fill="#f38020">
+      <animateMotion dur="3.2s" begin="-1.6s" repeatCount="indefinite" path="M 766 194 L 766 254 L 154 254 L 154 200"/>
+    </circle>
+
+    <rect x="278" y="238" width="364" height="32" fill="#171a1c"/>
+    <text x="460" y="258" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#efefe9" letter-spacing="0.06em">
+      EVERY FAILURE UPGRADES YOUR WEIGHTS
+    </text>
+  </g>
+</svg>

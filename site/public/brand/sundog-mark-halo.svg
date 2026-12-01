@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120" role="img" aria-label="Sundog parhelic halo mark">
+  <circle cx="100" cy="60" r="50" fill="none" stroke="#b8bcb2" stroke-width="1.25" stroke-dasharray="3 4"/>
+  <line x1="16" y1="60" x2="184" y2="60" stroke="#b8bcb2" stroke-width="1" stroke-dasharray="2 4"/>
+  <rect x="76" y="36" width="48" height="48" rx="10" fill="#f38020"/>
+  <rect x="34" y="49" width="22" height="22" rx="7.5" fill="#f38020" fill-opacity="0.92"/>
+  <rect x="144" y="49" width="22" height="22" rx="7.5" fill="#f38020" fill-opacity="0.92"/>
+</svg>

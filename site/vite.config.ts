@@ -7,7 +7,13 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     port: 8790,
-    strictPort: true
+    strictPort: true,
+    proxy: {
+      "/api": {
+        target: "https://sundog.customer0.dev",
+        changeOrigin: true
+      }
+    }
   },
   build: {
     outDir: "dist",

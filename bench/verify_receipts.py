@@ -84,7 +84,40 @@ def main() -> None:
         f"{len(peft['verifiedExports'])} PEFT exports verified · {len(peft['liveLoraEnabledModels'])} live LoRA slots"
     )
 
-    print(f"VERIFIED {len(CHECKS) + 4}/{len(CHECKS) + 4} ZERO-MOCK RECEIPTS")
+    wai = json.loads((R / "cores/wai_cascade_bakeoff.json").read_text())
+    assert len(wai["cores"]) == 5
+    assert all(c["lift_tasks"] > 0 for c in wai["cores"])
+    assert wai["cascade"]["passed"] >= 28
+    print(
+        f"OK  {'Workers AI 5-Core + CascadeRouter':42s} "
+        f"5/5 lifted (+9..+27) · cascade {wai['cascade']['passed']}/{wai['scenarios']} ({wai['cascade']['total_neurons']}n)"
+    )
+
+    xfer = json.loads((R / "reflex/cross_model_transfer.json").read_text())
+    assert xfer["core_a_discovery"]["lessons_promoted"] >= 3
+    assert xfer["core_b_unseen_transfer"]["transfer_lift_tasks"] >= 3
+    print(
+        f"OK  {'Cross-Model Self-Learning Transfer':42s} "
+        f"{xfer['core_b_unseen_transfer']['cold_passed']}->{xfer['core_b_unseen_transfer']['warm_passed']}/{xfer['transfer_count']} "
+        f"(+{xfer['core_b_unseen_transfer']['transfer_lift_pct_pts']} pts)"
+    )
+
+    gtm = json.loads((R / "brownfield/git_time_machine.json").read_text())
+    assert gtm["tasks_total"] == 10
+    assert gtm["sundog_outer_ring"]["passed"] > gtm["bare"]["passed"]
+    print(
+        f"OK  {'Git Time-Machine Brownfield Bench':42s} "
+        f"bare {gtm['bare']['passed']}/10 -> sundog {gtm['sundog_outer_ring']['passed']}/10 (+{gtm['sundog_outer_ring']['lift_pct_pts']} pts)"
+    )
+
+    ed = json.loads((R / "edge/three_domains.json").read_text())
+    assert ed["all_passed"] is True and len(ed["domains"]) == 3
+    print(
+        f"OK  {'Sundog Edge 3-Domain Proof':42s} "
+        f"security ({ed['domains'][0]['kb']} KB) · triage ({ed['domains'][1]['liveWorkerdKb']} KB) · router ({ed['domains'][2]['kb']} KB)"
+    )
+
+    print(f"VERIFIED {len(CHECKS) + 8}/{len(CHECKS) + 8} ZERO-MOCK RECEIPTS")
 
 
 if __name__ == "__main__":

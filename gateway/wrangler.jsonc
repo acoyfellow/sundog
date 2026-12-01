@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sundog-gateway",
+  "main": "src/index.mjs",
+  "compatibility_date": "2025-05-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "sundog-gw.customer0.dev", "custom_domain": true }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LESSON_DO",
+        "class_name": "LessonDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["LessonDO"]
+    }
+  ]
+}

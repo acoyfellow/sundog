@@ -1,0 +1,95 @@
+{
+  "suite": "cross_model_transfer",
+  "generated_at": "2026-12-01T14:19:28.530Z",
+  "core_a": "@cf/ibm-granite/granite-4.0-h-micro",
+  "core_b": "@cf/openai/gpt-oss-20b",
+  "discovery_count": 5,
+  "transfer_count": 5,
+  "core_a_discovery": {
+    "cold_passed": 1,
+    "warm_passed": 4,
+    "lessons_promoted": 3
+  },
+  "core_b_unseen_transfer": {
+    "cold_passed": 0,
+    "cold_pass_rate": 0,
+    "warm_passed": 3,
+    "warm_pass_rate": 60,
+    "transfer_lift_tasks": 3,
+    "transfer_lift_pct_pts": 60
+  },
+  "discovery_tasks": [
+    {
+      "id": "inherit-binding-10057-t1",
+      "family": "workers-inherit-binding-10057",
+      "coldPass": false,
+      "promoted": true,
+      "warmPass": true
+    },
+    {
+      "id": "keep-assets-run-worker-first-t1",
+      "family": "workers-keep-assets-run-worker-first",
+      "coldPass": false,
+      "promoted": true,
+      "warmPass": true
+    },
+    {
+      "id": "pages-list-8000024-t1",
+      "family": "pages-list-pagination-8000024",
+      "coldPass": false,
+      "promoted": true,
+      "warmPass": true
+    },
+    {
+      "id": "email-routing-apex-422-t1",
+      "family": "email-routing-apex-422",
+      "coldPass": true,
+      "promoted": false,
+      "warmPass": true
+    },
+    {
+      "id": "d1-insights-401-graphql-t1",
+      "family": "d1-insights-401-graphql-fallback",
+      "coldPass": false,
+      "promoted": false,
+      "warmPass": false
+    }
+  ],
+  "transfer_tasks": [
+    {
+      "id": "inherit-binding-10057-recover",
+      "family": "workers-inherit-binding-10057",
+      "coreBColdPass": false,
+      "coreBWarmPass": true,
+      "lessonsInjected": 2
+    },
+    {
+      "id": "keep-assets-run-worker-first-recover",
+      "family": "workers-keep-assets-run-worker-first",
+      "coreBColdPass": false,
+      "coreBWarmPass": true,
+      "lessonsInjected": 2
+    },
+    {
+      "id": "pages-list-8000024-recover",
+      "family": "pages-list-pagination-8000024",
+      "coreBColdPass": false,
+      "coreBWarmPass": true,
+      "lessonsInjected": 2
+    },
+    {
+      "id": "email-routing-apex-422-recover",
+      "family": "email-routing-apex-422",
+      "coreBColdPass": false,
+      "coreBWarmPass": false,
+      "lessonsInjected": 2
+    },
+    {
+      "id": "d1-insights-401-graphql-recover",
+      "family": "d1-insights-401-graphql-fallback",
+      "coreBColdPass": false,
+      "coreBWarmPass": false,
+      "lessonsInjected": 2
+    }
+  ]
+}

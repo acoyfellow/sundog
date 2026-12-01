@@ -449,7 +449,7 @@ const SiteHeader = ShowcaseDef.fragment((h, active: "home" | "lab" | "brand") =>
       h.a.attr("href", "/").class("flex items-center gap-2 shrink-0 hover:opacity-85 transition").children(
         h.img.attr("src", "/brand/sundog-mark-animated.svg").attr("alt", "Sundog mark").class("h-5 w-auto shrink-0"),
         h.span.class("font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]").children("SUNDOG"),
-        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children("v0.7")
+        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children("v0.8")
       ),
       h.nav.class("flex items-center gap-4 sm:gap-5 font-mono text-xs text-[#52585e] shrink-0").children(
         h.a
@@ -795,10 +795,10 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
     if (!isLab) {
       const kpis = [
+        { num: "+67.5", label: "Pts on 3B core", sub: "5/5 Workers AI lifted" },
         { num: "18/18", label: "Blind builds", sub: "100% · $0/task" },
-        { num: "-90%", label: "Cloud AI spend", sub: "60 KB · 0 GPUs" },
-        { num: "39 ms", label: "Live immunity", sub: "16 KB · 0 restarts" },
-        { num: "0%", label: "Hallucinations", sub: "11/12 live CLI" }
+        { num: "-90%", label: "Cloud AI spend", sub: "6–60 KB · 0 GPUs" },
+        { num: "7/10", label: "Real git tasks", sub: "vs 3/10 bare · +40 pts" }
       ]
 
       return h.div.class("min-h-screen w-full overflow-x-clip bg-[#efefe9] text-[#171a1c] flex flex-col justify-between").children(
@@ -814,7 +814,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
           ),
 
           h.p.class("mt-3.5 text-[15px] sm:text-[18px] text-[#454b52] leading-[1.52] max-w-[56ch]").children(
-            "A 19 MB adapter and two kilobyte edge models that learn from every production error — zero GPUs on the edge, zero code leaving your network."
+            "Core-agnostic outer-ring primitives, microsecond self-training edge models, and small owned adapters that lift any local or Workers AI model — zero GPUs on the edge."
           ),
 
           h.figure.class("mt-6 sm:mt-7 w-full").children(
@@ -898,6 +898,75 @@ const ShowcaseAppBase = ShowcaseDef.make({
                 h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("LLM")
               ),
               h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("92.2% acc · 2.3 µs/head")
+            )
+          )
+        ),
+
+        h.section.attr("id", "v08-outer-ring").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
+          h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
+            h.div.children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.8 · Core-Agnostic Outer Ring"),
+              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Lift every Workers AI core and route across tiers")
+            ),
+            h.a
+              .attr("href", "https://sundog-gw.customer0.dev/health")
+              .attr("target", "_blank")
+              .attr("rel", "noreferrer")
+              .class("font-mono text-xs text-[#1c6b4d] hover:underline")
+              .children("sundog-gw.customer0.dev ↗")
+          ),
+          h.p.class("text-[15px] text-[#454b52] max-w-[64ch] leading-[1.6] mb-6").children(
+            "Prefix-cache-safe lessons, surgical patch repair, and cascade routing lift all 5 live Workers AI models on 40 real API traps, transfer learned lessons across model families, and jump real git-history fixes from 3/10 to 7/10."
+          ),
+          h.div.class("overflow-x-auto border border-[#cfd2c9] bg-[#f6f6f2] mb-6").children(
+            h.table.class("w-full border-collapse text-[13px]").children(
+              h.thead.children(
+                h.tr.class("bg-[#e6e7e1] text-[11px] font-mono uppercase tracking-[0.06em] text-[#52585e]").children(
+                  h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Workers AI Core"),
+                  h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Bare (40)"),
+                  h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("+ Sundog (40)"),
+                  h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Lift"),
+                  h.th.class("py-3 px-4 text-left font-medium border-b border-[#cfd2c9]").children("Neurons")
+                )
+              ),
+              h.tbody.children(
+                [
+                  { name: "granite-4.0-h-micro", bare: "4/40 (10.0%)", wrap: "31/40 (77.5%)", lift: "+27 (+67.5 pts)", n: "116.6", hi: true },
+                  { name: "gpt-oss-20b", bare: "6/40 (15.0%)", wrap: "29/40 (72.5%)", lift: "+23 (+57.5 pts)", n: "1,055.9 (-8.8%)", hi: false },
+                  { name: "deepseek-v4.1-flash", bare: "7/40 (17.5%)", wrap: "23/40 (57.5%)", lift: "+16 (+40.0 pts)", n: "3,495.4 (-28.8%)", hi: false },
+                  { name: "gemma-4-26b-a4b-it", bare: "4/40 (10.0%)", wrap: "18/40 (45.0%)", lift: "+14 (+35.0 pts)", n: "1,254.7 (-6.2%)", hi: false },
+                  { name: "glm-4.7-flash", bare: "2/40 (5.0%)", wrap: "11/40 (27.5%)", lift: "+9 (+22.5 pts)", n: "1,716.3 (-1.3%)", hi: false },
+                  { name: "CascadeRouter (granite → gpt-oss-20b)", bare: "—", wrap: "31/40 (77.5%)", lift: "4/40 escalated", n: "260.3 (4.1× cheaper)", hi: true }
+                ].map((row) =>
+                  h.tr
+                    .key(row.name)
+                    .class("border-b border-[#dde0d8] last:border-b-0", row.hi ? "bg-[#f8efe7]" : "bg-[#f6f6f2]")
+                    .children(
+                      h.td.class("py-2.5 px-4 font-mono text-xs", row.hi ? "font-semibold text-[#171a1c] border-l-2 border-l-[#f38020]" : "text-[#2c3136]").children(row.name),
+                      h.td.class("py-2.5 px-4 font-mono text-xs text-[#52585e]").children(row.bare),
+                      h.td.class("py-2.5 px-4 font-mono text-xs font-semibold text-[#171a1c]").children(row.wrap),
+                      h.td.class("py-2.5 px-4 font-mono text-xs text-[#1c6b4d] font-semibold").children(row.lift),
+                      h.td.class("py-2.5 px-4 font-mono text-xs text-[#454b52]").children(row.n)
+                    )
+                )
+              )
+            )
+          ),
+          h.div.class("grid grid-cols-1 md:grid-cols-3 gap-px bg-[#cfd2c9] p-px").children(
+            h.div.class("bg-[#f6f6f2] p-4").children(
+              h.div.class("font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#70777e]").children("Cross-Model Transfer"),
+              h.div.class("mt-1.5 font-mono text-xl font-semibold text-[#171a1c]").children("0/5 → 3/5 (+60 pts)"),
+              h.p.class("mt-1.5 text-xs text-[#52585e] leading-relaxed").children("Lessons learned autonomously on granite-4.0-h-micro transfer cleanly to unseen prompts on gpt-oss-20b.")
+            ),
+            h.div.class("bg-[#f6f6f2] p-4").children(
+              h.div.class("font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#70777e]").children("Git Time-Machine (10 Repos)"),
+              h.div.class("mt-1.5 font-mono text-xl font-semibold text-[#171a1c]").children("3/10 → 7/10 (+40 pts)"),
+              h.p.class("mt-1.5 text-xs text-[#52585e] leading-relaxed").children("Real commits replayed from commit~1 across sundog, spore, customer0, and feedback-board, graded by real tests.")
+            ),
+            h.div.class("bg-[#f6f6f2] p-4").children(
+              h.div.class("font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#70777e]").children("Edge 3-Domain Proof"),
+              h.div.class("mt-1.5 font-mono text-xl font-semibold text-[#171a1c]").children("6.2–60.5 KB · 3–7 µs"),
+              h.p.class("mt-1.5 text-xs text-[#52585e] leading-relaxed").children("Security guardrail (0/1.2k false denials), multi-head triage (-90% LLM), and intent router (92.2% acc, 0% conf. wrong).")
             )
           )
         ),

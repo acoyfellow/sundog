@@ -1,0 +1,48 @@
+{
+  "suite": "edge_three_domains",
+  "generated_at": "2026-12-01T14:10:43.137Z",
+  "zero_gpu": true,
+  "zero_python": true,
+  "domains": [
+    {
+      "domain": "agent_security_guardrail",
+      "primitive": "SequenceGuard + EdgeModelDO",
+      "packBytes": 17032,
+      "kb": 16.63,
+      "workflowsEvaluated": 1200,
+      "falseDenials": 0,
+      "exfilRecallPct": 100,
+      "selfTrainPromoted": true,
+      "selfTrainMs": 69.35,
+      "p50Us": 7.21
+    },
+    {
+      "domain": "multihead_feedback_triage",
+      "primitive": "EdgeClassifier + EdgeModelDO",
+      "liveWorkerdReceiptPackBytes": 61984,
+      "liveWorkerdKb": 60.53,
+      "themeHighConfAccPct": 92.2,
+      "cloudLlmCallsSavedPct": 89.98,
+      "usPerHead": 2.6,
+      "liveDoSmokePromoted": true,
+      "liveDoSmokePred": "pages_pagination_8000024"
+    },
+    {
+      "domain": "intent_voice_opener_router",
+      "primitive": "EdgeClassifier (abstain='other') + EdgeModelDO",
+      "packBytes": 6354,
+      "kb": 6.21,
+      "trainRows": 270,
+      "unseenRows": 180,
+      "trainMs": 4.97,
+      "promoted": true,
+      "accuracyPct": 92.22,
+      "balancedAccuracyPct": 92.22,
+      "macroF1Pct": 92.63,
+      "confidentlyWrongPct": 0,
+      "p50Us": 3.25,
+      "p95Us": 4.96
+    }
+  ],
+  "all_passed": true
+}

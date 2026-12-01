@@ -1,0 +1,141 @@
+{
+  "suite": "wai_cascade_bakeoff",
+  "generated_at": "2026-12-01T14:46:46.846Z",
+  "scenarios": 40,
+  "prefix_cache_safe": true,
+  "cores": [
+    {
+      "slug": "granite-4.0-h-micro",
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "bare": {
+        "passed": 4,
+        "total": 40,
+        "pass_rate": 10,
+        "valid_json_rate": 87.5,
+        "total_neurons": 106.74,
+        "avg_neurons": 2.67,
+        "wall_sec": 55
+      },
+      "wrapped": {
+        "passed": 31,
+        "total": 40,
+        "pass_rate": 77.5,
+        "valid_json_rate": 92.5,
+        "total_neurons": 116.58,
+        "avg_neurons": 2.91,
+        "wall_sec": 52.2
+      },
+      "lift_tasks": 27,
+      "lift_pct_pts": 67.5
+    },
+    {
+      "slug": "gpt-oss-20b",
+      "model": "@cf/openai/gpt-oss-20b",
+      "bare": {
+        "passed": 6,
+        "total": 40,
+        "pass_rate": 15,
+        "valid_json_rate": 65,
+        "total_neurons": 1157.28,
+        "avg_neurons": 28.93,
+        "wall_sec": 115.7
+      },
+      "wrapped": {
+        "passed": 29,
+        "total": 40,
+        "pass_rate": 72.5,
+        "valid_json_rate": 80,
+        "total_neurons": 1055.9,
+        "avg_neurons": 26.4,
+        "wall_sec": 184.3
+      },
+      "lift_tasks": 23,
+      "lift_pct_pts": 57.5
+    },
+    {
+      "slug": "deepseek-v4.1-flash",
+      "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "bare": {
+        "passed": 7,
+        "total": 40,
+        "pass_rate": 17.5,
+        "valid_json_rate": 22.5,
+        "total_neurons": 4912.34,
+        "avg_neurons": 122.81,
+        "wall_sec": 113
+      },
+      "wrapped": {
+        "passed": 23,
+        "total": 40,
+        "pass_rate": 57.5,
+        "valid_json_rate": 60,
+        "total_neurons": 3495.41,
+        "avg_neurons": 87.39,
+        "wall_sec": 87.7
+      },
+      "lift_tasks": 16,
+      "lift_pct_pts": 40
+    },
+    {
+      "slug": "glm-4.7-flash",
+      "model": "@cf/zai-org/glm-4.7-flash",
+      "bare": {
+        "passed": 2,
+        "total": 40,
+        "pass_rate": 5,
+        "valid_json_rate": 10,
+        "total_neurons": 1738.92,
+        "avg_neurons": 43.47,
+        "wall_sec": 473.1
+      },
+      "wrapped": {
+        "passed": 11,
+        "total": 40,
+        "pass_rate": 27.5,
+        "valid_json_rate": 27.5,
+        "total_neurons": 1716.28,
+        "avg_neurons": 42.91,
+        "wall_sec": 432.2
+      },
+      "lift_tasks": 9,
+      "lift_pct_pts": 22.5
+    },
+    {
+      "slug": "gemma-4-26b",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "bare": {
+        "passed": 4,
+        "total": 40,
+        "pass_rate": 10,
+        "valid_json_rate": 12.5,
+        "total_neurons": 1337.62,
+        "avg_neurons": 33.44,
+        "wall_sec": 334
+      },
+      "wrapped": {
+        "passed": 18,
+        "total": 40,
+        "pass_rate": 45,
+        "valid_json_rate": 45,
+        "total_neurons": 1254.69,
+        "avg_neurons": 31.37,
+        "wall_sec": 306.3
+      },
+      "lift_tasks": 14,
+      "lift_pct_pts": 35
+    }
+  ],
+  "cascade": {
+    "name": "cascade(granite-4.0-h-micro -> gpt-oss-20b)",
+    "fastCore": "@cf/ibm-granite/granite-4.0-h-micro",
+    "strongCore": "@cf/openai/gpt-oss-20b",
+    "passed": 31,
+    "total": 40,
+    "pass_rate": 77.5,
+    "escalated": 4,
+    "escalation_rate": 10,
+    "total_neurons": 260.32,
+    "avg_neurons": 6.51,
+    "wall_sec": 116.2
+  }
+}

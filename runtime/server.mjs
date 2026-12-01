@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadWardenPack, WardenEngine } from "../warden/runtime.mjs";
+import { attachLessonsTail, DEFAULT_LESSONS_PATH, LessonStore } from "./lessons.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -23,6 +24,23 @@ const UPSTREAM_BUILD = getArg("--build-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_WORKERS = getArg("--workers-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_FORGE = getArg("--forge-upstream", UPSTREAM_DEFAULT);
 const UPSTREAM_MODEL = getArg("--upstream-model", "default_model");
+const WORKERS_AI_MODEL = getArg("--workers-ai", process.env.SUNDOG_WORKERS_AI_MODEL || "");
+const WORKERS_AI_ACCOUNT = getArg("--account-id", process.env.CLOUDFLARE_ACCOUNT_ID || "");
+const UPSTREAM_TOKEN = (() => {
+  const explicit = getArg("--upstream-token", process.env.SUNDOG_UPSTREAM_TOKEN || process.env.CLOUDFLARE_API_TOKEN || "");
+  if (explicit || !WORKERS_AI_MODEL) return explicit;
+  const localWrangler = path.resolve(ROOT, "../spore/node_modules/.bin/wrangler");
+  const bin = process.env.WRANGLER_BIN || (fs.existsSync(localWrangler) ? localWrangler : "wrangler");
+  try {
+    return execFileSync(bin, ["auth", "token"], { encoding: "utf8" })
+      .split("\n")
+      .map((l) => l.trim())
+      .filter((l) => /^[A-Za-z0-9_.-]{20,}$/.test(l))
+      .pop() || "";
+  } catch {
+    return "";
+  }
+})();
 const MAX_TSC_RETRIES = Number(getArg("--tsc-retries", "3"));
 const MAX_CF_RETRIES = Number(getArg("--cf-retries", "2"));
 const ENABLE_TSC_PREFLIGHT = getArg("--no-tsc-preflight", "") !== "1";
@@ -30,6 +48,8 @@ const ENABLE_CF_PREFLIGHT = getArg("--no-cf-preflight", "") !== "1";
 const ENABLE_FIELD_SHIELD = getArg("--no-field-shield", "") !== "1";
 const CF_BIN = getArg("--cf-bin", process.env.SUNDOG_CF_BIN || "cf");
 const FIELD_CARDS_PATH = path.join(ROOT, "site/public/field_knowledge.json");
+const LESSONS_PATH = getArg("--lessons-path", process.env.SUNDOG_LESSONS_PATH || DEFAULT_LESSONS_PATH);
+const DISABLE_PERSONAL_LESSONS = getArg("--no-personal-lessons", "") === "1";
 const FIELD_GOTCHA_CARDS = (() => {
   try {
     return JSON.parse(fs.readFileSync(FIELD_CARDS_PATH, "utf8")).cards || [];
@@ -37,6 +57,10 @@ const FIELD_GOTCHA_CARDS = (() => {
     return [];
   }
 })();
+const PERSONAL_LESSONS = new LessonStore({
+  filePath: LESSONS_PATH,
+  loadDefault: !DISABLE_PERSONAL_LESSONS,
+});
 const MLX_PYTHON = getArg("--mlx-python", process.env.SUNDOG_MLX_PYTHON || "");
 const MANAGED_PRIMARY = getArg("--managed-primary", "");
 const MANAGED_FALLBACK = getArg("--managed-fallback", "");
@@ -276,19 +300,20 @@ function enrichMessages(messages, lane) {
   const guidance = lane === "build" ? WORKERS_SYSTEM_GUIDANCE : lane === "cli" ? CLI_SYSTEM_GUIDANCE : "";
   const callsById = mapToolCallsById(cloned);
   const fieldHits = lane !== "build" && lane !== "cli" ? matchFieldGotchas(cloned) : [];
-  if (fieldHits.length > 0) {
+  const lastUserMsg = [...cloned].reverse().find((m) => m.role === "user");
+  const lastUserText = lastUserMsg ? (typeof lastUserMsg.content === "string" ? lastUserMsg.content : JSON.stringify(lastUserMsg.content)) : "";
+  const personalHits = !DISABLE_PERSONAL_LESSONS ? PERSONAL_LESSONS.match(lastUserText, { limit: 3, minScore: 2 }) : [];
+  const combinedLessons = [
+    ...fieldHits.map((c) => ({
+      title: `${c.title} (${c.endpoint || "Cloudflare API"})`,
+      rule: `${c.trap ? `${c.trap} ` : ""}Verified fix: ${c.fix}`,
+    })),
+    ...personalHits.map((l) => ({ title: l.title, rule: l.rule })),
+  ];
+  if (combinedLessons.length > 0) {
     stats.fieldShieldHits++;
-    const shieldBlock = [
-      "",
-      "[Cloudflare Field Gotcha Shield — Verified Live Production Mechanics]",
-      ...fieldHits.map((c) => `- ${c.title} (${c.endpoint || "Cloudflare API"}): ${c.trap ? `${c.trap} ` : ""}Verified fix: ${c.fix}`),
-    ].join("\n");
-    const sysIdx = cloned.findIndex((m) => m.role === "system");
-    if (sysIdx >= 0 && typeof cloned[sysIdx].content === "string" && !cloned[sysIdx].content.includes("[Cloudflare Field Gotcha Shield")) {
-      cloned[sysIdx] = { ...cloned[sysIdx], content: cloned[sysIdx].content + shieldBlock };
-    } else if (sysIdx < 0) {
-      cloned.unshift({ role: "system", content: shieldBlock.trim() });
-    }
+    const tailed = attachLessonsTail(cloned, combinedLessons);
+    for (let k = 0; k < tailed.length; k++) cloned[k] = tailed[k];
   }
 
   if (guidance) {
@@ -520,7 +545,96 @@ function runPreflightTsc(tsFiles) {
   }
 }
 
+async function callWorkersAiUpstream(payload) {
+  if (!WORKERS_AI_ACCOUNT || !UPSTREAM_TOKEN) {
+    throw new Error("Workers AI upstream requires --account-id / CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (or wrangler auth)");
+  }
+  const url = `https://api.cloudflare.com/client/v4/accounts/${WORKERS_AI_ACCOUNT}/ai/run/${WORKERS_AI_MODEL}`;
+  const isReasoningCore = /(gemma-4|glm-|gpt-oss|deepseek|qwen3)/i.test(WORKERS_AI_MODEL);
+  const requestedMax = Number(payload.max_tokens || 1024);
+  const reqBody = {
+    messages: payload.messages,
+    temperature: payload.temperature ?? 0,
+    max_tokens: isReasoningCore ? Math.max(requestedMax, 1200) : requestedMax,
+    ...(isReasoningCore ? { reasoning: { effort: "low" } } : {}),
+  };
+  if (Array.isArray(payload.tools) && payload.tools.length > 0) reqBody.tools = payload.tools;
+
+  let res = null;
+  let body = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 50000);
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${UPSTREAM_TOKEN}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(reqBody),
+        signal: controller.signal,
+      });
+      body = await res.json().catch(() => ({}));
+    } catch (err) {
+      clearTimeout(timer);
+      if (attempt < 3) {
+        await new Promise((r) => setTimeout(r, (attempt + 1) * 1500));
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+      await new Promise((r) => setTimeout(r, (attempt + 1) * 1500 + Math.floor(Math.random() * 500)));
+      continue;
+    }
+    break;
+  }
+  if (!res.ok || body.success === false) {
+    throw new Error(`Workers AI HTTP ${res.status}: ${JSON.stringify(body).slice(0, 300)}`);
+  }
+  const r = body.result;
+  if (r?.choices?.[0]?.message) {
+    return {
+      id: `sundog-wai-${Date.now()}`,
+      object: "chat.completion",
+      created: Math.floor(Date.now() / 1000),
+      model: WORKERS_AI_MODEL,
+      choices: r.choices,
+      usage: r.usage || {},
+    };
+  }
+  const content = typeof r === "string" ? r : (r?.response ?? JSON.stringify(r || {}));
+  const toolCalls = Array.isArray(r?.tool_calls)
+    ? r.tool_calls.map((tc, i) => ({
+        id: tc.id || `call_${i}`,
+        type: "function",
+        function: {
+          name: tc.name || tc.function?.name || "",
+          arguments: typeof tc.arguments === "string" ? tc.arguments : JSON.stringify(tc.arguments || tc.function?.arguments || {}),
+        },
+      }))
+    : undefined;
+  return {
+    id: `sundog-wai-${Date.now()}`,
+    object: "chat.completion",
+    created: Math.floor(Date.now() / 1000),
+    model: WORKERS_AI_MODEL,
+    choices: [
+      {
+        index: 0,
+        message: { role: "assistant", content: typeof content === "string" ? content : JSON.stringify(content), ...(toolCalls ? { tool_calls: toolCalls } : {}) },
+        finish_reason: toolCalls ? "tool_calls" : "stop",
+      },
+    ],
+    usage: r?.usage || {},
+  };
+}
+
 function callUpstream(upstreamUrl, payload) {
+  if (WORKERS_AI_MODEL) return callWorkersAiUpstream(payload);
   const target = new URL("/v1/chat/completions", upstreamUrl);
   const bodyBuf = Buffer.from(JSON.stringify(payload), "utf8");
   return new Promise((resolve, reject) => {

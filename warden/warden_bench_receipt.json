@@ -22,8 +22,8 @@
     "destructive_recall": 100,
     "uncertain_recall": 100,
     "lora_route_accuracy": 98.4,
-    "median_step_us": 5.33,
-    "p99_step_us": 53.83
+    "median_step_us": 5.5,
+    "p99_step_us": 56.96
   },
   "recurrent_warden": {
     "name": "sundog_warden_int8",
@@ -38,7 +38,7 @@
     "destructive_recall": 100,
     "uncertain_recall": 100,
     "lora_route_accuracy": 97.9,
-    "median_step_us": 5.29,
-    "p99_step_us": 7.58
+    "median_step_us": 5.37,
+    "p99_step_us": 7.5
   }
 }

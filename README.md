@@ -1,12 +1,55 @@
 # Sundog
 
-Small owned weights (`19–38 MB` local MoE LoRAs + `16.6–60.5 KB` self-training `INT8` Durable Object models) that beat hosted cloud models on Cloudflare CLI, Workers, field API traps, and live edge triage — at `$0.00` per task, `0` cloud LLMs, and `0` GPUs on the edge.
+Core-agnostic outer-ring primitives, microsecond self-training `INT8` edge models (`6–60 KB`), and small owned LoRAs (`19–28 MB`) that lift any local or hosted model on Cloudflare APIs, Workers, brownfield codebases, and edge routing — with zero GPUs on the edge and zero customer data leaks.
 
-[Executive brief](https://sundog.customer0.dev) · [Live lab & 32 receipts](https://sundog.customer0.dev/lab) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Warden](#sundog-warden-166-kb-int8-guardrail--lora-router) · [Quick start](#quick-start)
+[Overview](https://sundog.customer0.dev) · [Live lab & 36 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
+
+## What's New in Sundog 0.8 (7 Drop-In Primitives · 4 New Receipts)
+
+Sundog 0.8 generalizes the outer ring into **7 reusable, zero-dependency JavaScript primitives** exported directly from `sundog` (`edge/`, `runtime/`, `gateway/`):
+
+- **`EdgeClassifier` (`sundog/edge`)** — Multi-head / single-head `INT8` classifier with confidence-margin abstention (`abstainLabel`), training in milliseconds with zero Python and zero GPUs.
+- **`SequenceGuard` (`sundog/edge`)** — `16.63 KB` fixed-point `INT8` recurrent sequence model with a `32`-byte cross-step memory vector (`h[32]`).
+- **`EdgeModelDO` (`sundog/edge`)** — Self-training Durable Object controller with automatic zero-regression promotion gating and instant hot-swap.
+- **`LessonStore` (`sundog/runtime/lessons`)** — Append-only JSONL lesson memory with verify-before-promote gating and prefix-cache-safe tail attachment (`attachLessonsTail`).
+- **`PatchLoop` (`sundog/runtime/patch`)** — Surgical `<<<SEARCH/===>>>REPLACE` and line-addressed `PATCH` repair helpers driven by real compiler and test failures.
+- **`CascadeRouter` (`sundog/runtime/cascade`)** — Fast-core-first routing that escalates only low-confidence or failing outputs to a larger core.
+- **`SundogGateway` (`gateway/`)** — Live OpenAI-compatible Cloudflare Worker + SQLite `LessonDO` wrapping Workers AI (`https://sundog-gw.customer0.dev`).
+
+### 1. Live Workers AI 5-Core Bakeoff + `CascadeRouter` (`40` Production API Traps)
+
+Reproducible via `node bench/wai_cascade_bakeoff.mjs` ([`receipts/cores/wai_cascade_bakeoff.json`](receipts/cores/wai_cascade_bakeoff.json)). Every model runs head-to-head Bare vs. Sundog Outer Ring (prefix-cache-safe tail lessons, zero retries):
+
+| Live Workers AI Core | Bare | + Sundog Outer Ring | Lift | Bare Neurons | Sundog Neurons |
+|---|---:|---:|---:|---:|---:|
+| `@cf/ibm-granite/granite-4.0-h-micro` | 4/40 (10.0%) | **31/40 (77.5%)** | **+27 (+67.5 pts)** | 106.7 | **116.6** |
+| `@cf/openai/gpt-oss-20b` | 6/40 (15.0%) | **29/40 (72.5%)** | **+23 (+57.5 pts)** | 1,157.3 | **1,055.9 (-8.8%)** |
+| `@cf/deepseek-ai/deepseek-v4.1-flash` | 7/40 (17.5%) | **23/40 (57.5%)** | **+16 (+40.0 pts)** | 4,912.3 | **3,495.4 (-28.8%)** |
+| `@cf/google/gemma-4-26b-a4b-it` | 4/40 (10.0%) | **18/40 (45.0%)** | **+14 (+35.0 pts)** | 1,337.6 | **1,254.7 (-6.2%)** |
+| `@cf/zai-org/glm-4.7-flash` | 2/40 (5.0%) | **11/40 (27.5%)** | **+9 (+22.5 pts)** | 1,738.9 | **1,716.3 (-1.3%)** |
+| **`CascadeRouter` (`granite → gpt-oss-20b`)** | — | **31/40 (77.5%)** | **Escalated 4/40 (10%)** | — | **260.3 (4.1× cheaper than gpt-oss-20b)** |
+
+### 2. Cross-Model Autonomous Self-Learning Transfer
+
+Reproducible via `node bench/cross_model_transfer.mjs` ([`receipts/reflex/cross_model_transfer.json`](receipts/reflex/cross_model_transfer.json)). Core A (`granite-4.0-h-micro`) starts with **0 lessons**, learns from live verifier diagnostics, and promotes only rules that flip `FAIL → PASS` on replay (`1/5 → 4/5`, `3` promoted, `1` honestly rejected). Swapping completely to Core B (`gpt-oss-20b`) on unseen held-out prompts lifts Turn-1 pass rate from **`0/5 (0%) → 3/5 (60%)` (`+60 pts`, `3/3` on every promoted family)**.
+
+### 3. 10-Task Real `git-time-machine` Brownfield Bench
+
+Reproducible via `node bench/git_time_machine.mjs` ([`receipts/brownfield/git_time_machine.json`](receipts/brownfield/git_time_machine.json)). Ten real historical commits replayed from `commit~1` in isolated `/tmp` worktrees across `sundog`, `spore`, `customer0`, and `feedback-board`, graded by real `node --test` suites and behavioral checks: **Bare `granite-4.0-h-micro` `3/10 (30.0%)` → Sundog Outer Ring (`PatchLoop` + `LessonStore` + `CascadeRouter`) `7/10 (70.0%)` (`+40.0 pts`)**.
+
+### 4. Three-Domain `sundog/edge` Proof (`0` GPU · `0` Python)
+
+Reproducible via `node bench/edge_three_domains.mjs` ([`receipts/edge/three_domains.json`](receipts/edge/three_domains.json)):
+
+| Domain | Primitive | Pack Size | Key Result | Latency |
+|---|---|---:|---|---:|
+| Agent Security Guardrail | `SequenceGuard + EdgeModelDO` | 16.63 KB | `0/1,200` false denials · `100%` exfil recall · `69.35 ms` self-train | `7.21 µs` p50 |
+| Multi-Head Feedback Triage | `EdgeClassifier + EdgeModelDO` | 60.53 KB | `92.2%` high-conf acc · `-89.98%` cloud LLM calls | `2.60 µs/head` |
+| Intent / Voice Opener Router | `EdgeClassifier (abstain='other')` | 6.21 KB | `4.97 ms` train · `92.22%` balanced acc · `0.0%` confidently wrong | `3.25 µs` p50 |
 
 ## Benchmarks (Zero Mocks · Official Docker · Real Account · 0 Leftovers)
 
-Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`32/32` receipts):
+Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, live Workers AI, and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`36/36` receipts):
 
 | Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | `cf-field-bench` (40) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|---:|

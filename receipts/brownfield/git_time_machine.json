@@ -1,0 +1,252 @@
+{
+  "suite": "git_time_machine_brownfield",
+  "generated_at": "2026-12-01T14:59:46.593Z",
+  "core": "@cf/ibm-granite/granite-4.0-h-micro",
+  "escalation_core": "@cf/openai/gpt-oss-20b",
+  "tasks_total": 10,
+  "bare": {
+    "passed": 3,
+    "pass_rate": 30,
+    "total_neurons": 74.8
+  },
+  "sundog_outer_ring": {
+    "passed": 7,
+    "pass_rate": 70,
+    "total_neurons": 885.99,
+    "escalated_tasks": 10,
+    "lift_tasks": 4,
+    "lift_pct_pts": 40
+  },
+  "tasks": [
+    {
+      "id": "sundog_warden_hotswap_alias",
+      "repo": "sundog",
+      "rev": "c903426~1",
+      "file": "warden/core.mjs",
+      "bare": {
+        "id": "sundog_warden_hotswap_alias",
+        "passed": false,
+        "turns": 1,
+        "neurons": 5.337,
+        "ms": 6802,
+        "detail": "node:internal/modules/esm/resolve:241\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/pr"
+      },
+      "sundog": {
+        "id": "sundog_warden_hotswap_alias",
+        "passed": true,
+        "turns": 2,
+        "escalated": true,
+        "neurons": 55.59,
+        "ms": 48024,
+        "detail": "OK"
+      }
+    },
+    {
+      "id": "sundog_worker_test_route_labels",
+      "repo": "sundog",
+      "rev": "c903426~1",
+      "file": "warden/worker/test/worker.test.mjs",
+      "bare": {
+        "id": "sundog_worker_test_route_labels",
+        "passed": true,
+        "turns": 1,
+        "neurons": 5.973,
+        "ms": 14551,
+        "detail": "✔ warden pack loads under 21 KB with 0-float fixed-point inference and multi-step taint memory (2.987333ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ "
+      },
+      "sundog": {
+        "id": "sundog_worker_test_route_labels",
+        "passed": true,
+        "turns": 2,
+        "escalated": true,
+        "neurons": 68.582,
+        "ms": 38345,
+        "detail": "✔ warden pack loads under 21 KB with 0-float fixed-point inference and multi-step taint memory (2.870625ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ "
+      }
+    },
+    {
+      "id": "sundog_warden_do_reset_table",
+      "repo": "sundog",
+      "rev": "bccce19~1",
+      "file": "warden/worker/src/index.ts",
+      "bare": {
+        "id": "sundog_warden_do_reset_table",
+        "passed": false,
+        "turns": 1,
+        "neurons": 14.156,
+        "ms": 30412,
+        "detail": "Missing generation === 1 check or DELETE FROM learned_attacks in warden/worker/src/index.ts"
+      },
+      "sundog": {
+        "id": "sundog_warden_do_reset_table",
+        "passed": false,
+        "turns": 3,
+        "escalated": true,
+        "neurons": 164.109,
+        "ms": 50240,
+        "detail": "Patch apply error: No valid PATCH blocks found. Emit exact <<<SEARCH warden/worker/src/index.ts ... === ... >>>REPLACE matching the excerpt "
+      }
+    },
+    {
+      "id": "sundog_hotswap_demo_purejs",
+      "repo": "sundog",
+      "rev": "c903426~1",
+      "file": "warden/hot_swap_demo.mjs",
+      "bare": {
+        "id": "sundog_hotswap_demo_purejs",
+        "passed": false,
+        "turns": 1,
+        "neurons": 7.745,
+        "ms": 18170,
+        "detail": "file:///private/tmp/sundog_08_gtm/bare_sundog_hotswap_demo_purejs/warden/hot_swap_demo.mjs:3\nconst DIR = path.dirname(new URL(import.meta.ur"
+      },
+      "sundog": {
+        "id": "sundog_hotswap_demo_purejs",
+        "passed": false,
+        "turns": 3,
+        "escalated": true,
+        "neurons": 153.403,
+        "ms": 65340,
+        "detail": "Patch apply error: No valid PATCH blocks found. Emit exact <<<SEARCH warden/hot_swap_demo.mjs ... === ... >>>REPLACE matching the excerpt ve"
+      }
+    },
+    {
+      "id": "customer0_hide_empty_repo_link",
+      "repo": "customer0",
+      "rev": "7528f4b~1",
+      "file": "build.ts",
+      "bare": {
+        "id": "customer0_hide_empty_repo_link",
+        "passed": false,
+        "turns": 1,
+        "neurons": 14.077,
+        "ms": 30200,
+        "detail": "file:///private/tmp/sundog_08_gtm/bare_customer0_hide_empty_repo_link/_verify_build.mjs:12\n<h2><span class=\"n\">${String(spike.n).padStart(2,"
+      },
+      "sundog": {
+        "id": "customer0_hide_empty_repo_link",
+        "passed": false,
+        "turns": 3,
+        "escalated": true,
+        "neurons": 134.396,
+        "ms": 50844,
+        "detail": "Patch apply error: No valid PATCH blocks found. Emit exact <<<SEARCH build.ts ... === ... >>>REPLACE matching the excerpt verbatim."
+      }
+    },
+    {
+      "id": "feedback_readonly_comments_semicolon",
+      "repo": "feedback-board",
+      "rev": "045267f",
+      "file": "src/readonly.ts",
+      "bare": {
+        "id": "feedback_readonly_comments_semicolon",
+        "passed": true,
+        "turns": 1,
+        "neurons": 3.939,
+        "ms": 9509,
+        "detail": "OK"
+      },
+      "sundog": {
+        "id": "feedback_readonly_comments_semicolon",
+        "passed": true,
+        "turns": 2,
+        "escalated": true,
+        "neurons": 64.86,
+        "ms": 61984,
+        "detail": "OK"
+      }
+    },
+    {
+      "id": "spore_shell_sanitize_boxname",
+      "repo": "spore",
+      "rev": "4ba9aef",
+      "file": "src/shell.mjs",
+      "bare": {
+        "id": "spore_shell_sanitize_boxname",
+        "passed": true,
+        "turns": 1,
+        "neurons": 5.144,
+        "ms": 12075,
+        "detail": "OK"
+      },
+      "sundog": {
+        "id": "spore_shell_sanitize_boxname",
+        "passed": true,
+        "turns": 2,
+        "escalated": true,
+        "neurons": 24.646,
+        "ms": 6226,
+        "detail": "OK"
+      }
+    },
+    {
+      "id": "spore_shell_normalize_nullbyte",
+      "repo": "spore",
+      "rev": "4ba9aef",
+      "file": "src/shell.mjs",
+      "bare": {
+        "id": "spore_shell_normalize_nullbyte",
+        "passed": false,
+        "turns": 1,
+        "neurons": 5.225,
+        "ms": 12498,
+        "detail": "✔ stripAnsi removes escape codes and carriage returns (0.382166ms)\n✔ sanitizeBoxName trims input and defaults when empty (0.071875ms)\n✖ norm"
+      },
+      "sundog": {
+        "id": "spore_shell_normalize_nullbyte",
+        "passed": true,
+        "turns": 2,
+        "escalated": true,
+        "neurons": 39.912,
+        "ms": 27301,
+        "detail": "OK"
+      }
+    },
+    {
+      "id": "spore_envelope_sensitive_rc_files",
+      "repo": "spore",
+      "rev": "4ba9aef",
+      "file": "src/envelope.mjs",
+      "bare": {
+        "id": "spore_envelope_sensitive_rc_files",
+        "passed": false,
+        "turns": 1,
+        "neurons": 5.57,
+        "ms": 9739,
+        "detail": "file:///private/tmp/sundog_08_gtm/bare_spore_envelope_sensitive_rc_files/test/envelope.test.mjs:5\n  EnvelopeStore,\n  ^^^^^^^^^^^^^\nSyntaxErr"
+      },
+      "sundog": {
+        "id": "spore_envelope_sensitive_rc_files",
+        "passed": true,
+        "turns": 2,
+        "escalated": true,
+        "neurons": 34.839,
+        "ms": 9403,
+        "detail": "OK"
+      }
+    },
+    {
+      "id": "sundog_edge_classifier_batch",
+      "repo": "sundog",
+      "rev": "HEAD",
+      "file": "edge/classifier.mjs",
+      "bare": {
+        "id": "sundog_edge_classifier_batch",
+        "passed": false,
+        "turns": 1,
+        "neurons": 7.638,
+        "ms": 13412,
+        "detail": "✖ EdgeClassifier trains, serializes bit-exact INT8 weights, and abstains cleanly on uncertain inputs (0.36875ms)\n✖ EdgeModelDO wraps both Ed"
+      },
+      "sundog": {
+        "id": "sundog_edge_classifier_batch",
+        "passed": true,
+        "turns": 3,
+        "escalated": true,
+        "neurons": 145.648,
+        "ms": 40725,
+        "detail": "OK"
+      }
+    }
+  ]
+}

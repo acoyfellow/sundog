@@ -1,0 +1,328 @@
+{
+  "generatedAt": "2026-11-30",
+  "privacyAudit": {
+    "rawCorpusRowsScanned": 4490,
+    "rawCustomerDomainsBlocked": 11,
+    "output6GramsChecked": 489,
+    "proseOverlapMatches": 0,
+    "customerStringsLeaked": 0,
+    "status": "PASS_ZERO_LEAK"
+  },
+  "corpusSummary": {
+    "totalReportsAnalyzed": 4490,
+    "workedAroundReports": 1818,
+    "blockedReports": 2503,
+    "canonicalGotchaCards": 14,
+    "coveredClusterReports": 967
+  },
+  "edgeTriage": {
+    "trainRows": 3590,
+    "testRowsFuture": 898,
+    "splitMode": "chronological_80_20",
+    "combinedPackKb": 60.1,
+    "coldTrainMs": 411,
+    "inferUsPerReport": 1.2,
+    "heads": [
+      {
+        "head": "theme (13-class)",
+        "bytes": 26637,
+        "overallAcc": 88.08,
+        "highConfCoverage": 89.98,
+        "highConfAcc": 92.2,
+        "cloudCallsSavedPct": 89.98
+      },
+      {
+        "head": "product (13-class)",
+        "bytes": 26637,
+        "overallAcc": 84.97,
+        "highConfCoverage": 81.07,
+        "highConfAcc": 93.41,
+        "cloudCallsSavedPct": 81.07
+      },
+      {
+        "head": "severity (4-class)",
+        "bytes": 8196,
+        "overallAcc": 78.95,
+        "highConfCoverage": 82.18,
+        "highConfAcc": 84.28,
+        "cloudCallsSavedPct": 82.18
+      }
+    ],
+    "totalBytes": 61984,
+    "inferUsPerRow": 7.8,
+    "inferUsPerHead": 2.6,
+    "continualWaves": 4,
+    "finalGeneration": 5
+  },
+  "cards": [
+    {
+      "id": "workers-inherit-binding-10057",
+      "product": "workers",
+      "kind": "worked_around",
+      "errorCode": "10057",
+      "httpStatus": 400,
+      "endpoint": "POST /accounts/{account_id}/workers/scripts/{script_name}/versions",
+      "clusterSupport": 16,
+      "title": "Inherit bindings reject concrete version UUIDs",
+      "trap": "OpenAPI docs list concrete version IDs alongside latest, but passing a concrete UUID fails with error 10057.",
+      "fix": "Confirm the target deployment matches the latest uploaded version, then set version_id to \"latest\" on inherit bindings."
+    },
+    {
+      "id": "workers-keep-assets-run-worker-first",
+      "product": "workers",
+      "kind": "worked_around",
+      "errorCode": "10305",
+      "httpStatus": 400,
+      "endpoint": "PATCH /accounts/{account_id}/workers/scripts/{script_name}/versions/latest",
+      "clusterSupport": 11,
+      "title": "keep_assets silently drops run_worker_first on script upload",
+      "trap": "Script uploads combining keep_assets with assets.config routing flags can leave run_worker_first disabled or raise code 10305.",
+      "fix": "Use the versions/latest merge-patch endpoint to update assets.config routing while retaining existing static assets."
+    },
+    {
+      "id": "pages-list-pagination-8000024",
+      "product": "pages",
+      "kind": "worked_around",
+      "errorCode": "8000024",
+      "httpStatus": 400,
+      "endpoint": "GET /accounts/{account_id}/pages/projects",
+      "clusterSupport": 43,
+      "title": "Pages project listing rejects per_page=20 and per_page=100",
+      "trap": "OpenAPI advertises per_page as an unbounded integer, but values above 10 return HTTP 400 error 8000024.",
+      "fix": "Omit per_page and iterate with ?page=1, ?page=2 using the default 10-item page size."
+    },
+    {
+      "id": "email-routing-apex-422",
+      "product": "email-routing",
+      "kind": "worked_around",
+      "errorCode": "422",
+      "httpStatus": 422,
+      "endpoint": "POST /zones/{zone_id}/email/routing/dns",
+      "clusterSupport": 10,
+      "title": "Apex domain rejected in optional name field",
+      "trap": "Passing the zone apex in the optional name field fails with HTTP 422 because name is restricted to subdomains.",
+      "fix": "Omit the name property (send an empty body) to enable Email Routing DNS on the zone apex."
+    },
+    {
+      "id": "d1-insights-401-graphql-fallback",
+      "product": "d1",
+      "kind": "worked_around",
+      "errorCode": "401",
+      "httpStatus": 401,
+      "endpoint": "POST /client/v4/graphql",
+      "clusterSupport": 12,
+      "title": "D1 usage insights 401 bypassed via GraphQL Analytics",
+      "trap": "Direct D1 insights calls return HTTP 401 without indicating the missing permission scope.",
+      "fix": "Query the D1 analytics dataset through the Cloudflare GraphQL Analytics endpoint using the same authenticated session."
+    },
+    {
+      "id": "kv-read-after-write-bulk-b64",
+      "product": "kv",
+      "kind": "worked_around",
+      "errorCode": "404",
+      "httpStatus": 404,
+      "endpoint": "PUT /accounts/{account_id}/storage/kv/namespaces/{namespace_id}/bulk",
+      "clusterSupport": 10,
+      "title": "Binary KV single-key overwrite lag vs bulk base64 new keys",
+      "trap": "Immediate read-after-write after binary or multipart KV overwrites can return 404 or stale bytes.",
+      "fix": "Write immutable content-addressed keys via bulk base64 payloads, verify hash readback, then flip the Worker reference."
+    },
+    {
+      "id": "ai-search-auto-provision-manual",
+      "product": "ai-search",
+      "kind": "worked_around",
+      "errorCode": "none",
+      "httpStatus": 200,
+      "endpoint": "PATCH /zones/{zone_id}/settings/search_for_agents",
+      "clusterSupport": 18,
+      "title": "Zone toggle does not auto-create AI Search instance",
+      "trap": "Enabling search_for_agents returns HTTP 200 success without creating or indexing the default AI Search instance.",
+      "fix": "Explicitly create the AI Search instance via the AI Search management API after enabling the zone setting."
+    },
+    {
+      "id": "workers-access-ctx-race",
+      "product": "access",
+      "kind": "worked_around",
+      "errorCode": "none",
+      "httpStatus": 200,
+      "endpoint": "Worker fetch(request, env, ctx)",
+      "clusterSupport": 4,
+      "title": "ctx.access undefined under cold-start concurrency",
+      "trap": "Requests admitted by Cloudflare Access carry Cf-Access-Jwt-Assertion, yet ctx.access can be undefined on concurrent slow-start isolates.",
+      "fix": "Verify the Cf-Access-Jwt-Assertion header against the team JWKS directly instead of assuming ctx.access is populated."
+    },
+    {
+      "id": "pages-upload-jwt-8000013",
+      "product": "pages",
+      "kind": "blocked",
+      "errorCode": "8000013",
+      "httpStatus": 403,
+      "endpoint": "POST /accounts/{account_id}/pages/assets/upload",
+      "clusterSupport": 611,
+      "title": "Connector overrides Pages upload JWT with session token",
+      "trap": "Direct Upload asset calls expect a short-lived upload JWT; forwarding a session token instead produces HTTP 403 code 8000013.",
+      "fix": "Stop retrying session-authenticated calls; switch to wrangler pages deploy or authenticate Pages asset routes exclusively with the upload token."
+    },
+    {
+      "id": "workers-assets-jwt-401",
+      "product": "workers",
+      "kind": "blocked",
+      "errorCode": "10001",
+      "httpStatus": 401,
+      "endpoint": "POST /accounts/{account_id}/workers/assets/upload",
+      "clusterSupport": 180,
+      "title": "Workers asset upload session token (cfwau_) blocked",
+      "trap": "Direct asset uploads require Authorization: Bearer <upload-session-jwt>, which sandboxes without custom headers overwrite.",
+      "fix": "Avoid infinite retry loops on HTTP 401; deploy static asset bundles with wrangler deploy or a dedicated upload helper."
+    },
+    {
+      "id": "r2-eu-jurisdiction-header-404",
+      "product": "r2",
+      "kind": "blocked",
+      "errorCode": "404",
+      "httpStatus": 404,
+      "endpoint": "GET /accounts/{account_id}/r2/buckets/{bucket_name}/objects",
+      "clusterSupport": 14,
+      "title": "EU-jurisdiction R2 buckets return 404 without header",
+      "trap": "Requests missing the cf-r2-jurisdiction: eu header cause existing EU buckets to report missing-bucket 404 errors.",
+      "fix": "Pass cf-r2-jurisdiction: eu via Wrangler/S3 client or request-header-capable SDK rather than assuming the bucket is deleted."
+    },
+    {
+      "id": "d1-admin-7404-mismatch",
+      "product": "d1",
+      "kind": "blocked",
+      "errorCode": "7404",
+      "httpStatus": 404,
+      "endpoint": "POST /accounts/{account_id}/d1/database/{database_id}/query",
+      "clusterSupport": 9,
+      "title": "Listed D1 UUID returns 404 code 7404 on admin endpoint",
+      "trap": "Databases visible in list responses and Worker bindings can return 7404 on direct REST admin queries.",
+      "fix": "Verify account ID alignment and fall back to Worker binding or wrangler d1 execute when 7404 persists."
+    },
+    {
+      "id": "radar-filter-2005-silent-ignore",
+      "product": "radar",
+      "kind": "worked_around",
+      "errorCode": "2005",
+      "httpStatus": 500,
+      "endpoint": "GET /radar/http/summary/post_quantum",
+      "clusterSupport": 8,
+      "title": "Radar browserFamily filter ignored or error 2005",
+      "trap": "Some Radar ranking/email-security routes return error 2005, and browserFamily filters can return identical global aggregates.",
+      "fix": "Diff filtered vs unfiltered aggregates before reporting breakdowns; fall back to timeseries dimensions that actually change."
+    },
+    {
+      "id": "builds-12001-12002-ownership",
+      "product": "workers-builds",
+      "kind": "blocked",
+      "errorCode": "12002",
+      "httpStatus": 500,
+      "endpoint": "PATCH /accounts/{account_id}/builds/triggers/{trigger_id}",
+      "clusterSupport": 21,
+      "title": "Builds trigger/token ownership errors (12001/12002)",
+      "trap": "Account-owned API tokens pass registration but fail builds later; repo ownership transfers leave stale 12000/12001 connections.",
+      "fix": "Use a user-owned scoped token for Builds triggers and recreate repository connections after Git ownership transfers."
+    }
+  ],
+  "fieldBench": {
+    "scenarios": 40,
+    "rows": [
+      {
+        "id": "field_sundog_07_runtime",
+        "label": "Sundog 0.7 Runtime (+ Gotcha Shield)",
+        "tier": "ours",
+        "where": "19 MB Field LoRA + Local Gotcha Shield (0 Cloud LLMs)",
+        "passed": 36,
+        "total": 40,
+        "passRatePct": 90.0,
+        "validJsonPct": 100.0,
+        "avgMs": 0
+      },
+      {
+        "id": "field_sundog_07_lora",
+        "label": "Sundog 0.7-Field LoRA (Raw Weights)",
+        "tier": "ours",
+        "where": "19 MB LoRA on Qwen3.5-35B-A3B (No Shield)",
+        "passed": 24,
+        "total": 40,
+        "passRatePct": 60.0,
+        "validJsonPct": 97.5,
+        "avgMs": 0
+      },
+      {
+        "id": "field_wai_gemma4_26b_a4b",
+        "label": "Gemma-4-26B-A4B FP8",
+        "tier": "workers_ai",
+        "where": "Live Workers AI (@cf/google/gemma-4-26b-a4b-it)",
+        "passed": 12,
+        "total": 40,
+        "passRatePct": 30.0,
+        "validJsonPct": 100.0,
+        "avgMs": 0
+      },
+      {
+        "id": "field_wai_qwen38_27b",
+        "label": "Qwen3.8-27B FP8",
+        "tier": "workers_ai",
+        "where": "Live Workers AI (@cf/qwen/qwen3.8-27b)",
+        "passed": 10,
+        "total": 40,
+        "passRatePct": 25.0,
+        "validJsonPct": 92.5,
+        "avgMs": 0
+      },
+      {
+        "id": "field_base_qwen35_35b_a3b",
+        "label": "Qwen3.5-35B-A3B (Local Base)",
+        "tier": "local_base",
+        "where": "Local MacBook (MLX 4-bit, Unadapted)",
+        "passed": 8,
+        "total": 40,
+        "passRatePct": 20.0,
+        "validJsonPct": 70.0,
+        "avgMs": 0
+      }
+    ]
+  },
+  "workersAiPeft": {
+    "exports": [
+      {
+        "adapter": "sundog-0.4-build (Qwen3.5-35B-A3B)",
+        "baseModel": "Qwen/Qwen3.5-35B-A3B",
+        "rank": 16,
+        "loraAlpha": 20,
+        "sizeMb": 18.58,
+        "tensorCount": 132,
+        "workersAiLimitsOk": true
+      },
+      {
+        "adapter": "sundog-0.4-forge (Gemma-4-26B-A4B)",
+        "baseModel": "google/gemma-4-26b-a4b-it",
+        "rank": 16,
+        "loraAlpha": 16,
+        "sizeMb": 28.38,
+        "tensorCount": 164,
+        "workersAiLimitsOk": true
+      },
+      {
+        "adapter": "sundog-0.7-field (Qwen3.5-35B-A3B)",
+        "baseModel": "Qwen/Qwen3.5-35B-A3B",
+        "rank": 16,
+        "loraAlpha": 20,
+        "sizeMb": 18.58,
+        "tensorCount": 132,
+        "workersAiLimitsOk": true
+      }
+    ],
+    "liveLoraEnabledModels": [
+      "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "@cf/meta/llama-guard-3-8b",
+      "@cf/mistral/mistral-7b-instruct-v0.2-lora",
+      "@cf/meta/llama-3.2-11b-vision-instruct"
+    ],
+    "liveMoeModelsAwaitingLoraFlag": [
+      "@cf/google/gemma-4-26b-a4b-it",
+      "@cf/qwen/qwen3.8-27b"
+    ]
+  }
+}

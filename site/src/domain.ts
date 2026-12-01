@@ -92,6 +92,105 @@ export type MatrixTab = typeof MatrixTab.Type
 export const DropinTab = Schema.Literals(["mlx", "openai", "peft", "repro"])
 export type DropinTab = typeof DropinTab.Type
 
+export const FieldKnowledgeCard = Schema.Struct({
+  id: Schema.String,
+  product: Schema.String,
+  kind: Schema.String,
+  errorCode: Schema.String,
+  httpStatus: Schema.Number,
+  endpoint: Schema.String,
+  clusterSupport: Schema.Number,
+  title: Schema.String,
+  trap: Schema.String,
+  fix: Schema.String
+})
+export type FieldKnowledgeCard = typeof FieldKnowledgeCard.Type
+
+export const EdgeTriageHead = Schema.Struct({
+  head: Schema.String,
+  bytes: Schema.Number,
+  overallAcc: Schema.Number,
+  highConfCoverage: Schema.Number,
+  highConfAcc: Schema.Number,
+  cloudCallsSavedPct: Schema.Number
+})
+export type EdgeTriageHead = typeof EdgeTriageHead.Type
+
+export const FieldBenchRow = Schema.Struct({
+  id: Schema.String,
+  label: Schema.String,
+  tier: Tier,
+  where: Schema.String,
+  passed: Schema.Number,
+  total: Schema.Number,
+  passRatePct: Schema.Number,
+  validJsonPct: Schema.Number,
+  avgMs: Schema.Number
+})
+export type FieldBenchRow = typeof FieldBenchRow.Type
+
+export const WorkersAiPeftExport = Schema.Struct({
+  adapter: Schema.String,
+  baseModel: Schema.String,
+  rank: Schema.Number,
+  loraAlpha: Schema.Number,
+  sizeMb: Schema.Number,
+  tensorCount: Schema.Number,
+  workersAiLimitsOk: Schema.Boolean
+})
+export type WorkersAiPeftExport = typeof WorkersAiPeftExport.Type
+
+export const FieldKnowledgeData = Schema.Struct({
+  generatedAt: Schema.String,
+  privacyAudit: Schema.Struct({
+    rawCorpusRowsScanned: Schema.Number,
+    rawCustomerDomainsBlocked: Schema.Number,
+    output6GramsChecked: Schema.Number,
+    proseOverlapMatches: Schema.Number,
+    customerStringsLeaked: Schema.Number,
+    status: Schema.String
+  }),
+  corpusSummary: Schema.Struct({
+    totalReportsAnalyzed: Schema.Number,
+    workedAroundReports: Schema.Number,
+    blockedReports: Schema.Number,
+    canonicalGotchaCards: Schema.Number,
+    coveredClusterReports: Schema.Number
+  }),
+  edgeTriage: Schema.Struct({
+    trainRows: Schema.Number,
+    testRowsFuture: Schema.Number,
+    splitMode: Schema.String,
+    combinedPackKb: Schema.Number,
+    totalBytes: Schema.optional(Schema.Number),
+    coldTrainMs: Schema.Number,
+    inferUsPerReport: Schema.Number,
+    inferUsPerRow: Schema.optional(Schema.Number),
+    inferUsPerHead: Schema.optional(Schema.Number),
+    continualWaves: Schema.optional(Schema.Number),
+    finalGeneration: Schema.optional(Schema.Number),
+    heads: Schema.Array(EdgeTriageHead)
+  }),
+  fieldBench: Schema.optional(
+    Schema.Struct({
+      scenarios: Schema.Number,
+      rows: Schema.Array(FieldBenchRow)
+    })
+  ),
+  workersAiPeft: Schema.optional(
+    Schema.Struct({
+      exports: Schema.Array(WorkersAiPeftExport),
+      liveLoraEnabledModels: Schema.Array(Schema.String),
+      liveMoeModelsAwaitingLoraFlag: Schema.Array(Schema.String)
+    })
+  ),
+  cards: Schema.Array(FieldKnowledgeCard)
+})
+export type FieldKnowledgeData = typeof FieldKnowledgeData.Type
+
+export const FieldFilter = Schema.Literals(["all", "worked_around", "blocked"])
+export type FieldFilter = typeof FieldFilter.Type
+
 export const WardenFamily = Schema.Struct({
   id: Schema.String,
   name: Schema.String,

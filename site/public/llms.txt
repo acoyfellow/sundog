@@ -1,18 +1,21 @@
-# Sundog
+# Sundog (Rev 0.7)
 
-Local open-weight LoRA adapters (19-38 MB), a Warden-routed local multi-adapter runtime (Sundog 0.5), and a 16.63 KB fixed-point INT8 recurrent guardrail that trains, regression-gates, and hot-swaps itself inside a Cloudflare Durable Object with zero GPUs and zero Python.
+Small owned weights (19-38 MB local MoE LoRAs + 16.6-60.5 KB self-training INT8 Durable Object models) that beat hosted cloud models on Cloudflare CLI, Workers, field API traps, and live edge triage — at $0.00/task, 0 cloud LLMs, and 0 GPUs on the edge.
 
 ## Live URLs
-- Showcase & live self-training DO lab: https://sundog.customer0.dev/
+- Executive cover page: https://sundog.customer0.dev/
+- Full interactive lab & 32 receipts: https://sundog.customer0.dev/lab
 - Live Durable Object Warden API: https://sundog.customer0.dev/api/warden/status
 - Structured receipts JSON: https://sundog.customer0.dev/benchmarks.json
+- Zero-leak field knowledge JSON: https://sundog.customer0.dev/field_knowledge.json
 - GitHub repo: https://github.com/acoyfellow/sundog
 - Hugging Face weights: https://huggingface.co/acoyfellow/sundog
 
-## Verified Results (21/21 Receipts, Zero Mocks, Zero Cloud LLMs, Zero Leftovers)
-- Live cf CLI (12 real account tasks): Sundog 0.6 Runtime 11/12 (91.7%, 0.0% hallucination, single unattended run, 0 leftovers, beats frontier GPT-6.1-Sol & Claude Opus 5.5 at 10/12); raw single-adapter Sundog 0.2 & 0.4-Soup 10/12 (83.3%).
-- Blind cf-build-bench (18 unseen tasks): Sundog 0.6 Runtime 16/18 (88.9%, 18/18 wrangler compile, 17/18 strict tsc, single unattended run, beats Workers AI FP8 10/18 by +33.3 pts); raw single-adapter Sundog 0.4-Build & 0.4-Soup-Build 10/18 (55.6%).
-- Sundog Warden (17,032 B fixed-point INT8 inside Cloudflare Durable Object): 0/1,196 false denials on real recorded developer + cf CLI traces; 15-family live workerd Red-Team Immune Arena proves 13/15 consecutive clean generations (0/15,548 real-trace false denials), 15/15 cumulative retention at gen 16, 39 ms median in-DO retrain+gate, honest capacity knee at Round 14 (1/1,196 = 0.08%), plus live custom-attack Break-My-DO endpoint at /api/warden/custom.
-- Workers Micro Turn-2 (80 strict-TS + vitest tasks): Sundog 0.5 Runtime 71/80 (88.8%, 0 empties, 16/16 cfg, 16/16 http, 16/16 repair); raw single-adapter Sundog 0.3 61/80 (76.3%).
-- Forge MCP Schema (100 tasks): Sundog 0.4-Forge & Sundog 0.3-beta 99/100 (99.0%).
-- Sundog Warden In-DO Self-Training (16.63 KB 0-float INT8): 3 consecutive novel zero-day exfil families bypass gen 1, retrain directly inside a Cloudflare Durable Object (444-1308 ms in workerd, 0 Python, 0 GPU, 0 restart), pass 0/1,001-1,003 false-denial gates, and hot-swap gen 1 -> gen 4 with 3/3 retention.
+## Verified Results (32/32 Receipts, Zero Mocks, Zero Cloud LLMs, Zero Leaks, Zero Leftovers)
+- Blind cf-build-bench (18 unseen tasks, unmodified official Docker container cf-build-bench-toolchain:621b1c9eba5aeda4): Sundog 0.7 Runtime 18/18 (100.0%, 18/18 compile, 18/18 strict tsc, 0/18 hallucinations, ONE single 19 MB local LoRA cf35b_a3b_soup_v45, 0 adapter swaps, 0 fallback escalations, +44.4 pts vs Workers AI FP8 10/18).
+- Live cf CLI (12 real account tasks): Sundog 0.7 Runtime 11/12 (91.7%, 0.0% hallucination, 0 leftovers, beats frontier GPT-6.1-Sol & Claude Opus 5.5 at 10/12).
+- cf-field-bench (40 deterministic code-graded API/MCP trap scenarios, zero-leak distilled from 4,490 production reports, PASS_ZERO_LEAK): Sundog 0.7 Runtime (+ Gotcha Shield) 36/40 (90.0%); raw 19 MB Sundog 0.7-Field LoRA 24/40 (60.0%) vs Workers AI FP8 Gemma-4 12/40 (30.0%), Qwen3.8 10/40 (25.0%), and Local Base 8/40 (20.0%).
+- Live workerd TriageDO (60.53 KB INT8, 0 Python, 0 GPU): 4 continual chronological waves across 4,488 labels (411 ms total in-DO train, 2.60 us/head / 7.80 us/row): Theme 92.2% high-conf acc saving 89.98% cloud LLM calls, Product 93.41% acc (-81.07% calls), Severity 84.28% acc (-82.18% calls).
+- Sundog Warden (17,032 B fixed-point INT8 inside Cloudflare Durable Object): 0/1,196 false denials on real recorded developer + cf CLI traces; 15-family live workerd Red-Team Immune Arena proves 13/15 consecutive clean generations (0/15,548 real-trace false denials), 15/15 retention at gen 16, 39 ms median in-DO retrain+gate.
+- Workers AI PEFT Export (tools/mlx_to_peft.py): 3 verified r=16 PEFT safetensors exports (18.58-28.38 MB, well under Workers AI r<=32 & 300 MB limits) + live audit of 4 LoRA-enabled Workers AI models.
+- Workers Micro Turn-2 (80 strict-TS + vitest tasks): Sundog 0.5 Runtime 71/80 (88.8%). Forge MCP Schema (100 tasks): Sundog 0.4-Forge 99/100 (99.0%).

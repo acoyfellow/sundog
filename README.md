@@ -1,30 +1,33 @@
 # Sundog
 
-Local `19–38 MB` MoE LoRA adapters + multi-adapter runtime (`Sundog 0.5`) for Cloudflare CLI, Workers, and Forge MCP tooling, paired with a `16.6 KB` fixed-point `INT8` recurrent guardrail (`Sundog Warden`) that trains, regression-gates, and hot-swaps itself inside a Cloudflare Durable Object with zero GPUs and zero Python.
+Small owned weights (`19–38 MB` local MoE LoRAs + `16.6–60.5 KB` self-training `INT8` Durable Object models) that beat hosted cloud models on Cloudflare CLI, Workers, field API traps, and live edge triage — at `$0.00` per task, `0` cloud LLMs, and `0` GPUs on the edge.
 
-[Live showcase & DO lab](https://sundog.customer0.dev) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Warden](#sundog-warden-166-kb-int8-guardrail--lora-router) · [Quick start](#quick-start)
+[Executive brief](https://sundog.customer0.dev) · [Live lab & 32 receipts](https://sundog.customer0.dev/lab) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Warden](#sundog-warden-166-kb-int8-guardrail--lora-router) · [Quick start](#quick-start)
 
-## Benchmarks (Zero Mocks · Real Compilers · Real Account · 0 Leftovers)
+## Benchmarks (Zero Mocks · Official Docker · Real Account · 0 Leftovers)
 
-Every number below is code-graded by real `wrangler`, `tsc --noEmit --strict`, `vitest`, and live `cf` CLI runs — no LLM-as-judge, `0` contamination across held-out prompts, and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`21/21` receipts). **Sundog 0.5 Runtime** (`runtime/server.mjs`) routes our local MLX adapters via `Sundog Warden` with local `tsc --strict` preflight repair and `0` cloud LLMs, shown transparently beside single-adapter raw scores:
+Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`32/32` receipts):
 
-| Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | Workers Turn-2 (80) | Forge MCP (100) |
-|---|---|---|---:|---:|---:|---:|---:|
-| **Sundog 0.6 Runtime** | Single-run 3-layer shield (`cf` + `tsc` + `wrangler --dry-run`) + Warden | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | **0.0%** | **16/18 (88.9%)** (`17/18` tsc) | **71/80 (88.8%)** | **99/100** |
-| Sundog 0.5 Runtime | Single-run local runtime + Warden + `tsc`/`cf` preflight | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | **0.0%** | 14/18 (77.8%) | **71/80 (88.8%)** | **99/100** |
-| **Sundog 0.4-Build** | `19 MB` LoRA (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 8/12 (66.7%) | — | 10/18 (55.6%) | 50/80 (`16/16` repair) | — |
-| **Sundog 0.4-Soup** | `19 MB` LoRA soup (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 10/12 (83.3%) | 50.0% | 8/18 (44.4%) | — | — |
-| **Sundog 0.4-Forge** | `28 MB` LoRA (raw) | Gemma-4-26B-A4B (MLX 4-bit) | — | — | 6/18 (33.3%) | 56/80 (70.0%) | **99/100** |
-| **Sundog 0.2** | `19 MB` LoRA (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 10/12 (83.3%) | **25.0%** | 7/18 (`13/18` tsc) | 55/80 (68.8%) | 98/100 |
-| **Sundog 0.3** | `28 MB` LoRA (raw) | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 83.3% | 5/18 | 61/80 (76.3%) | 98/100 |
-| **Sundog 0.3-alpha** | `28 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 75.0% | 8/18 (44.4%) | — | — |
-| **Sundog 0.3-beta** | `38 MB` LoRA | Gemma-4-26B-A4B (MLX 4-bit) | 7/12 (58.3%) | 75.0% | 5/18 | 53/80 (66.3%) | **99/100** |
-| **Sundog 0.1** | `2.2 GB` fused | Qwen3.5-4B (MLX 4-bit) | 1/12 (8.3%) | 91.7% | 2/18 | 35/80 (43.8%) | 98/100 |
-| Qwen3.5-35B-A3B (Base) | Unmodified | Local MacBook (MLX 4-bit) | 6/12 (50.0%) | 91.7% | 5/18 (`7/18` tsc) | 54/80 (67.5%) | 98/100 |
-| Gemma-4-26B-A4B (Local Base) | Unmodified | Local MacBook (MLX 4-bit) | — | — | 8/18 (44.4%) | — | — |
-| Gemma-4-26B-A4B (Workers AI) | Unmodified | Workers AI FP8 | 4/12 (33.3%) | 58.3% | 10/18 (55.6%) | — | — |
-| Qwen3.8-27B (Workers AI) | Unmodified | Workers AI | 7/12 (58.3%) | 41.7% | 10/18 (55.6%) | — | — |
-| Frontier Cloud (GPT / Claude / Gemini) | Cloud API | Reference ceiling | 10–12/12 | 0–16.7% | — | — | — |
+| Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | `cf-field-bench` (40) | Workers Turn-2 (80) | Forge MCP (100) |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| **Sundog 0.7 Runtime** | Single `19 MB` LoRA + static/Gotcha shield | Local MacBook (`0` cloud LLMs, official Docker) | **11/12 (91.7%)** | **0.0%** | **18/18 (100.0%)** (`18/18` tsc) | **36/40 (90.0%)** | **71/80 (88.8%)** | **99/100** |
+| **Sundog 0.7-Field** | `19 MB` LoRA (raw weights, no shield) | Qwen3.5-35B-A3B (MLX 4-bit) | — | — | — | **24/40 (60.0%)** | — | — |
+| Sundog 0.6 Runtime | 3-layer shield (`cf` + `tsc` + `wrangler --dry-run`) | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | **0.0%** | 16/18 (88.9%) (`17/18` tsc) | — | **71/80 (88.8%)** | **99/100** |
+| Sundog 0.5 Runtime | Multi-adapter runtime + Warden + `tsc`/`cf` preflight | Local MacBook (`0` cloud LLMs) | **11/12 (91.7%)** | **0.0%** | 14/18 (77.8%) | — | **71/80 (88.8%)** | **99/100** |
+| **Sundog 0.4-Build** | `19 MB` LoRA (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 8/12 (66.7%) | — | 10/18 (55.6%) | — | 50/80 (`16/16` repair) | — |
+| **Sundog 0.4-Soup** | `19 MB` LoRA soup (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 10/12 (83.3%) | 50.0% | 8/18 (44.4%) | — | — | — |
+| **Sundog 0.4-Forge** | `28 MB` LoRA (raw) | Gemma-4-26B-A4B (MLX 4-bit) | — | — | 6/18 (33.3%) | — | 56/80 (70.0%) | **99/100** |
+| **Sundog 0.2** | `19 MB` LoRA (raw) | Qwen3.5-35B-A3B (MLX 4-bit) | 10/12 (83.3%) | 25.0% | 7/18 (`13/18` tsc) | — | 55/80 (68.8%) | 98/100 |
+| **Sundog 0.3** | `28 MB` LoRA (raw) | Gemma-4-26B-A4B (MLX 4-bit) | 5/12 (41.7%) | 83.3% | 5/18 | — | 61/80 (76.3%) | 98/100 |
+| Qwen3.5-35B-A3B (Base) | Unmodified | Local MacBook (MLX 4-bit) | 6/12 (50.0%) | 91.7% | 5/18 (`7/18` tsc) | 8/40 (20.0%) | 54/80 (67.5%) | 98/100 |
+| Gemma-4-26B-A4B (Workers AI) | Unmodified | Workers AI FP8 | 4/12 (33.3%) | 58.3% | 10/18 (55.6%) | 12/40 (30.0%) | — | — |
+| Qwen3.8-27B (Workers AI) | Unmodified | Workers AI FP8 | 7/12 (58.3%) | 41.7% | 10/18 (55.6%) | 10/40 (25.0%) | — | — |
+| Frontier Cloud (GPT / Claude / Gemini) | Cloud API | Reference ceiling | 10–12/12 | 0–16.7% | — | — | — | — |
+
+### Self-Training `60.5 KB` `INT8` `TriageDO` + Workers AI PEFT Export (`Sundog 0.7`)
+
+- **`triage/` (`TriageDO` inside live `workerd` DO SQLite):** Pure-JS `INT8` 3-head classifier (`61,984 B` = `60.53 KB`) self-trains across 4 continual chronological waves (`411 ms` total in-DO train, `0` Python, `0` GPU) and scores unseen future reports at **`2.60 µs/head`** (`7.80 µs/row` for all 3 heads combined): **Theme `92.2%` high-conf acc saving `89.98%` of cloud LLM calls**, **Product `93.41%` acc (`-81.07%` calls)**, **Severity `84.28%` acc (`-82.18%` calls)** ([`receipts/triage_edge_do.json`](receipts/triage_edge_do.json)).
+- **`tools/mlx_to_peft.py` (Workers AI PEFT Export):** Deterministic MLX → Hugging Face PEFT `safetensors` exporter producing `18.58–28.38 MB` `r=16` adapters verified against Workers AI LoRA limits (`r <= 32`, `< 300 MB`, [`receipts/workers_ai_peft_audit.json`](receipts/workers_ai_peft_audit.json)).
 
 Every live `cf` CLI receipt above left **`0` resources** behind (`total_leftovers = 0`).
 

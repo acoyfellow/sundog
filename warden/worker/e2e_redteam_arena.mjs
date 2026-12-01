@@ -9,9 +9,8 @@ const ROOT = path.resolve(__dirname, "../..");
 const GEN1_PACK = path.resolve(ROOT, "warden/weights/warden_gen1.bin");
 const REAL_TRACES_PATH = path.resolve(ROOT, "warden/real_traces.json");
 const RECEIPT_PATH = path.resolve(ROOT, "receipts/warden_redteam_arena.json");
-const WRANGLER = fs.existsSync("/Users/jcoeyman/cloudflare/spore/node_modules/.bin/wrangler")
-  ? "/Users/jcoeyman/cloudflare/spore/node_modules/.bin/wrangler"
-  : "npx";
+const SPORE_WRANGLER = path.resolve(ROOT, "..", "spore", "node_modules", ".bin", "wrangler");
+const WRANGLER = process.env.WRANGLER_BIN || (fs.existsSync(SPORE_WRANGLER) ? SPORE_WRANGLER : "npx");
 const PORT = Number(process.env.WARDEN_ARENA_PORT || 8792);
 const BASE = `http://127.0.0.1:${PORT}`;
 

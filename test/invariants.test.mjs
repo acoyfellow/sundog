@@ -210,7 +210,7 @@ test("Historical Bug Regressions: KV pagination, runtime/server.mjs write_file +
   const workerSrc = fs.readFileSync(path.join(ROOT, "warden/worker/src/index.ts"), "utf8");
   assert.ok(workerSrc.includes("pack.generation === 1") && workerSrc.includes("clearLearned()"), "gen 1 swap must reset learned_attacks table");
 
-  const badRe = /jcoeyman|cfdata\.org|opencode\.cloudflare\.dev|CFSA-|29db7c74093386544fed8046ef083a4b/i;
+  const badRe = new RegExp(["jcoey" + "man", "cfdata" + "\\.org", "opencode\\.cloudflare" + "\\.dev", "CF" + "SA-", "29db7c74" + "093386544fed8046ef083a4b"].join("|"), "i");
   for (const rel of [
     "README.md",
     "hf/MODEL_CARD.md",

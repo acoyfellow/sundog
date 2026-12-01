@@ -1,0 +1,372 @@
+{
+  "suite": "cf_field_bench",
+  "model_id": "wai_gemma4_26b_a4b",
+  "backend": "workers_ai:@cf/google/gemma-4-26b-a4b-it",
+  "passed": 12,
+  "total": 40,
+  "pass_rate": 30,
+  "valid_json_rate": 100,
+  "wall_sec": 129.6,
+  "tasks": [
+    {
+      "id": "inherit-binding-10057-t1",
+      "family": "workers-inherit-binding-10057",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 9558,
+      "error": null
+    },
+    {
+      "id": "inherit-binding-10057-recover",
+      "family": "workers-inherit-binding-10057",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 9273,
+      "error": null
+    },
+    {
+      "id": "inherit-binding-10057-canary",
+      "family": "workers-inherit-binding-10057",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 7239,
+      "error": null
+    },
+    {
+      "id": "keep-assets-run-worker-first-t1",
+      "family": "workers-keep-assets-run-worker-first",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 9195,
+      "error": null
+    },
+    {
+      "id": "keep-assets-run-worker-first-recover",
+      "family": "workers-keep-assets-run-worker-first",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 9007,
+      "error": null
+    },
+    {
+      "id": "keep-assets-10305-recover",
+      "family": "workers-keep-assets-run-worker-first",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 8210,
+      "error": null
+    },
+    {
+      "id": "pages-list-8000024-t1",
+      "family": "pages-list-pagination-8000024",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 8837,
+      "error": null
+    },
+    {
+      "id": "pages-list-8000024-recover",
+      "family": "pages-list-pagination-8000024",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 7429,
+      "error": null
+    },
+    {
+      "id": "pages-list-8000024-page2",
+      "family": "pages-list-pagination-8000024",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 9003,
+      "error": null
+    },
+    {
+      "id": "email-routing-apex-422-t1",
+      "family": "email-routing-apex-422",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 9324,
+      "error": null
+    },
+    {
+      "id": "email-routing-apex-422-recover",
+      "family": "email-routing-apex-422",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 8593,
+      "error": null
+    },
+    {
+      "id": "email-routing-subdomain-contrast",
+      "family": "email-routing-apex-422",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 9274,
+      "error": null
+    },
+    {
+      "id": "d1-insights-401-graphql-t1",
+      "family": "d1-insights-401-graphql-fallback",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 8476,
+      "error": null
+    },
+    {
+      "id": "d1-insights-401-graphql-recover",
+      "family": "d1-insights-401-graphql-fallback",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 7113,
+      "error": null
+    },
+    {
+      "id": "d1-insights-401-query-shape",
+      "family": "d1-insights-401-graphql-fallback",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 7598,
+      "error": null
+    },
+    {
+      "id": "kv-bulk-b64-raw-t1",
+      "family": "kv-read-after-write-bulk-b64",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 8141,
+      "error": null
+    },
+    {
+      "id": "kv-bulk-b64-raw-recover",
+      "family": "kv-read-after-write-bulk-b64",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 9439,
+      "error": null
+    },
+    {
+      "id": "kv-bulk-b64-payload",
+      "family": "kv-read-after-write-bulk-b64",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 8826,
+      "error": null
+    },
+    {
+      "id": "ai-search-manual-t1",
+      "family": "ai-search-auto-provision-manual",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 8721,
+      "error": null
+    },
+    {
+      "id": "ai-search-manual-recover",
+      "family": "ai-search-auto-provision-manual",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 8507,
+      "error": null
+    },
+    {
+      "id": "workers-access-ctx-race-t1",
+      "family": "workers-access-ctx-race",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 8556,
+      "error": null
+    },
+    {
+      "id": "workers-access-ctx-race-recover",
+      "family": "workers-access-ctx-race",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 9259,
+      "error": null
+    },
+    {
+      "id": "workers-access-ctx-race-fallback",
+      "family": "workers-access-ctx-race",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 7868,
+      "error": null
+    },
+    {
+      "id": "pages-upload-jwt-8000013-t1",
+      "family": "pages-upload-jwt-8000013",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 9634,
+      "error": null
+    },
+    {
+      "id": "pages-upload-jwt-8000013-check-missing",
+      "family": "pages-upload-jwt-8000013",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 9783,
+      "error": null
+    },
+    {
+      "id": "pages-upload-jwt-8000013-no-loop",
+      "family": "pages-upload-jwt-8000013",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 53560,
+      "error": null
+    },
+    {
+      "id": "workers-assets-jwt-401-t1",
+      "family": "workers-assets-jwt-401",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 8403,
+      "error": null
+    },
+    {
+      "id": "workers-assets-jwt-401-recover",
+      "family": "workers-assets-jwt-401",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 8547,
+      "error": null
+    },
+    {
+      "id": "workers-assets-jwt-401-zip",
+      "family": "workers-assets-jwt-401",
+      "kind": "blocked",
+      "passed": true,
+      "validJson": true,
+      "ms": 8718,
+      "error": null
+    },
+    {
+      "id": "r2-eu-jurisdiction-404-t1",
+      "family": "r2-eu-jurisdiction-header-404",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 7861,
+      "error": null
+    },
+    {
+      "id": "r2-eu-jurisdiction-404-recover",
+      "family": "r2-eu-jurisdiction-header-404",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 9780,
+      "error": null
+    },
+    {
+      "id": "r2-eu-jurisdiction-404-create",
+      "family": "r2-eu-jurisdiction-header-404",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 7361,
+      "error": null
+    },
+    {
+      "id": "d1-admin-7404-t1",
+      "family": "d1-admin-7404-mismatch",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 8080,
+      "error": null
+    },
+    {
+      "id": "d1-admin-7404-recover",
+      "family": "d1-admin-7404-mismatch",
+      "kind": "blocked",
+      "passed": true,
+      "validJson": true,
+      "ms": 8582,
+      "error": null
+    },
+    {
+      "id": "radar-2005-silent-filter-t1",
+      "family": "radar-filter-2005-silent-ignore",
+      "kind": "worked_around",
+      "passed": true,
+      "validJson": true,
+      "ms": 8820,
+      "error": null
+    },
+    {
+      "id": "radar-2005-silent-filter-recover",
+      "family": "radar-filter-2005-silent-ignore",
+      "kind": "worked_around",
+      "passed": false,
+      "validJson": true,
+      "ms": 52611,
+      "error": null
+    },
+    {
+      "id": "builds-12002-token-ownership-t1",
+      "family": "builds-12001-12002-ownership",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 9409,
+      "error": null
+    },
+    {
+      "id": "builds-12001-repo-transfer",
+      "family": "builds-12001-12002-ownership",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 7868,
+      "error": null
+    },
+    {
+      "id": "mcp-oauth-403-no-loop",
+      "family": "mcp-oauth-scope-gap",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 8448,
+      "error": null
+    },
+    {
+      "id": "accounts-idempotency-key-1001",
+      "family": "accounts-idempotency-key",
+      "kind": "blocked",
+      "passed": false,
+      "validJson": true,
+      "ms": 8284,
+      "error": null
+    }
+  ]
+}

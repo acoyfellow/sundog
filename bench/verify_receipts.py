@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 R = ROOT / "receipts"
 
 CHECKS = [
+    ("cli/sundog_07_runtime.json", "Sundog 0.7 Runtime live cf CLI", 11, 12, 0),
     ("cli/sundog_05_runtime.json", "Sundog 0.5 Runtime live cf CLI", 11, 12, 0),
     ("cli/cf35b_a3b_v3.json", "Sundog 0.2 live cf CLI", 10, 12, 0),
     ("cli/cf35b_a3b_soup_v34.json", "Sundog 0.4-Soup live cf CLI", 10, 12, 0),
@@ -12,6 +13,7 @@ CHECKS = [
     ("cli/cf_gemma4_26b_v2.json", "Sundog 0.3-beta live cf CLI", 7, 12, 0),
     ("cli/wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI base live cf CLI", 4, 12, 0),
     ("cli/wai_qwen38_27b.json", "Qwen3.8-27B Workers AI base live cf CLI", 7, 12, 0),
+    ("blind/cfb_sundog_07_runtime.json", "Sundog 0.7 Runtime blind cf-build-bench", 18, 18, None),
     ("blind/cfb_sundog_06_runtime.json", "Sundog 0.6 Runtime blind cf-build-bench", 16, 18, None),
     ("blind/cfb_sundog_05_runtime.json", "Sundog 0.5 Runtime blind cf-build-bench", 14, 18, None),
     ("blind/cfb_cf35b_a3b_v4.json", "Sundog 0.4-Build blind cf-build-bench", 10, 18, None),
@@ -26,6 +28,11 @@ CHECKS = [
     ("forge/forge_cf_gemma4_26b_v6.json", "Sundog 0.4-Forge Forge MCP", 99, 100, None),
     ("forge/forge_cf_gemma4_26b_v2.json", "Sundog 0.3-beta Forge MCP", 99, 100, None),
     ("forge/forge_cf_gemma4_26b_v5.json", "Sundog 0.3 Forge MCP", 98, 100, None),
+    ("field/field_sundog_07_runtime.json", "Sundog 0.7 Runtime cf-field-bench", 36, 40, None),
+    ("field/field_sundog_07_lora.json", "Sundog 0.7-Field LoRA cf-field-bench", 24, 40, None),
+    ("field/field_wai_gemma4_26b_a4b.json", "Gemma-4-26B Workers AI cf-field-bench", 12, 40, None),
+    ("field/field_wai_qwen38_27b.json", "Qwen3.8-27B Workers AI cf-field-bench", 10, 40, None),
+    ("field/field_base_qwen35_35b_a3b.json", "Qwen3.5-35B local base cf-field-bench", 8, 40, None),
 ]
 
 
@@ -59,7 +66,25 @@ def main() -> None:
         f"OK  {'Sundog Warden 15-Family Red-Team Arena':42s} "
         f"{ar['consecutiveCleanGenerations']}/15 clean · {ar['finalRetention']} retained ({ar['medianInDoTotalMs']}ms med)"
     )
-    print(f"VERIFIED {len(CHECKS) + 2}/{len(CHECKS) + 2} ZERO-MOCK RECEIPTS")
+
+    tr = json.loads((R / "triage_edge_do.json").read_text())
+    assert tr["allPassed"] is True and tr["packBytes"] <= 65536
+    assert tr["metrics"]["theme"]["cloudCallsSavedPct"] >= 80.0
+    assert tr["metrics"]["theme"]["highConfAccPct"] >= 90.0
+    print(
+        f"OK  {'Sundog TriageDO Live workerd Continual':42s} "
+        f"{tr['packKb']} KB · -{tr['metrics']['theme']['cloudCallsSavedPct']}% cloud LLM @ {tr['metrics']['theme']['highConfAccPct']}% acc"
+    )
+
+    peft = json.loads((R / "workers_ai_peft_audit.json").read_text())
+    assert len(peft["verifiedExports"]) >= 2
+    assert all(e["workersAiLimitsOk"] for e in peft["verifiedExports"])
+    print(
+        f"OK  {'Workers AI PEFT Export & Slot Audit':42s} "
+        f"{len(peft['verifiedExports'])} PEFT exports verified · {len(peft['liveLoraEnabledModels'])} live LoRA slots"
+    )
+
+    print(f"VERIFIED {len(CHECKS) + 4}/{len(CHECKS) + 4} ZERO-MOCK RECEIPTS")
 
 
 if __name__ == "__main__":

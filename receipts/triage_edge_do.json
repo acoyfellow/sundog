@@ -1,0 +1,67 @@
+{
+  "suite": "triage_edge_do",
+  "mode": "real_chronological_quarantined",
+  "totalRows": 4488,
+  "trainRows": 3590,
+  "testRowsFuture": 898,
+  "continualWaves": 4,
+  "finalGeneration": 5,
+  "packBytes": 61984,
+  "packKb": 60.53,
+  "inDoTotalTrainMs": 411,
+  "inDoPredictTotalMs": 7,
+  "avgInferUsPerRow": 7.8,
+  "avgInferUsPerHead": 2.6,
+  "edgeHttpWallMs": 78,
+  "metrics": {
+    "theme": {
+      "allAccPct": 88.08,
+      "highConfCoveragePct": 89.98,
+      "highConfAccPct": 92.2,
+      "cloudCallsSavedPct": 89.98
+    },
+    "product": {
+      "allAccPct": 84.97,
+      "highConfCoveragePct": 81.07,
+      "highConfAccPct": 93.41,
+      "cloudCallsSavedPct": 81.07
+    },
+    "severity": {
+      "allAccPct": 78.95,
+      "highConfCoveragePct": 82.18,
+      "highConfAccPct": 84.28,
+      "cloudCallsSavedPct": 82.18
+    }
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "generation": 2,
+      "batchRows": 897,
+      "inDoTrainMs": 121,
+      "packBytes": 61983
+    },
+    {
+      "wave": 2,
+      "generation": 3,
+      "batchRows": 897,
+      "inDoTrainMs": 94,
+      "packBytes": 61981
+    },
+    {
+      "wave": 3,
+      "generation": 4,
+      "batchRows": 897,
+      "inDoTrainMs": 108,
+      "packBytes": 61982
+    },
+    {
+      "wave": 4,
+      "generation": 5,
+      "batchRows": 899,
+      "inDoTrainMs": 88,
+      "packBytes": 61984
+    }
+  ],
+  "allPassed": true
+}

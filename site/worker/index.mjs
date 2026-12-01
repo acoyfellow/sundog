@@ -201,6 +201,11 @@ export default {
       inner.pathname = url.pathname.slice("/api/warden".length) || "/status";
       return stub.fetch(new Request(inner.toString(), request));
     }
+    if (url.pathname === "/lab" || url.pathname === "/lab/") {
+      const indexUrl = new URL(request.url);
+      indexUrl.pathname = "/";
+      return env.ASSETS.fetch(new Request(indexUrl.toString(), request));
+    }
     return env.ASSETS.fetch(request);
   },
 };

@@ -1,0 +1,20 @@
+{
+  "name": "sundog-triage-do",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TRIAGE",
+        "class_name": "TriageDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["TriageDO"]
+    }
+  ]
+}

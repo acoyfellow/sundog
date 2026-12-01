@@ -3,6 +3,8 @@ import { Effect, Schema } from "effect"
 import {
   BenchmarksData,
   DropinTab,
+  FieldFilter,
+  FieldKnowledgeData,
   MatrixTab,
   SnippetsData,
   SuiteTab,
@@ -11,11 +13,16 @@ import {
 } from "./domain"
 
 export const ShowcaseMessage = UiSchema.TaggedEnum({
-  LoadedData: { benchmarks: BenchmarksData, snippets: SnippetsData },
+  LoadedData: {
+    benchmarks: BenchmarksData,
+    snippets: SnippetsData,
+    fieldKnowledge: Schema.NullOr(FieldKnowledgeData)
+  },
   FailedLoad: { error: Schema.String },
   SelectedSuite: { suite: SuiteTab },
   SelectedMatrix: { matrix: MatrixTab },
   SelectedDropin: { dropin: DropinTab },
+  SelectedFieldFilter: { filter: FieldFilter },
   RequestedCopy: { text: Schema.String },
   CopiedSnippet: {},
   ResetCopyBadge: {},
@@ -42,6 +49,7 @@ export type ShowcaseMessage = typeof ShowcaseMessage.Type
 
 const decodeBenchmarks = Schema.decodeUnknownSync(BenchmarksData)
 const decodeSnippets = Schema.decodeUnknownSync(SnippetsData)
+const decodeFieldKnowledge = Schema.decodeUnknownSync(FieldKnowledgeData)
 
 export class LoadSiteData extends Command.Service<LoadSiteData>()(
   "cf-local/LoadSiteData",
@@ -53,16 +61,22 @@ export class LoadSiteData extends Command.Service<LoadSiteData>()(
   static readonly layer = this.toLayer(() =>
     Effect.tryPromise({
       try: async () => {
-        const [bRes, sRes] = await Promise.all([
+        const [bRes, sRes, fRes] = await Promise.all([
           fetch("./benchmarks.json", { cache: "no-store" }),
-          fetch("./snippets.json", { cache: "no-store" })
+          fetch("./snippets.json", { cache: "no-store" }),
+          fetch("./field_knowledge.json", { cache: "no-store" }).catch(() => null)
         ])
         if (!bRes.ok) throw new Error(`benchmarks.json HTTP ${bRes.status}`)
         if (!sRes.ok) throw new Error(`snippets.json HTTP ${sRes.status}`)
         const [bJson, sJson] = await Promise.all([bRes.json(), sRes.json()])
+        let fieldKnowledge: FieldKnowledgeData | null = null
+        if (fRes && fRes.ok) {
+          fieldKnowledge = decodeFieldKnowledge(await fRes.json())
+        }
         return ShowcaseMessage.LoadedData({
           benchmarks: decodeBenchmarks(bJson),
-          snippets: decodeSnippets(sJson)
+          snippets: decodeSnippets(sJson),
+          fieldKnowledge
         })
       },
       catch: (e) => (e instanceof Error ? e.message : String(e))

@@ -5,7 +5,8 @@ models/
 adapters/
 node_modules/
 site/dist/
-warden/worker/.wrangler/
+.wrangler/
+**/.wrangler/
 warden/worker/node_modules/
 __pycache__/
 *.pyc

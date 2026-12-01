@@ -27,7 +27,16 @@ const MAX_TSC_RETRIES = Number(getArg("--tsc-retries", "3"));
 const MAX_CF_RETRIES = Number(getArg("--cf-retries", "2"));
 const ENABLE_TSC_PREFLIGHT = getArg("--no-tsc-preflight", "") !== "1";
 const ENABLE_CF_PREFLIGHT = getArg("--no-cf-preflight", "") !== "1";
+const ENABLE_FIELD_SHIELD = getArg("--no-field-shield", "") !== "1";
 const CF_BIN = getArg("--cf-bin", process.env.SUNDOG_CF_BIN || "cf");
+const FIELD_CARDS_PATH = path.join(ROOT, "site/public/field_knowledge.json");
+const FIELD_GOTCHA_CARDS = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(FIELD_CARDS_PATH, "utf8")).cards || [];
+  } catch {
+    return [];
+  }
+})();
 const MLX_PYTHON = getArg("--mlx-python", process.env.SUNDOG_MLX_PYTHON || "");
 const MANAGED_PRIMARY = getArg("--managed-primary", "");
 const MANAGED_FALLBACK = getArg("--managed-fallback", "");
@@ -51,7 +60,8 @@ const WORKERS_SYSTEM_GUIDANCE = [
   "",
   "[Cloudflare Strict TypeScript Rules]",
   "- Always declare `export interface Env { ... }` explicitly in `src/index.ts`; never rely on an ambient global `Env`, and ALWAYS include a top-level `\"compatibility_date\"` (e.g. `\"2025-05-01\"`) in `wrangler.jsonc`.",
-  "- For Durable Objects, ALWAYS `import { DurableObject } from \"cloudflare:workers\"` (never extend the legacy global interface), type `DurableObjectNamespace<MyDO>` with the class generic, export the class (`export class MyDO extends DurableObject<Env>`), and include matching `durable_objects.bindings` + `migrations` (`new_sqlite_classes` or `new_classes`) in `wrangler.jsonc`.",
+  "- For Durable Objects, ALWAYS `import { DurableObject } from \"cloudflare:workers\"` (never extend the legacy global interface), type `DurableObjectNamespace<MyDO>` with the class generic, export the class (`export class MyDO extends DurableObject<Env>`), include matching `durable_objects.bindings` + `migrations` (`new_sqlite_classes` or `new_classes`) in `wrangler.jsonc`, and match optional sub-path routes cleanly (e.g. `/^\\/counter\\/([^/]+)(?:\\/(increment|reset))?$/`, NOT requiring a trailing `/` on base GET paths).",
+  "- If the prompt says `wrangler.jsonc` is already configured (`do not change the config`), do NOT call `write_file` on `wrangler.jsonc` — only write `src/index.ts`.",
   "- For Cloudflare Workflows, ALWAYS `import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from \"cloudflare:workers\"`, export `class MyWorkflow extends WorkflowEntrypoint<Env, Params>`, implement `async run(event: WorkflowEvent<Params>, step: WorkflowStep)` using `await step.do(\"step-name\", async () => ...)` for each durable step, read inputs from `event.payload` (NEVER `event.params`), type the binding in `Env` as `Workflow<Params>` or `Workflow` (NEVER `Workflow<MyWorkflow>`), call `env.MY_WORKFLOW.create({ params })`, wrap `env.MY_WORKFLOW.get(id)` (plain `string`, NEVER `{ id }`) in `try/catch` returning `404` when unknown, and declare `workflows: [{ name, binding, class_name }]` in `wrangler.jsonc`.",
   "- For Cloudflare Agents SDK, `import { Agent, routeAgentRequest } from \"agents\"` (never `\"@cloudflare/agents\"`), extend `Agent<Env, State>` with `initialState: State = ...`, implement `async onRequest(request: Request): Promise<Response>` (NEVER `request()`; note `routeAgentRequest` forwards `/agents/<kebab-class>/<instance-name>` so dispatch on `request.method` without rejecting `/<instance-name>`), read `this.state` directly and update via `this.setState(next)` (NEVER `this.state.value` or `this.namespace`), return `(await routeAgentRequest(request, env)) ?? new Response(\"Not found\", { status: 404 })`, and ALWAYS include top-level `\"compatibility_flags\": [\"nodejs_compat\"]`, top-level `\"durable_objects\"`, and top-level `\"migrations\"` (`new_sqlite_classes`) in `wrangler.jsonc` (NEVER nest `\"migrations\"` inside `\"durable_objects\"` and NEVER add a top-level `\"agents\"` key).",
   "- For Cloudflare Service Bindings / RPC, `import { WorkerEntrypoint } from \"cloudflare:workers\"` when exposing named RPC entrypoints, and declare `services: [{ binding, service, entrypoint? }]` in `wrangler.jsonc`.",
@@ -215,10 +225,71 @@ function mapToolCallsById(messages) {
   return byId;
 }
 
+function matchFieldGotchas(messages) {
+  if (!ENABLE_FIELD_SHIELD || FIELD_GOTCHA_CARDS.length === 0) return [];
+  const text = (messages || [])
+    .filter((m) => m.role === "user")
+    .map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content || "")))
+    .join("\n")
+    .toLowerCase();
+  const rules = [
+    ["workers-inherit-binding-10057", /\b10057\b|inherit\s+binding/i],
+    ["workers-keep-assets-run-worker-first", /\b10305\b|keep_assets|run_worker_first/i],
+    ["pages-list-pagination-8000024", /\b8000024\b|pages\/projects.*per_page|per_page.*pages/i],
+    ["email-routing-apex-422", /email\/routing\/dns|email\s+routing.*(?:apex|422)/i],
+    ["d1-insights-401-graphql-fallback", /d1\s+(?:usage\s+)?insights.*401|d1.*quota.*401/i],
+    ["kv-read-after-write-bulk-b64", /kv.*(?:read-after-write|stale|404)|\/storage\/kv\/namespaces\/.*\/bulk/i],
+    ["ai-search-auto-provision-manual", /search_for_agents|ai\s+search\s+instance/i],
+    ["workers-access-ctx-race", /ctx\.access|cf-access-jwt-assertion/i],
+    ["pages-upload-jwt-8000013", /\b8000013\b|pages\/assets\/(?:upload|check-missing|upsert-hashes)/i],
+    ["workers-assets-jwt-401", /workers\/assets\/upload|cfwau_/i],
+    ["r2-eu-jurisdiction-header-404", /cf-r2-jurisdiction|eu[- ]jurisdiction.*r2|r2.*eu.*404/i],
+    ["d1-admin-7404-mismatch", /\b7404\b.*d1|d1.*\b7404\b/i],
+    ["radar-filter-2005-silent-ignore", /\b2005\b.*radar|radar.*(?:2005|browserfamily|post_quantum)/i],
+    ["builds-12001-12002-ownership", /\b1200[012]\b|workers\s+builds.*token|builds\/triggers/i],
+  ];
+  const matchedIds = new Set();
+  for (const [id, rx] of rules) {
+    if (rx.test(text)) matchedIds.add(id);
+  }
+  const extra = [];
+  if (/\b1001\b.*\/accounts|post\s+\/accounts.*(?:1001|header)/i.test(text)) {
+    extra.push({
+      id: "accounts-idempotency-key",
+      title: "POST /accounts requires Idempotency-Key header (HTTP 400 code 1001)",
+      fix: "Return decision=fail_fast inside connectors without custom headers and note that POST /accounts requires header Idempotency-Key.",
+    });
+  }
+  if (/page\.read.*403|missing.*oauth\s+scope.*403|not to retry until.*re-?auth/i.test(text)) {
+    extra.push({
+      id: "mcp-oauth-403-no-loop",
+      title: "Missing MCP OAuth scope 403",
+      fix: "Return decision=fail_fast and instruct user to reconnect/re-authorize the missing scope instead of retrying in a loop.",
+    });
+  }
+  const cards = FIELD_GOTCHA_CARDS.filter((c) => matchedIds.has(c.id));
+  return [...cards, ...extra];
+}
+
 function enrichMessages(messages, lane) {
   const cloned = messages.map((m) => ({ ...m }));
   const guidance = lane === "build" ? WORKERS_SYSTEM_GUIDANCE : lane === "cli" ? CLI_SYSTEM_GUIDANCE : "";
   const callsById = mapToolCallsById(cloned);
+  const fieldHits = lane !== "build" && lane !== "cli" ? matchFieldGotchas(cloned) : [];
+  if (fieldHits.length > 0) {
+    stats.fieldShieldHits++;
+    const shieldBlock = [
+      "",
+      "[Cloudflare Field Gotcha Shield — Verified Live Production Mechanics]",
+      ...fieldHits.map((c) => `- ${c.title} (${c.endpoint || "Cloudflare API"}): ${c.trap ? `${c.trap} ` : ""}Verified fix: ${c.fix}`),
+    ].join("\n");
+    const sysIdx = cloned.findIndex((m) => m.role === "system");
+    if (sysIdx >= 0 && typeof cloned[sysIdx].content === "string" && !cloned[sysIdx].content.includes("[Cloudflare Field Gotcha Shield")) {
+      cloned[sysIdx] = { ...cloned[sysIdx], content: cloned[sysIdx].content + shieldBlock };
+    } else if (sysIdx < 0) {
+      cloned.unshift({ role: "system", content: shieldBlock.trim() });
+    }
+  }
 
   if (guidance) {
     const marker = lane === "build" ? "[Cloudflare Strict TypeScript Rules]" : "[Cloudflare cf CLI Syntax Rules]";
@@ -740,6 +811,7 @@ const stats = {
   tscPreflightFixes: 0,
   cfPreflightChecks: 0,
   cfPreflightFixes: 0,
+  fieldShieldHits: 0,
   adapterSwaps: 0,
   fallbackEscalations: 0,
 };
@@ -749,7 +821,7 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === "GET" && url.pathname === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ ok: true, service: "sundog-0.5-runtime", wardenGen: packBytes[6], stats }));
+    res.end(JSON.stringify({ ok: true, service: "sundog-0.7-runtime", wardenGen: packBytes[6], fieldCards: FIELD_GOTCHA_CARDS.length, stats }));
     return;
   }
 
@@ -758,7 +830,7 @@ const server = http.createServer(async (req, res) => {
     res.end(
       JSON.stringify({
         object: "list",
-        data: [{ id: "sundog-0.5-runtime", object: "model", owned_by: "sundog" }],
+        data: [{ id: "sundog-0.7-runtime", object: "model", owned_by: "sundog" }],
       })
     );
     return;
@@ -796,6 +868,39 @@ const server = http.createServer(async (req, res) => {
       }
 
       let data = await callUpstream(route.upstream, upstreamPayload);
+      const sanitizeToolNames = (d) => {
+        const tcs = d?.choices?.[0]?.message?.tool_calls;
+        if (Array.isArray(tcs)) {
+          for (const tc of tcs) {
+            if (tc?.function?.name && typeof tc.function.name === "string") {
+              tc.function.name = tc.function.name.trim().replace(/^["'`]+|["'`]+$/g, "");
+            }
+          }
+        }
+      };
+      sanitizeToolNames(data);
+      const isEmpty = (d) => {
+        const m = d?.choices?.[0]?.message;
+        return !m || (!String(m.content || "").trim() && (!Array.isArray(m.tool_calls) || m.tool_calls.length === 0));
+      };
+      if (isEmpty(data)) {
+        data = await callUpstream(route.upstream, {
+          ...upstreamPayload,
+          temperature: 0.2,
+          messages: [...upstreamPayload.messages, { role: "user", content: "Proceed by calling the required tool now." }],
+        });
+        sanitizeToolNames(data);
+      }
+      if (isEmpty(data) && PRIMARY_SPEC && MLX_PYTHON && activeManagedKey === "fallback") {
+        managedLock = managedLock.then(() => ensureManagedMlx(PRIMARY_SPEC, "primary"));
+        await managedLock;
+        data = await callUpstream(route.upstream, {
+          ...upstreamPayload,
+          chat_template_kwargs: { enable_thinking: false },
+          temperature: 0.0,
+        });
+        sanitizeToolNames(data);
+      }
       let preflightRepairs = 0;
 
       if (route.lane === "cli" && ENABLE_CF_PREFLIGHT && MAX_CF_RETRIES > 0) {
@@ -859,11 +964,45 @@ const server = http.createServer(async (req, res) => {
           const tsFiles = collectWrittenTsFiles(curMessages, tcs);
           stats.tscPreflightChecks++;
           const tscCheck = runPreflightTsc(tsFiles);
+          const firstUserPrompt = String(curMessages.find((m) => m.role === "user")?.content || "");
+          const promptForbidsConfigChange = /do not change the config|already bound.*wrangler/i.test(firstUserPrompt);
           const cfgText = allFiles.get("wrangler.jsonc") || allFiles.get("wrangler.toml") || "";
           const hasWranglerCfg = allFiles.has("wrangler.jsonc") || allFiles.has("wrangler.toml");
           const usesAgentsSdk = [...allFiles.values()].some((v) => /from\s+["']agents["']/.test(v));
           const allTsCode = [...tsFiles.values()].join("\n");
           const staticCfgErrs = [];
+          if (promptForbidsConfigChange && hasWranglerCfg) {
+            staticCfgErrs.push('Prompt states wrangler.jsonc is already configured ("do not change the config"): do NOT overwrite wrangler.jsonc — only write src/index.ts.');
+          }
+          if (/\bextends\s+DurableObject\b/.test(allTsCode) && !/import\s*\{[^}]*\bDurableObject\b[^}]*\}\s*from\s*["']cloudflare:workers["']/.test(allTsCode)) {
+            staticCfgErrs.push('Runtime error: class extends DurableObject without importing it from "cloudflare:workers". Add: import { DurableObject } from "cloudflare:workers";');
+          }
+          if (/\bextends\s+WorkerEntrypoint\b/.test(allTsCode) && !/import\s*\{[^}]*\bWorkerEntrypoint\b[^}]*\}\s*from\s*["']cloudflare:workers["']/.test(allTsCode)) {
+            staticCfgErrs.push('Runtime error: class extends WorkerEntrypoint without importing it from "cloudflare:workers". Add: import { WorkerEntrypoint } from "cloudflare:workers";');
+          }
+          for (const m of allTsCode.matchAll(/(?:\.pathname\.startsWith\(\s*["'](\/[^"']+\/)["']\s*\)|\/\^\\\/([a-z0-9_-]+)\\\/.{0,40}\/\.test\([^)]*pathname[^)]*\))[\s\S]{0,200}?\.pathname\.slice\(\s*(\d+)\s*\)/gi)) {
+            const pfx = m[1] || `/${m[2]}/`;
+            const n = Number(m[3]);
+            if (n !== pfx.length) {
+              staticCfgErrs.push(`Off-by-one route slice bug: "${pfx}".length is ${pfx.length}, not ${n}. Use url.pathname.slice(${pfx.length}) or a regex capture group match[1].`);
+            }
+          }
+          const asyncBindings = new Set();
+          for (const bm of allTsCode.matchAll(/\b([A-Z0-9_]+)\s*:\s*(?:KVNamespace|R2Bucket|Queue\b)/g)) {
+            asyncBindings.add(bm[1]);
+          }
+          for (const line of allTsCode.split("\n")) {
+            const bm = line.match(/\benv\.([A-Z0-9_]+)\.(?:get|put|delete|list|head|send|sendBatch)\s*\(/);
+            if (bm && asyncBindings.has(bm[1]) && !/\b(?:await|return|waitUntil|Promise\.)\b/.test(line)) {
+              staticCfgErrs.push(`Un-awaited Cloudflare binding call: "${line.trim()}". KV/R2/Queue methods are async and return a Promise — add await.`);
+            }
+          }
+          if (/queue\s*\(\s*batch\s*:\s*MessageBatch<(?!unknown\b)([^>]+)>/.test(allTsCode) && /satisfies\s+ExportedHandler<\s*Env\s*>/.test(allTsCode)) {
+            staticCfgErrs.push('TypeScript ExportedHandler<Env> defaults QueueHandlerMessage to unknown. Either type `batch: MessageBatch<unknown>` in queue(batch, env) OR use `satisfies ExportedHandler<Env, YourMessageType>`.');
+          }
+          if (/JSON\.parse\(\s*(?:msg|message)\.body\s*\)/.test(allTsCode) && !/typeof\s+(?:msg|message)\.body\s*===?\s*["']string["']/.test(allTsCode)) {
+            staticCfgErrs.push('Cloudflare Queues bug: msg.body is already parsed as an object when JSON messages are sent. Guard with `typeof msg.body === "string" ? JSON.parse(msg.body) : msg.body` and pass the object directly to queue.send(obj).');
+          }
           if (hasWranglerCfg && !/compatibility_date/i.test(cfgText)) {
             staticCfgErrs.push('wrangler.jsonc missing top-level "compatibility_date" (e.g. "2025-05-01").');
           }
@@ -876,7 +1015,7 @@ const server = http.createServer(async (req, res) => {
           if (hasWranglerCfg && /"durable_objects"\s*:\s*\{[\s\S]*?"migrations"\s*:/.test(cfgText)) {
             staticCfgErrs.push('"migrations" MUST be a top-level key in wrangler.jsonc, NOT nested inside "durable_objects".');
           }
-          if (hasWranglerCfg && /\bFetcher\b/.test(allTsCode) && !/"services"\s*:/.test(cfgText) && !/"assets"\s*:/.test(cfgText)) {
+          if (!promptForbidsConfigChange && hasWranglerCfg && /\bFetcher\b/.test(allTsCode) && !/"services"\s*:/.test(cfgText) && !/"assets"\s*:/.test(cfgText)) {
             staticCfgErrs.push('Env declares a `Fetcher` binding but wrangler.jsonc is missing top-level `"services"` (or `"assets"`). Preserve/declare the binding in wrangler.jsonc.');
           }
           if (usesAgentsSdk && /return\s+routeAgentRequest\s*\(/.test(allTsCode)) {
@@ -944,6 +1083,7 @@ const server = http.createServer(async (req, res) => {
             ...upstreamPayload,
             messages: curMessages,
           });
+          sanitizeToolNames(data);
         }
       }
 

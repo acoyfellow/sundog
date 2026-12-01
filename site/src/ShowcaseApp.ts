@@ -180,75 +180,86 @@ function splitSundogFamily<T extends { id: string; tier: Tier }>(rows: ReadonlyA
 
 interface PlotPoint {
   id: string
+  short: string
   label: string
   sub: string
   x: number
+  mx: number
   yPct: number
   color: string
-  ring?: boolean
-  anchor?: "start" | "middle" | "end"
-  dy?: number
+  hero?: boolean
+  side?: "right" | "left" | "below" | "above"
 }
 
-function buildSuitePlotPoints(model: ShowcaseModel): { subtitle: string; points: PlotPoint[] } {
+function buildSuitePlotPoints(model: ShowcaseModel): { subtitle: string; liftLabel: string | null; points: PlotPoint[] } {
   const data = model.benchmarks
-  if (!data) return { subtitle: "", points: [] }
+  if (!data) return { subtitle: "", liftLabel: null, points: [] }
 
   if (model.suite === "cf_cli") {
-    const topOurs = data.cf_cli.rows.find((r) => r.tier === "ours")
+    const { headline } = splitSundogFamily(data.cf_cli.rows)
+    const topOurs = headline.find((r) => r.tier === "ours")
     const base = data.cf_cli.rows.find((r) => r.tier === "local_base")
     const wai = data.cf_cli.rows.find((r) => r.tier === "workers_ai")
     const frontier = data.cf_cli.rows.find((r) => r.tier === "frontier")
+    const lift = topOurs && base ? `+${(topOurs.pass_rate - base.pass_rate).toFixed(1)} pts` : null
     return {
       subtitle: "Live Cloudflare CLI (12) · Pass Rate vs. API Cost per 1,000 Tasks",
+      liftLabel: lift,
       points: [
-        ...(topOurs ? [{ id: topOurs.id, label: `${topOurs.label} (${topOurs.pass_rate}%)`, sub: "$0 · 0% halluc.", x: 112, yPct: topOurs.pass_rate, color: "#f38020", ring: true, anchor: "start" as const, dy: -14 }] : []),
-        ...(base ? [{ id: base.id, label: `Local Base (${base.pass_rate}%)`, sub: "$0 · 91.7% halluc.", x: 112, yPct: base.pass_rate, color: "#646b73", anchor: "start" as const, dy: 18 }] : []),
-        ...(wai ? [{ id: wai.id, label: `Workers AI FP8 (${wai.pass_rate}%)`, sub: "~$3 / 1k", x: 395, yPct: wai.pass_rate, color: "#1c6b4d", anchor: "middle" as const, dy: -14 }] : []),
-        ...(frontier ? [{ id: frontier.id, label: `Frontier Cloud (${frontier.pass_rate}%)`, sub: "~$90 / 1k", x: 740, yPct: frontier.pass_rate, color: "#171a1c", anchor: "end" as const, dy: -14 }] : [])
+        ...(topOurs ? [{ id: topOurs.id, short: "Sundog 0.7", label: `${topOurs.label} · ${topOurs.pass_rate}%`, sub: "$0 / 1k · 0% halluc.", x: 112, mx: 64, yPct: topOurs.pass_rate, color: "#f38020", hero: true, side: "right" as const }] : []),
+        ...(base ? [{ id: base.id, short: "Local Base", label: `Local Base · ${base.pass_rate}%`, sub: "$0 / 1k · 91.7% halluc.", x: 112, mx: 64, yPct: base.pass_rate, color: "#70777e", side: "right" as const }] : []),
+        ...(wai ? [{ id: wai.id, short: "Workers AI", label: `Workers AI FP8 · ${wai.pass_rate}%`, sub: "~$3 / 1k", x: 410, mx: 204, yPct: wai.pass_rate, color: "#1c6b4d", side: "below" as const }] : []),
+        ...(frontier ? [{ id: frontier.id, short: "Frontier", label: `Frontier Cloud · ${frontier.pass_rate}%`, sub: "~$90 / 1k", x: 744, mx: 334, yPct: frontier.pass_rate, color: "#171a1c", side: "left" as const }] : [])
       ]
     }
   }
 
   if (model.suite === "blind_cfb") {
-    const topOurs = data.blind_cfb.rows.find((r) => r.tier === "ours")
+    const { headline } = splitSundogFamily(data.blind_cfb.rows)
+    const topOurs = headline.find((r) => r.tier === "ours")
     const base = data.blind_cfb.rows.find((r) => r.tier === "local_base")
     const wai = data.blind_cfb.rows.find((r) => r.tier === "workers_ai")
+    const lift = topOurs && base ? `+${(topOurs.pass_rate - base.pass_rate).toFixed(1)} pts` : null
     return {
-      subtitle: "Official Blind Docker cf-build-bench (18) · Pass Rate vs. API Cost per 1,000 Tasks",
+      subtitle: "Official Blind Docker cf-build-bench (18) · Pass Rate vs. Cost",
+      liftLabel: lift,
       points: [
-        ...(topOurs ? [{ id: topOurs.id, label: `${topOurs.label} (${topOurs.pass_rate}%)`, sub: "$0 · 18/18 tsc", x: 112, yPct: topOurs.pass_rate, color: "#f38020", ring: true, anchor: "start" as const, dy: 20 }] : []),
-        ...(base ? [{ id: base.id, label: `Local Base (${base.pass_rate}%)`, sub: "$0 · local", x: 112, yPct: base.pass_rate, color: "#646b73", anchor: "start" as const, dy: 18 }] : []),
-        ...(wai ? [{ id: wai.id, label: `Workers AI FP8 (${wai.pass_rate}%)`, sub: "~$4 / 1k", x: 395, yPct: wai.pass_rate, color: "#1c6b4d", anchor: "middle" as const, dy: -14 }] : []),
-        { id: "cascade_ref", label: "CascadeRouter 0.8 (77.5%)", sub: "~$0.07 / 1k · 4.1× cheaper", x: 245, yPct: 77.5, color: "#c45508", anchor: "middle" as const, dy: -14 }
+        ...(topOurs ? [{ id: topOurs.id, short: "Sundog 0.7", label: `${topOurs.label} · ${topOurs.pass_rate}%`, sub: "$0 / 1k · 18/18 strict tsc", x: 112, mx: 64, yPct: topOurs.pass_rate, color: "#f38020", hero: true, side: "right" as const }] : []),
+        ...(base ? [{ id: base.id, short: "Local Base", label: `Local Base · ${base.pass_rate}%`, sub: "$0 / 1k · local 4-bit", x: 112, mx: 64, yPct: base.pass_rate, color: "#70777e", side: "right" as const }] : []),
+        { id: "cascade_ref", short: "Cascade 0.8", label: "CascadeRouter 0.8 · 77.5%", sub: "~$0.07 / 1k · 4.1× cheaper", x: 264, mx: 146, yPct: 77.5, color: "#c45508", side: "right" as const },
+        ...(wai ? [{ id: wai.id, short: "Workers AI", label: `Workers AI FP8 · ${wai.pass_rate}%`, sub: "~$4 / 1k", x: 430, mx: 230, yPct: wai.pass_rate, color: "#1c6b4d", side: "below" as const }] : [])
       ]
     }
   }
 
   if (model.suite === "workers_micro") {
-    const topOurs = data.workers_micro.find((r) => r.tier === "ours")
+    const { headline } = splitSundogFamily(data.workers_micro)
+    const topOurs = headline.find((r) => r.tier === "ours")
     const wai09 = data.workers_micro.find((r) => r.id === "sundog_09_wai_runtime")
     const base = data.workers_micro.find((r) => r.tier === "local_base")
     const frontier = data.workers_micro.find((r) => r.tier === "frontier")
     const pct = (r: { t1_passed: number; t2_passed: number | null; total: number }) =>
       Number((((r.t2_passed ?? r.t1_passed) / r.total) * 100).toFixed(1))
+    const lift = topOurs && base ? `+${(pct(topOurs) - pct(base)).toFixed(1)} pts` : null
     return {
       subtitle: "Workers Micro (80) · Best Pass Rate vs. API Cost per 1,000 Tasks",
+      liftLabel: lift,
       points: [
-        ...(topOurs ? [{ id: topOurs.id, label: `Sundog Local (${pct(topOurs)}%)`, sub: "$0 · 19 MB LoRA", x: 112, yPct: pct(topOurs), color: "#f38020", ring: true, anchor: "start" as const, dy: -14 }] : []),
-        ...(base ? [{ id: base.id, label: `Local Base (${pct(base)}%)`, sub: "$0 · no adapter", x: 112, yPct: pct(base), color: "#646b73", anchor: "start" as const, dy: 18 }] : []),
-        ...(wai09 ? [{ id: wai09.id, label: `Sundog 0.9 WAI (${pct(wai09)}%)`, sub: "~$1 / 1k · gpt-oss-20b", x: 360, yPct: pct(wai09), color: "#1c6b4d", anchor: "middle" as const, dy: -14 }] : []),
-        ...(frontier ? [{ id: frontier.id, label: `Frontier Cloud (${pct(frontier)}%)`, sub: "~$85 / 1k", x: 740, yPct: pct(frontier), color: "#171a1c", anchor: "end" as const, dy: 20 }] : [])
+        ...(topOurs ? [{ id: topOurs.id, short: "Sundog Local", label: `Sundog Local · ${pct(topOurs)}%`, sub: "$0 / 1k · 19 MB LoRA", x: 112, mx: 64, yPct: pct(topOurs), color: "#f38020", hero: true, side: "right" as const }] : []),
+        ...(base ? [{ id: base.id, short: "Local Base", label: `Local Base · ${pct(base)}%`, sub: "$0 / 1k · no adapter", x: 112, mx: 64, yPct: pct(base), color: "#70777e", side: "below" as const }] : []),
+        ...(wai09 ? [{ id: wai09.id, short: "Sundog 0.9 WAI", label: `Sundog 0.9 WAI · ${pct(wai09)}%`, sub: "~$1 / 1k · gpt-oss-20b", x: 375, mx: 192, yPct: pct(wai09), color: "#1c6b4d", side: "below" as const }] : []),
+        ...(frontier ? [{ id: frontier.id, short: "Frontier", label: `Frontier Cloud · ${pct(frontier)}%`, sub: "~$85 / 1k", x: 744, mx: 334, yPct: pct(frontier), color: "#171a1c", side: "left" as const }] : [])
       ]
     }
   }
 
   return {
     subtitle: "Forge MCP Schema Match (100) · Accuracy vs. API Cost per 1,000 Tasks",
+    liftLabel: "+21.0 pts",
     points: [
-      { id: "sundog_forge", label: "Sundog Local (98%)", sub: "$0 · 0 B egress", x: 112, yPct: 98, color: "#f38020", ring: true, anchor: "start", dy: 20 },
-      { id: "base_forge", label: "Local Base (77%)", sub: "$0 · base", x: 112, yPct: 77, color: "#646b73", anchor: "start", dy: 18 },
-      { id: "frontier_forge", label: "Frontier Cloud (97%)", sub: "~$60 / 1k", x: 740, yPct: 97, color: "#171a1c", anchor: "end", dy: 20 }
+      { id: "sundog_forge", short: "Sundog Local", label: "Sundog Local · 98%", sub: "$0 / 1k · 0 B egress", x: 112, mx: 64, yPct: 98, color: "#f38020", hero: true, side: "right" },
+      { id: "base_forge", short: "Local Base", label: "Local Base · 77%", sub: "$0 / 1k · base", x: 112, mx: 64, yPct: 77, color: "#70777e", side: "right" },
+      { id: "frontier_forge", short: "Frontier", label: "Frontier Cloud · 97%", sub: "~$60 / 1k", x: 744, mx: 334, yPct: 97, color: "#171a1c", side: "left" }
     ]
   }
 }
@@ -257,75 +268,199 @@ function escXml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 }
 
-function buildWinnerPlotSvg(subtitle: string, points: ReadonlyArray<PlotPoint>): string {
-  const yOf = (pct: number) => Math.round(236 - (Math.max(0, Math.min(100, pct)) / 100) * 196)
+function buildDesktopPlotSvg(subtitle: string, liftLabel: string | null, points: ReadonlyArray<PlotPoint>): string {
+  const topY = 44
+  const botY = 248
+  const spanY = botY - topY
+  const yOf = (pct: number) => Math.round(botY - (Math.max(0, Math.min(100, pct)) / 100) * spanY)
   const ticks = [
     { x: 112, label: "$0 (Local)" },
-    { x: 245, label: "$0.10" },
-    { x: 395, label: "$3 (Edge)" },
-    { x: 565, label: "$20" },
-    { x: 740, label: "$100+ (Frontier)" }
+    { x: 264, label: "$0.10" },
+    { x: 410, label: "$3 (Edge)" },
+    { x: 576, label: "$20" },
+    { x: 744, label: "$100+ (Frontier)" }
   ]
 
   const yLines = [0, 25, 50, 75, 100]
     .map(
       (v) =>
-        `<line x1="66" y1="${yOf(v)}" x2="784" y2="${yOf(v)}" stroke="#cfd2c9"${v === 0 ? "" : ' stroke-dasharray="3 4"'}/>` +
-        `<text x="58" y="${yOf(v) + 4}" text-anchor="end" fill="#646b73" font-size="11" font-family="ui-monospace, monospace">${v}%</text>`
+        `<line x1="64" y1="${yOf(v)}" x2="790" y2="${yOf(v)}" stroke="${v === 0 ? "#8a9096" : "#d8dbd2"}"${v === 0 ? "" : ' stroke-dasharray="3 5"'}/>` +
+        `<text x="54" y="${yOf(v) + 4}" text-anchor="end" fill="#646b73" font-size="11" font-family="ui-monospace, monospace">${v}%</text>`
     )
     .join("")
 
   const xLines = ticks
     .map(
       (t) =>
-        `<line x1="${t.x}" y1="32" x2="${t.x}" y2="236" stroke="#e3e5de"/>` +
-        `<text x="${t.x}" y="258" text-anchor="middle" fill="#52585e" font-size="11" font-family="ui-monospace, monospace">${escXml(t.label)}</text>`
+        `<line x1="${t.x}" y1="${topY}" x2="${t.x}" y2="${botY}" stroke="#e7e9e2"/>` +
+        `<text x="${t.x}" y="272" text-anchor="middle" fill="#52585e" font-size="11" font-family="ui-monospace, monospace">${escXml(t.label)}</text>`
     )
     .join("")
+
+  const heroPt = points.find((p) => p.hero)
+  const basePt = points.find((p) => !p.hero && p.x === 112)
+  const liftConnector =
+    heroPt && basePt && heroPt.yPct > basePt.yPct + 8
+      ? (() => {
+          const y1 = yOf(basePt.yPct) - 9
+          const y2 = yOf(heroPt.yPct) + 14
+          const midY = Math.round((y1 + y2) / 2)
+          return (
+            `<line x1="112" y1="${y1}" x2="112" y2="${y2}" stroke="#f38020" stroke-width="2" stroke-dasharray="3 3"/>` +
+            (liftLabel
+              ? `<rect x="68" y="${midY - 10}" width="88" height="20" rx="10" fill="#fff3e6" stroke="#f38020" stroke-width="1"/>` +
+                `<text x="112" y="${midY + 3.5}" text-anchor="middle" fill="#a84605" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace">${escXml(liftLabel)}</text>`
+              : "")
+          )
+        })()
+      : ""
 
   const dots = points
     .map((pt) => {
       const cy = yOf(pt.yPct)
-      const anchor = pt.anchor ?? "start"
-      const labelX = anchor === "start" ? pt.x + 12 : anchor === "end" ? pt.x - 12 : pt.x
-      const labelY = cy + (pt.dy ?? -12)
-      const ring = pt.ring
-        ? `<circle cx="${pt.x}" cy="${cy}" r="13" fill="${pt.color}" fill-opacity="0.18"/>`
+      const boxW = Math.max(158, Math.min(248, Math.max(pt.label.length * 7.6, pt.sub.length * 6.8) + 24))
+      const boxH = 42
+      let bx = pt.x + 18
+      let by = cy - 21
+      if (pt.side === "left") {
+        bx = pt.x - 18 - boxW
+        by = cy - 21
+      } else if (pt.side === "above") {
+        bx = pt.x - boxW / 2
+        by = cy - 16 - boxH
+      } else if (pt.side === "below") {
+        bx = pt.x - boxW / 2
+        by = cy + 16
+      }
+      bx = Math.max(70, Math.min(786 - boxW, Math.round(bx)))
+      by = Math.max(14, Math.min(botY - boxH - 6, Math.round(by)))
+
+      const cardFill = pt.hero ? "#fff6ed" : "#faf9f6"
+      const cardStroke = pt.hero ? "#f38020" : "#cfd2c9"
+      const cardSw = pt.hero ? "1.6" : "1"
+      const halo = pt.hero
+        ? `<circle cx="${pt.x}" cy="${cy}" r="18" fill="${pt.color}" fill-opacity="0.14"/>` +
+          `<circle cx="${pt.x}" cy="${cy}" r="11.5" fill="${pt.color}" fill-opacity="0.24"/>`
         : ""
+
       return (
-        ring +
-        `<circle cx="${pt.x}" cy="${cy}" r="${pt.ring ? 6.5 : 5.5}" fill="${pt.color}" stroke="#faf9f6" stroke-width="1.8"/>` +
-        `<text x="${labelX}" y="${labelY}" text-anchor="${anchor}" fill="#171a1c" font-size="12" font-weight="${pt.ring ? 700 : 600}" font-family="ui-monospace, monospace">${escXml(pt.label)}</text>` +
-        `<text x="${labelX}" y="${labelY + 14}" text-anchor="${anchor}" fill="#52585e" font-size="10.5" font-family="ui-monospace, monospace">${escXml(pt.sub)}</text>`
+        halo +
+        `<circle cx="${pt.x}" cy="${cy}" r="${pt.hero ? 7 : 5.5}" fill="${pt.color}" stroke="#faf9f6" stroke-width="2"/>` +
+        `<rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}" rx="4" fill="${cardFill}" fill-opacity="0.96" stroke="${cardStroke}" stroke-width="${cardSw}"/>` +
+        `<text x="${bx + 10}" y="${by + 17}" fill="${pt.hero ? "#171a1c" : "#2c3136"}" font-size="11.5" font-weight="${pt.hero ? 700 : 600}" font-family="ui-monospace, monospace">${escXml(pt.label)}</text>` +
+        `<text x="${bx + 10}" y="${by + 33}" fill="${pt.hero ? "#9a4500" : "#52585e"}" font-size="10.5" font-family="ui-monospace, monospace">${escXml(pt.sub)}</text>`
       )
     })
     .join("")
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 278" role="img" aria-label="${escXml(subtitle)}">` +
-    `<rect width="820" height="278" fill="#faf9f6"/>` +
-    `<rect x="66" y="32" width="265" height="86" fill="#e4f0ea" fill-opacity="0.6"/>` +
-    `<text x="74" y="48" fill="#1c6b4d" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace">WINNER ZONE · HIGH PASS / LOW COST</text>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 296" role="img" aria-label="${escXml(subtitle)}">` +
+    `<rect width="820" height="296" fill="#faf9f6"/>` +
+    `<rect x="64" y="${topY}" width="250" height="84" fill="#e4f0ea" fill-opacity="0.55"/>` +
     yLines +
     xLines +
-    `<line x1="66" y1="32" x2="66" y2="236" stroke="#8a9096"/>` +
-    `<line x1="66" y1="236" x2="784" y2="236" stroke="#8a9096"/>` +
+    `<line x1="64" y1="${topY}" x2="64" y2="${botY}" stroke="#8a9096"/>` +
+    liftConnector +
+    dots +
+    `</svg>`
+  )
+}
+
+function buildMobilePlotSvg(subtitle: string, points: ReadonlyArray<PlotPoint>): string {
+  const topY = 26
+  const botY = 178
+  const spanY = botY - topY
+  const yOf = (pct: number) => Math.round(botY - (Math.max(0, Math.min(100, pct)) / 100) * spanY)
+  const ticks = [
+    { x: 64, label: "$0" },
+    { x: 154, label: "$0.10" },
+    { x: 244, label: "$3" },
+    { x: 334, label: "$100+" }
+  ]
+  const yLines = [0, 50, 100]
+    .map(
+      (v) =>
+        `<line x1="42" y1="${yOf(v)}" x2="360" y2="${yOf(v)}" stroke="${v === 0 ? "#8a9096" : "#d8dbd2"}"${v === 0 ? "" : ' stroke-dasharray="3 4"'}/>` +
+        `<text x="35" y="${yOf(v) + 4}" text-anchor="end" fill="#646b73" font-size="11" font-family="ui-monospace, monospace">${v}%</text>`
+    )
+    .join("")
+  const xLines = ticks
+    .map(
+      (t) =>
+        `<line x1="${t.x}" y1="${topY}" x2="${t.x}" y2="${botY}" stroke="#e7e9e2"/>` +
+        `<text x="${t.x}" y="198" text-anchor="middle" fill="#52585e" font-size="11" font-family="ui-monospace, monospace">${escXml(t.label)}</text>`
+    )
+    .join("")
+
+  const heroPt = points.find((p) => p.hero)
+  const basePt = points.find((p) => !p.hero && p.mx === 64)
+  const liftLine =
+    heroPt && basePt && heroPt.yPct > basePt.yPct + 8
+      ? `<line x1="64" y1="${yOf(basePt.yPct) - 8}" x2="64" y2="${yOf(heroPt.yPct) + 12}" stroke="#f38020" stroke-width="2" stroke-dasharray="3 3"/>`
+      : ""
+
+  const dots = points
+    .map((pt) => {
+      const cy = yOf(pt.yPct)
+      const anchor = pt.mx > 280 ? "end" : "start"
+      const lx = anchor === "end" ? pt.mx - 12 : pt.mx + 12
+      const ly = cy + (pt.yPct > 88 ? 14 : 4)
+      const halo = pt.hero
+        ? `<circle cx="${pt.mx}" cy="${cy}" r="14" fill="${pt.color}" fill-opacity="0.18"/>`
+        : ""
+      return (
+        halo +
+        `<circle cx="${pt.mx}" cy="${cy}" r="${pt.hero ? 6.5 : 5}" fill="${pt.color}" stroke="#faf9f6" stroke-width="2"/>` +
+        `<text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="${pt.hero ? "#a84605" : "#2c3136"}" font-size="11.5" font-weight="${pt.hero ? 700 : 600}" font-family="ui-monospace, monospace">${escXml(pt.short)}</text>`
+      )
+    })
+    .join("")
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 212" role="img" aria-label="${escXml(subtitle)}">` +
+    `<rect width="380" height="212" fill="#faf9f6"/>` +
+    `<rect x="42" y="${topY}" width="114" height="62" fill="#e4f0ea" fill-opacity="0.58"/>` +
+    yLines +
+    xLines +
+    `<line x1="42" y1="${topY}" x2="42" y2="${botY}" stroke="#8a9096"/>` +
+    liftLine +
     dots +
     `</svg>`
   )
 }
 
 const WinnerPlot = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
-  const { subtitle, points } = buildSuitePlotPoints(model)
+  const { subtitle, liftLabel, points } = buildSuitePlotPoints(model)
   if (points.length === 0) return null
-  const svgUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildWinnerPlotSvg(subtitle, points))}`
+  const deskUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildDesktopPlotSvg(subtitle, liftLabel, points))}`
+  const mobUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildMobilePlotSvg(subtitle, points))}`
 
   return h.div.class("mb-5 border border-[#cfd2c9] bg-[#faf9f6] p-3.5 sm:p-4").children(
-    h.div.class("flex flex-wrap items-baseline justify-between gap-2 mb-2").children(
+    h.div.class("flex flex-wrap items-center justify-between gap-2 mb-3").children(
       h.div.class("font-mono text-[11px] uppercase tracking-[0.06em] text-[#52585e]").children(subtitle),
-      h.div.class("font-mono text-[10.5px] text-[#1c6b4d] font-semibold").children("Upper-left = Higher Accuracy + Lower Cost")
+      h.span.class("font-mono text-[10.5px] px-2 py-0.5 bg-[#e4f0ea] text-[#1c6b4d] border border-[#bfd9cc] font-semibold").children(
+        "Shaded = Winner Zone (High Pass · Low Cost)"
+      )
     ),
-    h.img.attr("src", svgUri).attr("alt", subtitle).class("w-full h-auto block")
+    h.img.attr("src", deskUri).attr("alt", subtitle).class("hidden sm:block w-full h-auto"),
+    h.img.attr("src", mobUri).attr("alt", subtitle).class("block sm:hidden w-full h-auto"),
+    h.div.class("mt-3 grid grid-cols-1 sm:hidden gap-1.5").children(
+      points.map((pt) =>
+        h.div
+          .key(pt.id)
+          .class(
+            "flex items-center justify-between gap-2 px-2.5 py-2 border font-mono text-[11px]",
+            pt.hero ? "bg-[#fff6ed] border-[#f38020] text-[#171a1c]" : "bg-[#f6f6f2] border-[#dde0d8] text-[#2c3136]"
+          )
+          .children(
+            h.div.class("flex items-center gap-2 min-w-0").children(
+              h.span.class("inline-block w-2.5 h-2.5 rounded-full shrink-0").style({ backgroundColor: pt.color }),
+              h.span.class(pt.hero ? "font-semibold truncate" : "truncate").children(pt.label)
+            ),
+            h.span.class("text-[#52585e] shrink-0").children(pt.sub.split(" · ")[0])
+          )
+      )
+    )
   )
 })
 

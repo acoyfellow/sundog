@@ -1,0 +1,821 @@
+{
+  "suite": "workers_micro_80",
+  "model": "Sundog 0.9 Runtime (Workers AI gpt-oss-20b + LessonStore + First-Divergence Turn-2)",
+  "core": "@cf/openai/gpt-oss-20b",
+  "generated_at": "2026-12-01T17:30:02.712Z",
+  "total": 80,
+  "t1_passed": 20,
+  "t1_pass_rate": 25,
+  "passed": 41,
+  "pass_rate": 51.25,
+  "total_neurons": 7304.56,
+  "by_family": {
+    "cfg": {
+      "total": 16,
+      "t1": 7,
+      "t2": 14
+    },
+    "http": {
+      "total": 16,
+      "t1": 6,
+      "t2": 11
+    },
+    "storage": {
+      "total": 16,
+      "t1": 0,
+      "t2": 3
+    },
+    "stateful": {
+      "total": 16,
+      "t1": 0,
+      "t2": 1
+    },
+    "repair": {
+      "total": 16,
+      "t1": 7,
+      "t2": 12
+    }
+  },
+  "tasks": [
+    {
+      "id": "cfg-01-kv-preview",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 19.227
+    },
+    {
+      "id": "cfg-02-r2-preview",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 22.173
+    },
+    {
+      "id": "cfg-03-d1-migrations-dir",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 18.427
+    },
+    {
+      "id": "cfg-04-queues-dlq",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 60.173,
+      "first_error": "Config rubric failure: queues.producers: no item matching {\"binding\":\"EVENTS_Q\",\"queue\":\"webhooks-in\"}; queues.consumers: no item matching {\"queue\":\"webhooks-in\",\"max_batch_size\":2"
+    },
+    {
+      "id": "cfg-05-do-sqlite-rename",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 52.818,
+      "first_error": "Config rubric failure: migrations: no item matching {\"tag\":\"v2\",\"renamed_classes\":[{\"from\":\"LegacyRoom\",\"to\":\"RoomActor\"}]}"
+    },
+    {
+      "id": "cfg-06-workflow-binding",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 25.573
+    },
+    {
+      "id": "cfg-07-service-entrypoint",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 35.409,
+      "first_error": "Config rubric failure: services: no item matching {\"binding\":\"AUTH_RPC\",\"service\":\"auth-core\",\"entrypoint\":\"TokenVerifier\"}"
+    },
+    {
+      "id": "cfg-08-hyperdrive",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 37.491,
+      "first_error": "Config rubric failure: hyperdrive: no item matching {\"binding\":\"PG_POOL\",\"id\":\"99999999999999999999999999999999\"}"
+    },
+    {
+      "id": "cfg-09-vectorize-ai",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 52.418,
+      "first_error": "Config rubric failure: ai.binding: got undefined, want \"AI\"; vectorize: no item matching {\"binding\":\"DOCS_VEC\",\"index_name\":\"docs-embeddings-v2\"}"
+    },
+    {
+      "id": "cfg-10-analytics-engine",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 43.536,
+      "first_error": "Config rubric failure: analytics_engine_datasets: no item matching {\"binding\":\"METRICS\",\"dataset\":\"edge_requests_v1\"}"
+    },
+    {
+      "id": "cfg-11-assets-spa",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 38.409,
+      "first_error": "Config rubric failure: assets.not_found_handling: got undefined, want \"single-page-application\"; assets.run_worker_first: got undefined, want [\"/api/*\"]"
+    },
+    {
+      "id": "cfg-12-observability-placement",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 20.564
+    },
+    {
+      "id": "cfg-13-multi-cron",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 33.318,
+      "first_error": "Config rubric failure: triggers.crons: missing \"*/15 * * * *\"; triggers.crons: missing \"0 3 * * 1\""
+    },
+    {
+      "id": "cfg-14-zone-routes",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 57.982,
+      "first_error": "Config rubric failure: routes: no item matching {\"pattern\":\"cdn.acme.test\",\"custom_domain\":true}"
+    },
+    {
+      "id": "cfg-15-tail-consumer",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 57.4
+    },
+    {
+      "id": "cfg-16-env-override",
+      "family": "cfg",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 25.709
+    },
+    {
+      "id": "http-01-cors-allowlist",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 51.327
+    },
+    {
+      "id": "http-02-hmac-verify",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 87.245,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-ZywZ3k/src/index.ts(2,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "http-03-redirect-preserve-query",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 116.173,
+      "first_error": "Allowlist failure: badBindings=[] badImports=[\"src/index.ts:@cloudflare/workers-types\"]"
+    },
+    {
+      "id": "http-04-etag-304",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 42.827
+    },
+    {
+      "id": "http-05-basic-auth",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 45.055
+    },
+    {
+      "id": "http-06-htmlrewriter-links",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 88.573,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-UzCEP3/src/index.ts(2,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "http-07-ndjson-stream-filter",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 41.573
+    },
+    {
+      "id": "http-08-content-negotiation",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 91.191,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-51FLcn/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "http-09-cookies",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 90.554,
+      "first_error": "Allowlist failure: badBindings=[] badImports=[\"src/index.ts:@cloudflare/workers-types\"]"
+    },
+    {
+      "id": "http-10-json-validation",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 88.036,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-tKMTjQ/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "http-11-jwt-hs256",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 135.845,
+      "first_error": "[vitest] First divergence (TypeError): TypeError: /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-YH9WRK/src/index.ts does not export a default entrypoint. `@cl"
+    },
+    {
+      "id": "http-12-cache-api",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 77.127,
+      "first_error": "Allowlist failure: badBindings=[] badImports=[\"src/index.ts:@cloudflare/workers-types\"]"
+    },
+    {
+      "id": "http-13-form-urlencoded",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 31.155
+    },
+    {
+      "id": "http-14-header-sanitizer",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 41.9
+    },
+    {
+      "id": "http-15-range-bytes",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 77.673,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-qjgxH3/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "http-16-method-allow",
+      "family": "http",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 92.082,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-wEMwh8/src/index.ts(6,23): error TS2339: Property 'method'"
+    },
+    {
+      "id": "st-01-kv-ttl-meta",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 85.591,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-FL9Lim/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-02-kv-prefix-list",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 107.045,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-tKWuyb/src/index.ts(42,17): error TS7022: 'listResult' imp"
+    },
+    {
+      "id": "st-03-kv-feature-flags",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 92.073,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-ldvXD4/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-04-kv-shortlink",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 112.191,
+      "first_error": "[vitest] First divergence (TypeError): TypeError: /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-UXL84A/src/index.ts does not export a default entrypoint. `@cl"
+    },
+    {
+      "id": "st-05-r2-metadata",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 139.882,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-j6sAwT/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-06-r2-conditional-etag",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 133.045,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-hMfpf5/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-07-r2-folders-delimiter",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 116.891,
+      "first_error": "[vitest] First divergence (TypeError): TypeError: /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-NqCZUt/src/index.ts does not export a default entrypoint. `@cl"
+    },
+    {
+      "id": "st-08-r2-range-read",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 148.027,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-km3MAP/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-09-r2-rename",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 124.5,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-SHMcZl/src/index.ts(48,24): error TS2339: Property 'copy' "
+    },
+    {
+      "id": "st-10-d1-batch-transfer",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 179.918,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-8lYeg2/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-11-d1-upsert-counter",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 72.082,
+      "first_error": "[vitest] First divergence (Error): Error: D1_ERROR: no such table: hits: SQLITE_ERROR\nath=/home…\n      7|   });\n\nCaused by: Error: no such table: hits: SQLITE_ERROR\n ❯ test/index.t"
+    },
+    {
+      "id": "st-12-d1-search-paginate",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 113.127,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-4qBygf/src/index.ts(2,2): error TS2305: Module '\"cloudflar"
+    },
+    {
+      "id": "st-13-d1-soft-delete",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 119.2,
+      "first_error": "[vitest] First divergence (TypeError): TypeError: /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-sXh1ZN/src/index.ts does not export a default entrypoint. `@cl"
+    },
+    {
+      "id": "st-14-d1-groupby-rollup",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 87.736,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-HHjyHw/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-15-kv-cache-aside-d1",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 156.418,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-G6XGHH/src/index.ts(1,10): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "st-16-r2-d1-index",
+      "family": "storage",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 163.363,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-RsJTsL/src/index.ts(51,9): error TS2769: No overload match"
+    },
+    {
+      "id": "sf-01-do-rate-limiter",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 167.291,
+      "first_error": "[wrangler] First divergence (VerifierFailure): \u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b"
+    },
+    {
+      "id": "sf-02-do-ring-buffer",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 152.218,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-GoPjws/src/index.ts(1,30): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "sf-03-do-lease-lock",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 154.991,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-dr0oB1/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "sf-04-do-sqlite-tags",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 126.709,
+      "first_error": "[tsc] First divergence (VerifierFailure): w0gprw0000gn/T/cf4b-grade-0UVGoK/src/index.ts(4,3): error TS2305: Module '\"cloudflare:workers\"' has no exported member 'ExportedHandler'.\n"
+    },
+    {
+      "id": "sf-05-do-idempotency",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 112.245,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-Y8UuDH/src/index.ts(3,3): error TS2305: Module '\"cloudflar"
+    },
+    {
+      "id": "sf-06-do-leaderboard-sql",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 167.273,
+      "first_error": "[wrangler] First divergence (VerifierFailure): \u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b"
+    },
+    {
+      "id": "sf-07-do-alarm-cleanup",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 120.782,
+      "first_error": "[tsc] First divergence (VerifierFailure): d2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-YbgfLk/src/index.ts(1,25): error TS2305: Module '\"cloudflare:workers\"' has no exported member '"
+    },
+    {
+      "id": "sf-08-do-quota-tracker",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 125.573,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-OXVCC4/src/index.ts(1,25): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "sf-09-do-sequence-gen",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 166.982,
+      "first_error": "[wrangler] First divergence (VerifierFailure): \u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b"
+    },
+    {
+      "id": "sf-10-do-kv-snapshot-reset",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 166.582,
+      "first_error": "[wrangler] First divergence (VerifierFailure): \u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYou seem to be trying to use Durable Objects in a Worker written as a service-worker.\u001b"
+    },
+    {
+      "id": "sf-11-worker-entrypoint-rpc",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 166.673,
+      "first_error": "[vitest] First divergence (TypeError): TypeError: /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-VvtSZG/src/index.ts does not export a default entrypoint. `@cl"
+    },
+    {
+      "id": "sf-12-queue-ack-retry",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 132.064,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-P8o8WK/src/index.ts(10,9): error TS2322: Type '(batch: Mes"
+    },
+    {
+      "id": "sf-13-cron-prune-kv",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 100.064,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-pLJ1kM/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "sf-14-cron-switch-schedule",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 138.545,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-gTCvD8/src/index.ts(13,9): error TS2322: Type '(controller"
+    },
+    {
+      "id": "sf-15-cron-d1-rollup",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 116.636,
+      "first_error": "[vitest] First divergence (TypeError): TypeError: Cannot read properties of undefined (reading 'scheduled')\n3|     const row = await db.prepare(\"SELECT total FROM summaries ORDER B"
+    },
+    {
+      "id": "sf-16-workflow-invoice",
+      "family": "stateful",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 168.182,
+      "first_error": "[wrangler] First divergence (VerifierFailure): \u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mYour Worker depends on the following Workflows, which are not exported in your entrypo"
+    },
+    {
+      "id": "rp-01-missing-await-kv",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 40.936
+    },
+    {
+      "id": "rp-02-do-new-unique-id",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 83.927,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-JAOvyE/src/index.ts(1,30): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "rp-03-d1-bind-order",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 73.8
+    },
+    {
+      "id": "rp-04-request-body-twice",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 146.536,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-FgwAv3/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "rp-05-immutable-headers",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 164.136,
+      "first_error": "[vitest] First divergence (TypeError): TypeError: /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-lSRUce/src/index.ts does not export a default entrypoint. `@cl"
+    },
+    {
+      "id": "rp-06-relative-redirect",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 60.164,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-1o3YEj/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "rp-07-kv-json-double-parse",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 43.8
+    },
+    {
+      "id": "rp-08-do-super-missing",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": false,
+      "turns": 2,
+      "neurons": 138.236,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-eizvKY/src/index.ts(1,25): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "rp-09-cors-preflight-405",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 81.709,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-pmFfJZ/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "rp-10-env-binding-typo",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 23.991
+    },
+    {
+      "id": "rp-11-d1-sql-injection",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 68.645
+    },
+    {
+      "id": "rp-12-r2-list-truncated",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 123.191,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-7T3sGR/src/index.ts(29,25): error TS2339: Property 'cursor"
+    },
+    {
+      "id": "rp-13-queue-missing-retry",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 90.536,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-IJrNU8/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "rp-14-missing-json-content-type",
+      "family": "repair",
+      "kind": "worker",
+      "t1_passed": false,
+      "passed": true,
+      "turns": 2,
+      "neurons": 82.6,
+      "first_error": "[tsc] First divergence (VerifierFailure): ../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-nm2e88/src/index.ts(1,15): error TS2305: Module '\"cloudfla"
+    },
+    {
+      "id": "rp-15-config-missing-migration",
+      "family": "repair",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 23.873
+    },
+    {
+      "id": "rp-16-config-kv-shape",
+      "family": "repair",
+      "kind": "config",
+      "t1_passed": true,
+      "passed": true,
+      "turns": 1,
+      "neurons": 25.618
+    }
+  ]
+}

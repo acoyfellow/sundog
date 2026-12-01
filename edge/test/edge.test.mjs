@@ -114,3 +114,5 @@ test("EdgeModelDO wraps both EdgeClassifier and SequenceGuard with SQLite persis
   const seq = new SequenceGuard(parseSequencePack(baseBytes));
   assert.equal(seq.step("cf d1 list", seq.newState()).routeLabel, "cli");
 });
+
+import "./handwired.test.mjs";

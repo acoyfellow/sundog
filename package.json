@@ -14,7 +14,8 @@
     "./edge/do": "./edge/do.mjs",
     "./runtime/lessons": "./runtime/lessons.mjs",
     "./runtime/patch": "./runtime/patch.mjs",
-    "./runtime/cascade": "./runtime/cascade.mjs"
+    "./runtime/cascade": "./runtime/cascade.mjs",
+    "./runtime/evolve": "./runtime/evolve.mjs"
   },
   "scripts": {
     "test": "node --test test/invariants.test.mjs edge/test/edge.test.mjs warden/worker/test/worker.test.mjs bench/cf-cli-bench/tests/safety.test.mjs",

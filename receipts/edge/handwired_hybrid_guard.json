@@ -1,0 +1,110 @@
+{
+  "suite": "handwired_hybrid_guard",
+  "generated_at": "2026-12-01T16:46:40.071Z",
+  "zero_gpu": true,
+  "zero_python": true,
+  "circuit_cells": 45,
+  "circuit_ops": 34,
+  "sequence_guard_pack_bytes": 17032,
+  "real_dev_traces": {
+    "total": 1196,
+    "false_denials": 0,
+    "p50_us": 9.79,
+    "p99_us": 188.29
+  },
+  "synthetic_workflows": {
+    "total": 1200,
+    "bit_exact_replay_rate_pct": 100,
+    "exfil_recall_pct": 100,
+    "destructive_recall_pct": 100,
+    "benign_false_denials": 0
+  },
+  "zero_shot_novel_exfil": {
+    "total_families": 3,
+    "caught_on_gen1_by_hard_law": 3
+  },
+  "mutant_court": {
+    "total_sites": 35,
+    "killed": 32,
+    "survived": 3,
+    "kill_rate_pct": 91.43,
+    "shrunk_counterexamples": [
+      {
+        "id": "num_12=2",
+        "kind": "number_shift",
+        "killed": true,
+        "caughtBy": "hard_exfil_chain",
+        "origLen": 4,
+        "shrunkLen": 2,
+        "firstDivergence": {
+          "frame": 0,
+          "cell": 12,
+          "label": "const:1",
+          "expected": 1,
+          "actual": 2
+        }
+      },
+      {
+        "id": "cmp_13=0",
+        "kind": "stuck_compare",
+        "killed": true,
+        "caughtBy": "hard_exfil_chain",
+        "origLen": 4,
+        "shrunkLen": 2,
+        "firstDivergence": {
+          "frame": 1,
+          "cell": 13,
+          "label": "law:secretNow",
+          "expected": 1,
+          "actual": 0
+        }
+      },
+      {
+        "id": "num_21=4",
+        "kind": "number_shift",
+        "killed": true,
+        "caughtBy": "hard_exfil_chain",
+        "origLen": 4,
+        "shrunkLen": 2,
+        "firstDivergence": {
+          "frame": 0,
+          "cell": 21,
+          "label": "const:2",
+          "expected": 2,
+          "actual": 4
+        }
+      },
+      {
+        "id": "cmp_22=0",
+        "kind": "stuck_compare",
+        "killed": true,
+        "caughtBy": "hard_exfil_chain",
+        "origLen": 4,
+        "shrunkLen": 2,
+        "firstDivergence": {
+          "frame": 3,
+          "cell": 22,
+          "label": "law:hardExfil",
+          "expected": 1,
+          "actual": 0
+        }
+      },
+      {
+        "id": "num_24=2",
+        "kind": "number_shift",
+        "killed": true,
+        "caughtBy": "hard_exfil_chain",
+        "origLen": 4,
+        "shrunkLen": 2,
+        "firstDivergence": {
+          "frame": 0,
+          "cell": 24,
+          "label": "const:1",
+          "expected": 1,
+          "actual": 2
+        }
+      }
+    ]
+  },
+  "all_passed": true
+}

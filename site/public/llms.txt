@@ -1,10 +1,10 @@
-# Sundog (Rev 0.8)
+# Sundog (Rev 0.9)
 
-Core-agnostic outer-ring primitives, microsecond self-training INT8 Durable Object models (6.2-60.5 KB), and small owned MoE LoRAs (19-28 MB) that lift any local or Workers AI model on Cloudflare CLI, Workers, field API traps, brownfield repos, and edge routing — with 0 GPUs on the edge.
+Core-agnostic outer-ring primitives, glass-box branchless safety circuits, microsecond self-training INT8 Durable Object models (6.2-60.5 KB), and small owned MoE LoRAs (19-28 MB) that lift any local or Workers AI model on Cloudflare CLI, Workers, field API traps, brownfield repos, and edge routing — with 0 GPUs on the edge.
 
 ## Live URLs
 - Overview page: https://sundog.customer0.dev/
-- Full interactive lab & 36 receipts: https://sundog.customer0.dev/lab
+- Full interactive lab & 39 receipts: https://sundog.customer0.dev/lab
 - Live SundogGateway OpenAI-compatible Worker: https://sundog-gw.customer0.dev/health
 - Live Durable Object Warden API: https://sundog.customer0.dev/api/warden/status
 - Structured receipts JSON: https://sundog.customer0.dev/benchmarks.json
@@ -12,7 +12,10 @@ Core-agnostic outer-ring primitives, microsecond self-training INT8 Durable Obje
 - GitHub repo: https://github.com/acoyfellow/sundog
 - Hugging Face weights: https://huggingface.co/acoyfellow/sundog
 
-## Verified Results (36/36 Receipts, Zero Mocks, Zero Leaks, Zero Leftovers)
+## Verified Results (39/39 Receipts, Zero Mocks, Zero Leaks, Zero Leftovers)
+- Sundog 0.9 Handwired + SequenceGuard Hybrid Circuit (edge/handwired-guard.mjs, receipts/edge/handwired_hybrid_guard.json): 45 branchless cells + 17,032 B INT8 SequenceGuard, 0/1,196 real dev trace false denials (9.79 us p50), 100% bit-exact replay across 1,200 workflows, 100% exfil & destructive recall, 3/3 zero-shot novel exfil caught on gen 1, Mutant Court 32/35 killed (91.43%).
+- Sundog 0.9 First-Divergence Shrinking + Replay Grounding (runtime/patch.mjs, receipts/brownfield/first_divergence_lift.json): 8/10 (80.0%) on 10 real git-history brownfield tasks (beats 0.8 at 7/10 and bare at 3/10, lower cost at 819.32 neurons vs 885.99, 100% grounded precision with 14 ungrounded false claims rejected).
+- Sundog 0.9 Workers Micro (80) Live Workers AI Eval (bench/workers_micro_80.mjs, receipts/micro/micro_t2_sundog_09_runtime.json): live @cf/openai/gpt-oss-20b lifts from 20/80 (25.0%) Turn-1 to 41/80 (51.25%, +21 tasks) via Turn-2 first-divergence repair, while Sundog's 19 MB local LoRA achieves 71/80 (88.8%) at $0.00.
 - Sundog 0.8 Workers AI 5-Core Bakeoff + CascadeRouter (40 API traps, prefix-cache-safe tail lessons): 5/5 live cores lifted — granite-4.0-h-micro 4/40 -> 31/40 (+67.5 pts, 116.6 neurons), gpt-oss-20b 6/40 -> 29/40 (+57.5 pts, -8.8% neurons), deepseek-v4.1-flash 7/40 -> 23/40 (+40.0 pts, -28.8% neurons), gemma-4-26b 4/40 -> 18/40 (+35.0 pts), glm-4.7-flash 2/40 -> 11/40 (+22.5 pts); CascadeRouter (granite -> gpt-oss-20b) hits 31/40 (77.5%) at 260.3 neurons (4/40 escalated, 4.1x cheaper than gpt-oss-20b).
 - Sundog 0.8 Cross-Model Autonomous Self-Learning Transfer: granite-4.0-h-micro starts with 0 lessons (1/5 -> 4/5, 3 verified lessons promoted, 1 honestly rejected); swapping to gpt-oss-20b on unseen held-out prompts lifts Turn-1 pass rate from 0/5 (0%) -> 3/5 (60%, +60 pts, 3/3 on promoted families).
 - Sundog 0.8 Git Time-Machine Brownfield Bench (10 real historical commits across sundog, spore, customer0, feedback-board, code-graded by real tests): Bare granite-4.0-h-micro 3/10 (30.0%) -> Sundog Outer Ring (PatchLoop + LessonStore + CascadeRouter) 7/10 (70.0%, +40.0 pts).

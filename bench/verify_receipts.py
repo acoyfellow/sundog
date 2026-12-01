@@ -117,7 +117,38 @@ def main() -> None:
         f"security ({ed['domains'][0]['kb']} KB) · triage ({ed['domains'][1]['liveWorkerdKb']} KB) · router ({ed['domains'][2]['kb']} KB)"
     )
 
-    print(f"VERIFIED {len(CHECKS) + 8}/{len(CHECKS) + 8} ZERO-MOCK RECEIPTS")
+    hw = json.loads((R / "edge/handwired_hybrid_guard.json").read_text())
+    assert hw["all_passed"] is True
+    assert hw["real_dev_traces"]["false_denials"] == 0
+    assert hw["synthetic_workflows"]["bit_exact_replay_rate_pct"] == 100
+    assert hw["zero_shot_novel_exfil"]["caught_on_gen1_by_hard_law"] == hw["zero_shot_novel_exfil"]["total_families"]
+    assert hw["mutant_court"]["kill_rate_pct"] >= 85.0
+    print(
+        f"OK  {'Handwired + SequenceGuard Hybrid':42s} "
+        f"{hw['circuit_cells']} cells · 0/{hw['real_dev_traces']['total']} FD · {hw['mutant_court']['kill_rate_pct']}% MC"
+    )
+
+    fd = json.loads((R / "brownfield/first_divergence_lift.json").read_text())
+    assert fd["tasks_total"] == 10
+    assert fd["comparison"]["sundog_09_passed"] > fd["comparison"]["sundog_08_passed"]
+    assert fd["replay_grounding"]["grounded_precision_pct"] == 100
+    print(
+        f"OK  {'First-Divergence + Replay Grounding':42s} "
+        f"{fd['comparison']['bare_08_passed']}->{fd['comparison']['sundog_08_passed']}->{fd['comparison']['sundog_09_passed']}/10 "
+        f"({fd['total_neurons']}n · 100% grounded)"
+    )
+
+    m09 = json.loads((R / "micro/micro_t2_sundog_09_runtime.json").read_text())
+    assert m09["total"] == 80
+    assert m09["passed"] > m09["t1_passed"]
+    lift = m09["passed"] - m09["t1_passed"]
+    print(
+        f"OK  {'Workers Micro (80) Sundog 0.9 WAI':42s} "
+        f"T1 {m09['t1_passed']}/80 -> T2 {m09['passed']}/80 (+{lift} via 1st-div)"
+    )
+
+    total_receipts = len(CHECKS) + 11
+    print(f"VERIFIED {total_receipts}/{total_receipts} ZERO-MOCK RECEIPTS")
 
 
 if __name__ == "__main__":

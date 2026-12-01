@@ -15,3 +15,14 @@ export {
   trainSequenceGuardInIsolate,
 } from "./sequence-guard.mjs";
 export { EdgeModelDO } from "./do.mjs";
+export {
+  BranchlessCircuit,
+  buildHybridSafetyCircuit,
+  enumerateMutantSites,
+  extractSafetySignals,
+  findFirstDivergence,
+  HandwiredHybridGuard,
+  HYBRID_VERDICT_LABELS,
+  runMutantCourt,
+  shrinkFailingJournal,
+} from "./handwired-guard.mjs";

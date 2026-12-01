@@ -1,0 +1,250 @@
+{
+  "suite": "first_divergence_lift",
+  "generated_at": "2026-12-01T17:14:59.135Z",
+  "fast_core": "@cf/ibm-granite/granite-4.0-h-micro",
+  "strong_core": "@cf/openai/gpt-oss-20b",
+  "tasks_total": 10,
+  "comparison": {
+    "bare_08_passed": 3,
+    "sundog_08_passed": 7,
+    "sundog_09_passed": 8,
+    "lift_vs_bare_pts": 50,
+    "lift_vs_08_pts": 10
+  },
+  "replay_grounding": {
+    "grounded_pass_claims": 8,
+    "ungrounded_false_claims_rejected": 14,
+    "grounded_precision_pct": 100,
+    "all_tasks_failed_before_patch": true
+  },
+  "reflective_evolution": {
+    "evolved_lessons_count": 10,
+    "pareto_frontier": [
+      {
+        "label": "bare_08",
+        "passed": 3,
+        "neurons": 74.8
+      },
+      {
+        "label": "sundog_09_first_div",
+        "passed": 8,
+        "neurons": 819.32
+      }
+    ]
+  },
+  "total_neurons": 819.32,
+  "tasks": [
+    {
+      "id": "sundog_warden_hotswap_alias",
+      "passed": false,
+      "failedBefore": true,
+      "grounded": false,
+      "turns": 3,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 3,
+      "groundedClaims": 0,
+      "neurons": 164.458,
+      "ms": 96370,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "No valid PATCH blocks found"
+      },
+      "detail": "No valid PATCH blocks found"
+    },
+    {
+      "id": "sundog_worker_test_route_labels",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 67.776,
+      "ms": 34800,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "No valid PATCH blocks found"
+      }
+    },
+    {
+      "id": "sundog_warden_do_reset_table",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 73.366,
+      "ms": 28126,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "SEARCH block not found in warden/worker/src/index.ts"
+      }
+    },
+    {
+      "id": "sundog_hotswap_demo_purejs",
+      "passed": false,
+      "failedBefore": true,
+      "grounded": false,
+      "turns": 3,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 3,
+      "groundedClaims": 0,
+      "neurons": 150.779,
+      "ms": 83427,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "Command failed: <home>/.vite-plus/js_runtime/node/26.13.1/bin/node warden/hot_swap_demo.mjs"
+      },
+      "detail": "Command failed: <home>/.vite-plus/js_runtime/node/26.13.1/bin/node warden/hot_swap_demo.mjs\n{\n  \"gen1_before\": [\n    {\n      \"step\": \"read_file .wrangl"
+    },
+    {
+      "id": "customer0_hide_empty_repo_link",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 59.009,
+      "ms": 42896,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "No valid PATCH blocks found"
+      }
+    },
+    {
+      "id": "feedback_readonly_comments_semicolon",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 91.041,
+      "ms": 39689,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "No valid PATCH blocks found"
+      }
+    },
+    {
+      "id": "spore_shell_sanitize_boxname",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 30.459,
+      "ms": 6784,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "No valid PATCH blocks found"
+      }
+    },
+    {
+      "id": "spore_shell_normalize_nullbyte",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 55.123,
+      "ms": 21919,
+      "firstDivergence": {
+        "line": 12,
+        "codeLine": "<<<REPLACE src/shell.mjs",
+        "kind": "SyntaxError",
+        "expected": null,
+        "actual": null,
+        "clue": "SyntaxError: Unexpected token '<<'"
+      }
+    },
+    {
+      "id": "spore_envelope_sensitive_rc_files",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 45.284,
+      "ms": 18368,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "No valid PATCH blocks found"
+      }
+    },
+    {
+      "id": "sundog_edge_classifier_batch",
+      "passed": true,
+      "failedBefore": true,
+      "grounded": true,
+      "turns": 2,
+      "escalated": true,
+      "evolvedPromoted": true,
+      "rejectedClaims": 1,
+      "groundedClaims": 1,
+      "neurons": 82.021,
+      "ms": 27485,
+      "firstDivergence": {
+        "line": null,
+        "codeLine": null,
+        "kind": "VerifierFailure",
+        "expected": null,
+        "actual": null,
+        "clue": "No valid PATCH blocks found"
+      }
+    }
+  ]
+}

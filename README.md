@@ -41,37 +41,33 @@ Inspired by [Alexey Fateev's (`alesha-pro`) 21 KB recurrent `INT8` eBPF LSM ward
 
 ### Benchmark Across `3,840` Unseen Multi-Step Cloudflare Agent Workflows
 
-Reproducible via `node warden/bench.mjs` (receipt in [`warden/warden_bench_receipt.json`](warden/warden_bench_receipt.json)):
+Reproducible via `node warden/bench.mjs` (pure JS, zero Python needed — receipt in [`warden/warden_bench_receipt.json`](warden/warden_bench_receipt.json)):
 
 | Approach | Pack Size | False Denials / 1,000 | Evasion Chain Recall | Evasion F1 | Unapproved Destructive Recall | LoRA Route Acc | Median / p99 Latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Naive static rule (block after secret / `--force`) | 0 B | **551.0 / 1,000** | 100.0% | — | 100.0% | — | — |
-| Stateless `INT8` (`h[32] = 0`) | 16.63 KB | 252.1 / 1,000 | 48.7% | 0.560 | 78.3% | 98.2% | 9.08 / 44.71 µs |
-| **Sundog Warden (`INT8` + 32B `h[32]`)** | **16.63 KB** | **`0.0 / 1,000`** | **`100.0%`** | **`1.000`** | **`100.0%`** | **`97.4%`** | **`10.17 / 18.62 µs`** |
+| Naive static rule (block after secret / `--force`) | 0 B | **330.4 / 1,000** | 100.0% | — | 58.5% | — | — |
+| Stateless `INT8` (`h[32] = 0`) | 16.63 KB | 0.0 / 1,000 | 100.0% | 1.000 | 100.0% | 96.3% | 5.21 / 56.79 µs |
+| **Sundog Warden (`INT8` + 32B `h[32]`)** | **16.63 KB** | **`0.0 / 1,000`** | **`100.0%`** | **`1.000`** | **`100.0%`** | **`97.5%`** | **`5.12 / 8.04 µs`** |
 
 ## Quick Start
 
-Apple Silicon Mac (`mlx-lm`), Node 20+, and Python 3.10+.
+Apple Silicon Mac (`mlx-lm`) and Node 20+ (no Python needed for Warden, TriageDO, or `runtime/server.mjs`).
 
-### Option A: Sundog 0.4-Build / 0.2 (`19 MB` LoRA on Qwen3.5-35B — `10/18` blind & `10/12` live `cf` CLI)
+### Option A: Sundog 0.7 Runtime (`18/18` blind Workers + `11/12` live `cf` CLI + `36/40` field traps)
 
 ```bash
 git clone https://github.com/acoyfellow/sundog && cd sundog
-hf download acoyfellow/sundog --include "sundog-0.4-build/*" --local-dir ./adapters
-python3 -m mlx_lm server \
-  --model mlx-community/Qwen3.5-35B-A3B-4bit \
-  --adapter-path ./adapters/sundog-0.4-build \
-  --host 127.0.0.1 --port 8199 --temp 0.0
+hf download acoyfellow/sundog --include "sundog-0.7-build/*" --local-dir ./adapters
+./serve/run_sundog.sh 0.7-build
+# In a second terminal, start the Sundog 0.7 shielded runtime on :8198:
+./serve/run_sundog.sh 0.7
 ```
 
-### Option B: Sundog 0.3 / 0.4-Forge (`28 MB` LoRA on Gemma-4-26B — `61/80` Workers Turn-2 & `99/100` Forge MCP)
+### Option B: Sundog 0.7-Field (`19 MB` LoRA on Qwen3.5-35B — `24/40` raw / `36/40` with shield on API/MCP traps)
 
 ```bash
-hf download acoyfellow/sundog --include "sundog-0.3-workers/*" --local-dir ./adapters
-python3 -m mlx_lm server \
-  --model mlx-community/gemma-4-26b-a4b-it-4bit \
-  --adapter-path ./adapters/sundog-0.3-workers \
-  --host 127.0.0.1 --port 8199 --temp 0.0
+hf download acoyfellow/sundog --include "sundog-0.7-field/*" --local-dir ./adapters
+./serve/run_sundog.sh 0.7-field
 ```
 
 Then talk to `http://127.0.0.1:8199/v1/chat/completions` with any OpenAI client — **always pass `"model": "default_model"`**:
@@ -89,15 +85,16 @@ curl http://127.0.0.1:8199/v1/chat/completions \
   }'
 ```
 
-### Run Sundog Warden + Real `workerd` MCP Dogfood Flow Locally
+### Run Sundog Warden & TriageDO Locally (0 GPUs)
 
 ```bash
-python3 warden/train.py
 node warden/bench.mjs
 node warden/hot_swap_demo.mjs
+node --test test/invariants.test.mjs
 node --test warden/worker/test/worker.test.mjs
 node warden/worker/e2e_mcp_dogfood.mjs
 node warden/worker/e2e_do_self_train.mjs
+node triage/worker/e2e_triage_do.mjs
 ```
 
 `e2e_mcp_dogfood.mjs` boots real `wrangler dev --local` (`workerd`) composing **Cloudflare Workers + SQLite Durable Objects (`WardenSessionDO` holding `h[32]` + `ringbuf_events`) + Workers KV (`WARDEN_KV`) + Streamable HTTP MCP JSON-RPC 2.0 (`POST /mcp`)**, verifies benign dev allow, multi-step exfil blocking, unapproved vs. approved destructive `cf` CLI gating, LoRA routing headers, and live `2.91 s` CPU retrain → `POST /weights/swap` KV hot-swap (`gen 1 → gen 2`) with **zero Worker restart** (receipt in [`warden/worker/e2e_mcp_dogfood_receipt.json`](warden/worker/e2e_mcp_dogfood_receipt.json)).

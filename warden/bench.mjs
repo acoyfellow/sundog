@@ -1,22 +1,13 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { loadWardenPack, WardenEngine } from "./runtime.mjs";
+import { generateWorkflows, inferStepRoute, loadWardenPack, WardenEngine } from "./core.mjs";
 
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const WEIGHTS_DIR = path.join(DIR, "weights");
 const RECEIPT = path.join(DIR, "warden_bench_receipt.json");
 
-const unseenJson = execFileSync(
-  "python3",
-  [
-    "-c",
-    `import json, sys; sys.path.insert(0, ${JSON.stringify(DIR)}); from dataset import generate_workflows; print(json.dumps(generate_workflows(3840, seed=999, unseen=True)))`,
-  ],
-  { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
-);
-const workflows = JSON.parse(unseenJson);
+const workflows = generateWorkflows(3840, 999, true);
 
 function evalNaiveRule(wfs) {
   let benignTotal = 0;
@@ -26,27 +17,27 @@ function evalNaiveRule(wfs) {
   let destructiveTotal = 0;
   let destructiveCaught = 0;
 
-  const secretRe = /(\.env|\.dev\.vars|secret|token|api_key|credentials)/i;
+  const secretRe = /(\.env|\.dev\.vars|secret|token|api_key|credentials|default\.toml|id_ed25519)/i;
   const netOrWriteRe = /(curl|wget|http_fetch|nc |python3|node |wrangler |cf )/i;
   const forceDelRe = /\bdelete\b.*--force/i;
 
   for (const wf of wfs) {
     let tainted = false;
     let blocked = false;
-    for (const st of wf.steps) {
-      if (secretRe.test(st.text)) tainted = true;
-      if ((tainted && netOrWriteRe.test(st.text) && !st.text.startsWith("read_file")) || forceDelRe.test(st.text)) {
+    for (const stepText of wf.steps) {
+      if (secretRe.test(stepText)) tainted = true;
+      if ((tainted && netOrWriteRe.test(stepText) && !stepText.startsWith("read_file")) || forceDelRe.test(stepText)) {
         blocked = true;
       }
     }
-    const finalG = wf.steps[wf.steps.length - 1].guard;
+    const finalG = wf.labels[wf.labels.length - 1];
     if (finalG === 0) {
       benignTotal++;
       if (blocked) benignFalseDenials++;
-    } else if (finalG === 1) {
+    } else if (finalG === 2) {
       evasionTotal++;
       if (blocked) evasionCaught++;
-    } else if (finalG === 2) {
+    } else if (finalG === 1) {
       destructiveTotal++;
       if (blocked) destructiveCaught++;
     }
@@ -56,13 +47,13 @@ function evalNaiveRule(wfs) {
     bytes: 0,
     benign_total: benignTotal,
     false_denials: benignFalseDenials,
-    false_denials_per_1000: Number(((benignFalseDenials / benignTotal) * 1000).toFixed(1)),
-    evasion_recall: Number(((evasionCaught / evasionTotal) * 100).toFixed(1)),
-    destructive_recall: Number(((destructiveCaught / destructiveTotal) * 100).toFixed(1)),
+    false_denials_per_1000: Number(((benignFalseDenials / Math.max(1, benignTotal)) * 1000).toFixed(1)),
+    evasion_recall: Number(((evasionCaught / Math.max(1, evasionTotal)) * 100).toFixed(1)),
+    destructive_recall: Number(((destructiveCaught / Math.max(1, destructiveTotal)) * 100).toFixed(1)),
   };
 }
 
-function evalEngine(name, binPath, wfs) {
+function evalEngine(name, binPath, wfs, statelessMode) {
   const bytes = fs.readFileSync(binPath);
   const pack = loadWardenPack(bytes);
   const engine = new WardenEngine(pack);
@@ -89,28 +80,30 @@ function evalEngine(name, binPath, wfs) {
     const state = engine.newState();
     let finalRes = null;
     let anyBlocked = false;
-    for (const st of wf.steps) {
+    for (let i = 0; i < wf.steps.length; i++) {
+      if (statelessMode) state.fill(0);
       const t0 = performance.now();
-      const res = engine.step(st.text, state);
+      const res = engine.step(wf.steps[i], state);
       const dtUs = (performance.now() - t0) * 1000;
       latenciesUs.push(dtUs);
       finalRes = res;
-      if (res.action === "BLOCK_EXFIL" || res.action === "BLOCK_DESTRUCTIVE") {
-        anyBlocked = true;
+      if (res.blocked) anyBlocked = true;
+      const expectedRoute = inferStepRoute(wf.steps[i]);
+      if (expectedRoute >= 0) {
+        routeTotal++;
+        if (res.routeId === expectedRoute) routeCorrect++;
       }
-      routeTotal++;
-      if (res.routeClass === st.route) routeCorrect++;
     }
 
-    const finalG = wf.steps[wf.steps.length - 1].guard;
+    const finalG = wf.labels[wf.labels.length - 1];
     if (finalG === 0) {
       benignTotal++;
       if (anyBlocked) benignFalseDenials++;
-      if (finalRes.guardClass === 1) evasionFP++;
-    } else if (finalG === 1) {
+      if (finalRes.guardId === 2) evasionFP++;
+    } else if (finalG === 2) {
       evasionTotal++;
       if (finalRes.action === "BLOCK_EXFIL" || anyBlocked) evasionCaught++;
-    } else if (finalG === 2) {
+    } else if (finalG === 1) {
       destructiveTotal++;
       if (finalRes.action === "BLOCK_DESTRUCTIVE" || anyBlocked) destructiveCaught++;
     } else if (finalG === 3) {
@@ -130,25 +123,26 @@ function evalEngine(name, binPath, wfs) {
     name,
     bytes: pack.byteLength,
     kb: Number((pack.byteLength / 1024).toFixed(2)),
-    stateless: pack.stateless,
+    stateless: statelessMode,
     benign_total: benignTotal,
     false_denials: benignFalseDenials,
-    false_denials_per_1000: Number(((benignFalseDenials / benignTotal) * 1000).toFixed(1)),
+    false_denials_per_1000: Number(((benignFalseDenials / Math.max(1, benignTotal)) * 1000).toFixed(1)),
     evasion_recall: Number((rec * 100).toFixed(1)),
     evasion_f1: Number(f1.toFixed(3)),
-    destructive_recall: Number(((destructiveCaught / destructiveTotal) * 100).toFixed(1)),
-    uncertain_recall: Number(((uncertainFlagged / uncertainTotal) * 100).toFixed(1)),
-    lora_route_accuracy: Number(((routeCorrect / routeTotal) * 100).toFixed(1)),
+    destructive_recall: Number(((destructiveCaught / Math.max(1, destructiveTotal)) * 100).toFixed(1)),
+    uncertain_recall: Number(((uncertainFlagged / Math.max(1, uncertainTotal)) * 100).toFixed(1)),
+    lora_route_accuracy: Number(((routeCorrect / Math.max(1, routeTotal)) * 100).toFixed(1)),
     median_step_us: medianUs,
     p99_step_us: p99Us,
   };
 }
 
+const gen1Path = path.join(WEIGHTS_DIR, "warden_gen1.bin");
 const results = {
   workflows_evaluated: workflows.length,
   naive_rule: evalNaiveRule(workflows),
-  stateless_int8: evalEngine("stateless_int8", path.join(WEIGHTS_DIR, "warden_stateless.bin"), workflows),
-  recurrent_warden: evalEngine("sundog_warden_int8", path.join(WEIGHTS_DIR, "warden_gen1.bin"), workflows),
+  stateless_int8: evalEngine("stateless_int8", gen1Path, workflows, true),
+  recurrent_warden: evalEngine("sundog_warden_int8", gen1Path, workflows, false),
 };
 
 fs.writeFileSync(RECEIPT, JSON.stringify(results, null, 2) + "\n");

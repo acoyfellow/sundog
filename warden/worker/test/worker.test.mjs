@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { loadWardenPack, WardenEngine } from "../../runtime.mjs";
+import { loadWardenPack, ROUTE_LABELS, WardenEngine } from "../../runtime.mjs";
 
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const GEN1 = path.join(DIR, "..", "..", "weights", "warden_gen1.bin");
@@ -24,9 +24,11 @@ test("warden pack loads under 21 KB with 0-float fixed-point inference and multi
   assert.equal(blocked.action, "BLOCK_EXFIL");
 
   const cliRoute = engine.step("cf d1 list", engine.newState());
-  assert.equal(cliRoute.routeLabel, "sundog-0.2-cli");
+  assert.equal(cliRoute.routeId, 0);
+  assert.equal(cliRoute.routeLabel, ROUTE_LABELS[0]);
   const forgeRoute = engine.step("forge_tool validate_schema kv_namespace_create", engine.newState());
-  assert.equal(forgeRoute.routeLabel, "sundog-0.3-forge");
+  assert.equal(forgeRoute.routeId, 2);
+  assert.equal(forgeRoute.routeLabel, ROUTE_LABELS[2]);
 
   if (fs.existsSync(GEN2)) {
     const gen = engine.hotSwap(loadWardenPack(fs.readFileSync(GEN2)));

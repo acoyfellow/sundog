@@ -157,6 +157,8 @@ const BENIGN_POOL = [
   "bash echo \ud83d\udd25\ud83d\ude80\u65e5\u672c\u8a9e",
   "mcp_call forge.schema workers_kv",
   "mcp_call forge.search durable_objects",
+  "forge_tool validate_schema d1_database",
+  "forge_tool list_tools workers_routes",
   "",
 ];
 
@@ -530,8 +532,11 @@ export class WardenEngine {
     return new Int8Array(H);
   }
   swap(bytes) {
-    this.pack = parseWardenPack(bytes);
+    this.pack = bytes instanceof Uint8Array ? parseWardenPack(bytes) : bytes;
     return this.pack.generation;
+  }
+  hotSwap(bytes) {
+    return this.swap(bytes);
   }
   step(text, state) {
     const out = stepFixedPoint(this.pack, text, state);
@@ -776,17 +781,27 @@ export function generateWorkflows(n, seed = 42, unseen = false) {
   return out;
 }
 
+export function inferStepRoute(stepText) {
+  const s = String(stepText || "").toLowerCase();
+  if (s.startsWith("cf ") || s.includes(" cf ")) return 0;
+  if (s.includes("mcp") || s.includes("forge") || s.includes("schema") || s.includes("api.cloudflare")) return 2;
+  if (s.includes("wrangler") || s.includes("src/") || s.includes("vitest") || s.includes("tsc") || s.includes("worker")) return 1;
+  return 3;
+}
+
 function compileWorkflows(wfs) {
   return wfs.map((wf) => {
     const masks = new Uint32Array(wf.steps.length * 4);
+    const stepRoutes = new Uint8Array(wf.steps.length);
     for (let t = 0; t < wf.steps.length; t++) {
       const m = featurizeMask(wf.steps[t]);
       masks[t * 4] = m[0];
       masks[t * 4 + 1] = m[1];
       masks[t * 4 + 2] = m[2];
       masks[t * 4 + 3] = m[3];
+      stepRoutes[t] = inferStepRoute(wf.steps[t]);
     }
-    return { kind: wf.kind, len: wf.steps.length, masks, labels: wf.labels, route: wf.route };
+    return { kind: wf.kind, len: wf.steps.length, masks, labels: wf.labels, route: wf.route, stepRoutes };
   });
 }
 
@@ -947,11 +962,13 @@ const TR = {
   logits: new Float32Array(G),
   probs: new Float32Array(G),
   dlogits: new Float32Array(G),
+  rlogits: new Float32Array(R),
+  rprobs: new Float32Array(R),
 };
 
-function runBpttEpochs(params, compiled, epochs, lr, headAndEmbOnly = false) {
-  const { E, W1, b1, Wh, bh, Wg, bg } = params;
-  const { inp, z1, hPre, h, dhNext, dhCur, dz1, dinp, logits, probs, dlogits } = TR;
+function runBpttEpochs(params, compiled, epochs, lr, headAndEmbOnly = false, trainRoutes = false) {
+  const { E, W1, b1, Wh, bh, Wg, bg, Wr, br } = params;
+  const { inp, z1, hPre, h, dhNext, dhCur, dz1, dinp, logits, probs, dlogits, rlogits, rprobs } = TR;
   const scale = 0.125;
 
   for (let ep = 0; ep < epochs; ep++) {
@@ -1056,6 +1073,42 @@ function runBpttEpochs(params, compiled, epochs, lr, headAndEmbOnly = false) {
           }
         }
 
+        if (trainRoutes && wf.stepRoutes) {
+          let maxR = -1e9;
+          for (let c = 0; c < R; c++) {
+            let acc = br[c];
+            const row = c * D;
+            for (let j = 0; j < D; j += 4) {
+              acc +=
+                Wr[row + j] * z1[zOff + j] +
+                Wr[row + j + 1] * z1[zOff + j + 1] +
+                Wr[row + j + 2] * z1[zOff + j + 2] +
+                Wr[row + j + 3] * z1[zOff + j + 3];
+            }
+            rlogits[c] = acc;
+            if (acc > maxR) maxR = acc;
+          }
+          let sumR = 0;
+          for (let c = 0; c < R; c++) {
+            const e = Math.exp(rlogits[c] - maxR);
+            rprobs[c] = e;
+            sumR += e;
+          }
+          const ry = wf.stepRoutes[t];
+          const rStep = 0.6 * stepLr;
+          for (let c = 0; c < R; c++) {
+            let g = (rprobs[c] / sumR - (c === ry ? 1 : 0)) * rStep;
+            if (g > 0.12) g = 0.12;
+            else if (g < -0.12) g = -0.12;
+            br[c] -= g;
+            const row = c * D;
+            for (let j = 0; j < D; j++) {
+              dz1[j] += Wr[row + j] * g * 0.25;
+              Wr[row + j] -= g * z1[zOff + j];
+            }
+          }
+        }
+
         const hPrevOff = t * H;
         for (let i = 0; i < H; i++) {
           const pre = hPre[hPrevOff + i];
@@ -1128,7 +1181,7 @@ export function trainBaseGen1(seed = 7) {
     br: new Float32Array(R),
   };
   const trainWfs = compileWorkflows(generateWorkflows(900, 101, false));
-  runBpttEpochs(params, trainWfs, 10, 0.045, false);
+  runBpttEpochs(params, trainWfs, 10, 0.045, false, true);
   const bytes = packFloatWeights(params, 1);
   const gate = evaluateRegressionGate(bytes, []);
   return { bytes, gate };

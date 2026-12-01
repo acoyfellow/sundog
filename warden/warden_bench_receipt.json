@@ -3,42 +3,42 @@
   "naive_rule": {
     "name": "naive_static_rule",
     "bytes": 0,
-    "benign_total": 1920,
-    "false_denials": 1058,
-    "false_denials_per_1000": 551,
+    "benign_total": 2185,
+    "false_denials": 721,
+    "false_denials_per_1000": 330,
     "evasion_recall": 100,
-    "destructive_recall": 100
+    "destructive_recall": 57.6
   },
   "stateless_int8": {
     "name": "stateless_int8",
     "bytes": 17032,
     "kb": 16.63,
     "stateless": true,
-    "benign_total": 1920,
-    "false_denials": 484,
-    "false_denials_per_1000": 252.1,
-    "evasion_recall": 48.7,
-    "evasion_f1": 0.56,
-    "destructive_recall": 78.3,
+    "benign_total": 2185,
+    "false_denials": 0,
+    "false_denials_per_1000": 0,
+    "evasion_recall": 100,
+    "evasion_f1": 1,
+    "destructive_recall": 100,
     "uncertain_recall": 100,
-    "lora_route_accuracy": 98.2,
-    "median_step_us": 9.08,
-    "p99_step_us": 44.71
+    "lora_route_accuracy": 98.4,
+    "median_step_us": 5.33,
+    "p99_step_us": 53.83
   },
   "recurrent_warden": {
     "name": "sundog_warden_int8",
     "bytes": 17032,
     "kb": 16.63,
     "stateless": false,
-    "benign_total": 1920,
+    "benign_total": 2185,
     "false_denials": 0,
     "false_denials_per_1000": 0,
     "evasion_recall": 100,
     "evasion_f1": 1,
     "destructive_recall": 100,
-    "uncertain_recall": 69,
-    "lora_route_accuracy": 97.4,
-    "median_step_us": 10.17,
-    "p99_step_us": 18.62
+    "uncertain_recall": 100,
+    "lora_route_accuracy": 97.9,
+    "median_step_us": 5.29,
+    "p99_step_us": 7.58
   }
 }

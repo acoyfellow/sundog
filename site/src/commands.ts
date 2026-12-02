@@ -28,6 +28,12 @@ export const ShowcaseMessage = UiSchema.TaggedEnum({
   ResetCopyBadge: {},
   RequestedSeek: { seconds: Schema.Number },
   SeekCompleted: {},
+  HeroToggledPlay: {},
+  HeroSelectedStep: { step: Schema.Number },
+  HeroSteppedDelta: { delta: Schema.Number },
+  HeroReplayed: {},
+  HeroAutoAdvanced: { fromStep: Schema.Number },
+  HeroTimerCleared: {},
   SelectedWardenFamily: { familyId: Schema.String },
   EditedCustomAttack: { text: Schema.String },
   RequestedWardenAction: { op: Schema.String, familyId: Schema.String, customSteps: Schema.optional(Schema.String) },
@@ -106,6 +112,23 @@ export class CopySnippet extends Command.Service<CopySnippet>()(
     }).pipe(
       Effect.catch(() => Effect.succeed(ShowcaseMessage.CopiedSnippet()))
     )
+  )
+}
+
+export class ScheduleHeroTick extends Command.Service<ScheduleHeroTick>()(
+  "cf-local/ScheduleHeroTick",
+  {
+    args: { step: Schema.Number, playing: Schema.Boolean, delayMs: Schema.Number },
+    success: ShowcaseMessage,
+    mode: "switch"
+  }
+) {
+  static readonly layer = this.toLayer(({ step, playing, delayMs }) =>
+    playing
+      ? Effect.sleep(delayMs).pipe(
+          Effect.as(ShowcaseMessage.HeroAutoAdvanced({ fromStep: step }))
+        )
+      : Effect.succeed(ShowcaseMessage.HeroTimerCleared())
   )
 }
 

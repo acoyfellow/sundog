@@ -16,6 +16,7 @@ import {
   CopySnippet,
   LoadSiteData,
   RunWardenLab,
+  ScheduleHeroTick,
   SeekVideo,
   ShowcaseMessage
 } from "./commands"
@@ -30,6 +31,9 @@ export const ShowcaseModel = Schema.Struct({
   dropin: DropinTab,
   copied: Schema.Boolean,
   error: Schema.NullOr(Schema.String),
+  heroStep: Schema.Number,
+  heroPlaying: Schema.Boolean,
+  heroEpoch: Schema.Number,
   warden: WardenLabState
 })
 export type ShowcaseModel = typeof ShowcaseModel.Type
@@ -76,6 +80,55 @@ const INITIAL_WARDEN: WardenLabState = {
   ]
 }
 
+const HERO_STEP_MS = 4400
+
+const HERO_STEPS: ReadonlyArray<{
+  num: string
+  tag: string
+  title: string
+  role: string
+  headline: string
+  narration: string
+  proof: string
+}> = [
+  {
+    num: "01",
+    tag: "ROUTE",
+    title: "Route",
+    role: "2 KB Edge",
+    headline: "1. Every request hits a 2 KB edge router first.",
+    narration: "Zero GPUs needed: EdgeClassifier sorts each prompt into a slice in microseconds so routine work tries fast open weights while hard reasoning stays on frontier SOTA.",
+    proof: "48/48 slices · 13 µs · 0 GPUs"
+  },
+  {
+    num: "02",
+    tag: "TRY & CHECK",
+    title: "Try & Check",
+    role: "Fast OSS",
+    headline: "2. Fast open models run alongside real verification.",
+    narration: "A small Workers AI model answers 3×–4× faster for pennies, while Sundog checks the output against frontier truth and catches any exact JSON or tool diff.",
+    proof: "10/12 bare JSON · exact diff caught"
+  },
+  {
+    num: "03",
+    tag: "SELF-HEAL",
+    title: "Self-Heal",
+    role: "LessonDO",
+    headline: "3. One failure teaches the edge — no weight retraining.",
+    narration: "LessonDO distills a structural rule from the shadow diff, replays the failed prompt to prove FAIL → PASS, and promotes the lesson into live SQLite storage.",
+    proof: "10/12 → 12/12 held-out JSON"
+  },
+  {
+    num: "04",
+    tag: "CUTOVER",
+    title: "Cutover",
+    role: "Safe Switch",
+    headline: "4. Proven slices switch safely; hard ones stay on SOTA.",
+    narration: "Three of four slices reach 100% parity and cut the bill by 99.8%, while a 2-judge blind panel keeps open reasoning on frontier SOTA with zero silent regressions.",
+    proof: "3/4 switched · -99.8% bill · 0 regressions"
+  }
+]
+
 const INITIAL_MODEL: ShowcaseModel = {
   benchmarks: null,
   snippets: null,
@@ -86,6 +139,9 @@ const INITIAL_MODEL: ShowcaseModel = {
   dropin: "mlx",
   copied: false,
   error: null,
+  heroStep: 0,
+  heroPlaying: true,
+  heroEpoch: 0,
   warden: INITIAL_WARDEN
 }
 
@@ -777,7 +833,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
   init: ($) =>
     $.set(INITIAL_MODEL)
       .run(LoadSiteData.make({}))
-      .run(RunWardenLab.make({ op: "status", familyId: "dns_tunnel_exfil" })),
+      .run(RunWardenLab.make({ op: "status", familyId: "dns_tunnel_exfil" }))
+      .run(ScheduleHeroTick.make({ step: 0, playing: true, delayMs: HERO_STEP_MS })),
 
   head: () => [Head.title("Sundog — An Experimental Cloudflare Model")],
 
@@ -794,6 +851,56 @@ const ShowcaseAppBase = ShowcaseDef.make({
     ResetCopyBadge: ($) => $.evolve({ copied: false }),
     RequestedSeek: ($, { seconds }) => $.run(SeekVideo.make({ seconds })),
     SeekCompleted: ($) => $,
+    HeroToggledPlay: ($) => {
+      const nextPlaying = !$.model.heroPlaying
+      return $.evolve({ heroPlaying: nextPlaying }).run(
+        ScheduleHeroTick.make({
+          step: $.model.heroStep,
+          playing: nextPlaying,
+          delayMs: HERO_STEP_MS
+        })
+      )
+    },
+    HeroSelectedStep: ($, { step }) => {
+      const clamped = ((step % HERO_STEPS.length) + HERO_STEPS.length) % HERO_STEPS.length
+      return $.evolve({ heroStep: clamped, heroEpoch: $.model.heroEpoch + 1 }).run(
+        ScheduleHeroTick.make({
+          step: clamped,
+          playing: $.model.heroPlaying,
+          delayMs: HERO_STEP_MS
+        })
+      )
+    },
+    HeroSteppedDelta: ($, { delta }) => {
+      const next = ($.model.heroStep + delta + HERO_STEPS.length) % HERO_STEPS.length
+      return $.evolve({ heroStep: next, heroEpoch: $.model.heroEpoch + 1 }).run(
+        ScheduleHeroTick.make({
+          step: next,
+          playing: $.model.heroPlaying,
+          delayMs: HERO_STEP_MS
+        })
+      )
+    },
+    HeroReplayed: ($) =>
+      $.evolve({ heroStep: 0, heroPlaying: true, heroEpoch: $.model.heroEpoch + 1 }).run(
+        ScheduleHeroTick.make({
+          step: 0,
+          playing: true,
+          delayMs: HERO_STEP_MS
+        })
+      ),
+    HeroAutoAdvanced: ($, { fromStep }) => {
+      if (!$.model.heroPlaying || $.model.heroStep !== fromStep) return $
+      const next = (fromStep + 1) % HERO_STEPS.length
+      return $.evolve({ heroStep: next, heroEpoch: $.model.heroEpoch + 1 }).run(
+        ScheduleHeroTick.make({
+          step: next,
+          playing: true,
+          delayMs: HERO_STEP_MS
+        })
+      )
+    },
+    HeroTimerCleared: ($) => $,
     SelectedWardenFamily: ($, { familyId }) =>
       $.evolve({
         warden: { ...$.model.warden, selectedFamily: familyId }
@@ -1079,16 +1186,212 @@ const ShowcaseAppBase = ShowcaseDef.make({
             "Core-agnostic outer-ring primitives, microsecond self-training edge models, and small owned adapters that lift any local or Workers AI model — zero GPUs on the edge."
           ),
 
-          h.figure.class("mt-6 sm:mt-7 w-full").children(
-            h.img
-              .attr("src", "/sundog-blueprint.svg")
-              .attr("alt", "Sundog Blueprint: Run, Break, Heal, Succeed through the 16 KB gate, 19 MB LoRA, and real checks")
-              .class("hidden sm:block w-full h-auto border border-[#cfd2c9]"),
-            h.img
-              .attr("src", "/sundog-blueprint-mobile.svg")
-              .attr("alt", "Sundog Blueprint: Run, Break, Heal, Succeed through the 16 KB gate, 19 MB LoRA, and real checks")
-              .class("block sm:hidden w-full h-auto border border-[#cfd2c9]")
-          ),
+          (() => {
+            const active = HERO_STEPS[model.heroStep] ?? HERO_STEPS[0]
+            const railPct = (model.heroStep / (HERO_STEPS.length - 1)) * 100
+            const pausedCls = model.heroPlaying ? "" : "hero-paused"
+            return h.section
+              .attr("aria-label", "How Sundog works — interactive step walkthrough")
+              .class(`mt-6 sm:mt-7 w-full border border-[#cfd2c9] bg-[#f6f6f2] ${pausedCls}`)
+              .children(
+                h.div.class("flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 border-b border-[#dde0d8] bg-[#efefe9]/70").children(
+                  h.div.class("flex items-center gap-2 font-mono text-[11px] tracking-[0.06em] uppercase").children(
+                    h.span.class(
+                      "inline-block w-2 h-2 rounded-full shrink-0",
+                      model.heroPlaying ? "bg-[#f38020] hero-dot-live" : "bg-[#70777e]"
+                    ),
+                    h.span.class("font-semibold text-[#171a1c]").children(`Step ${active.num} / 0${HERO_STEPS.length}`),
+                    h.span.class("text-[#70777e]").children("·"),
+                    h.span.class("text-[#c45508] font-semibold").children(active.tag),
+                    !model.heroPlaying
+                      ? h.span.class("ml-1 px-1.5 py-0.5 text-[10px] bg-[#eaebe5] border border-[#cfd2c9] text-[#52585e]").children("Paused")
+                      : null
+                  ),
+                  h.div.class("flex items-center gap-1.5 font-mono text-[11px]").children(
+                    h.button
+                      .attr("type", "button")
+                      .attr("aria-pressed", model.heroPlaying ? "false" : "true")
+                      .attr("aria-label", model.heroPlaying ? "Pause walkthrough" : "Play walkthrough")
+                      .class("px-2.5 py-1 bg-[#171a1c] text-[#efefe9] hover:bg-[#2c3136] transition cursor-pointer font-medium")
+                      .on("click", () => ShowcaseMessage.HeroToggledPlay())
+                      .children(model.heroPlaying ? "⏸ Pause" : "▶ Play"),
+                    h.button
+                      .attr("type", "button")
+                      .attr("aria-label", "Previous step")
+                      .class("px-2 py-1 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#171a1c] transition cursor-pointer")
+                      .on("click", () => ShowcaseMessage.HeroSteppedDelta({ delta: -1 }))
+                      .children("←"),
+                    h.button
+                      .attr("type", "button")
+                      .attr("aria-label", "Next step")
+                      .class("px-2 py-1 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#171a1c] transition cursor-pointer")
+                      .on("click", () => ShowcaseMessage.HeroSteppedDelta({ delta: 1 }))
+                      .children("→"),
+                    h.button
+                      .attr("type", "button")
+                      .attr("aria-label", "Replay from step 1")
+                      .class("px-2 py-1 bg-[#f6f6f2] border border-[#cfd2c9] text-[#52585e] hover:text-[#171a1c] hover:border-[#171a1c] transition cursor-pointer")
+                      .on("click", () => ShowcaseMessage.HeroReplayed())
+                      .children("↺")
+                  )
+                ),
+
+                h.div.class("hero-grid px-4 sm:px-7 py-6 sm:py-9").children(
+                  h.div.class("hidden sm:block relative").children(
+                    h.div.class("absolute top-[22px] left-[12.5%] right-[12.5%] h-[2px] bg-[#d7dad0] z-0").children(
+                      h.div
+                        .class("h-full bg-[#1c6b4d] transition-all duration-500")
+                        .attr("style", `width: ${railPct}%`),
+                      h.span
+                        .key(`dot-h-${model.heroStep}-${model.heroEpoch}`)
+                        .attr("aria-hidden", "true")
+                        .class(
+                          `absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#f38020] border-2 border-[#f6f6f2] pointer-events-none hero-travel-${model.heroStep}`
+                        )
+                    ),
+                    h.div.class("grid grid-cols-4 gap-4 relative z-10").children(
+                      HERO_STEPS.map((st, idx) => {
+                        const isActive = idx === model.heroStep
+                        const isDone = idx < model.heroStep
+                        return h.button
+                          .key(st.num)
+                          .attr("type", "button")
+                          .on("click", () => ShowcaseMessage.HeroSelectedStep({ step: idx }))
+                          .class("flex flex-col items-center text-center group cursor-pointer focus:outline-none")
+                          .children(
+                            h.span
+                              .class(
+                                "relative w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-semibold border-2 transition-all duration-300",
+                                isActive
+                                  ? "bg-[#f8efe7] border-[#f38020] text-[#c45508] shadow-[0_0_0_4px_rgba(243,128,32,0.14)]"
+                                  : isDone
+                                    ? "bg-[#e4f0ea] border-[#1c6b4d] text-[#1c6b4d]"
+                                    : "bg-[#f6f6f2] border-[#d7dad0] text-[#9aa0a6] group-hover:border-[#8d949b] group-hover:text-[#52585e]"
+                              )
+                              .children(
+                                isDone ? "✓" : st.num,
+                                isActive
+                                  ? h.span
+                                      .key(`dot-badge-h-${model.heroStep}-${model.heroEpoch}`)
+                                      .attr("aria-hidden", "true")
+                                      .class("absolute -right-1 -top-1 w-3 h-3 rounded-full bg-[#f38020] border-2 border-[#f6f6f2] hero-dot-live")
+                                  : null
+                              ),
+                            h.span
+                              .class(
+                                "mt-3 text-sm font-semibold tracking-[-0.01em] transition-colors",
+                                isActive ? "text-[#171a1c]" : isDone ? "text-[#454b52]" : "text-[#8d949b] group-hover:text-[#454b52]"
+                              )
+                              .children(st.title),
+                            h.span
+                              .class(
+                                "mt-0.5 font-mono text-[11px] transition-colors",
+                                isActive ? "text-[#c45508]" : isDone ? "text-[#52585e]" : "text-[#9aa0a6]"
+                              )
+                              .children(st.role)
+                          )
+                      })
+                    )
+                  ),
+
+                  h.div.class("block sm:hidden relative").children(
+                    h.div.class("absolute top-[22px] bottom-[22px] left-[19px] w-[2px] bg-[#d7dad0] z-0").children(
+                      h.div
+                        .class("w-full bg-[#1c6b4d] transition-all duration-500")
+                        .attr("style", `height: ${railPct}%`)
+                    ),
+                    h.div.class("flex flex-col gap-2.5 relative z-10").children(
+                      HERO_STEPS.map((st, idx) => {
+                        const isActive = idx === model.heroStep
+                        const isDone = idx < model.heroStep
+                        return h.button
+                          .key(st.num)
+                          .attr("type", "button")
+                          .on("click", () => ShowcaseMessage.HeroSelectedStep({ step: idx }))
+                          .class("w-full flex items-center gap-3 text-left pr-1 py-1 transition cursor-pointer")
+                          .children(
+                            h.span
+                              .class(
+                                "relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-mono text-xs font-semibold border-2 transition-all",
+                                isActive
+                                  ? "bg-[#f8efe7] border-[#f38020] text-[#c45508]"
+                                  : isDone
+                                    ? "bg-[#e4f0ea] border-[#1c6b4d] text-[#1c6b4d]"
+                                    : "bg-[#f6f6f2] border-[#d7dad0] text-[#9aa0a6]"
+                              )
+                              .children(
+                                isDone ? "✓" : st.num,
+                                isActive
+                                  ? h.span
+                                      .key(`dot-m-${model.heroStep}-${model.heroEpoch}`)
+                                      .attr("aria-hidden", "true")
+                                      .class("absolute -right-1 -top-1 w-3 h-3 rounded-full bg-[#f38020] border-2 border-[#f6f6f2] hero-dot-live")
+                                  : null
+                              ),
+                            h.div
+                              .class(
+                                "flex-1 min-w-0 px-3 py-2 border transition-colors",
+                                isActive
+                                  ? "bg-[#f8efe7] border-[#f38020]"
+                                  : isDone
+                                    ? "bg-[#f6f6f2] border-[#cfd2c9]"
+                                    : "bg-[#f6f6f2] border-[#e2e5dd]"
+                              )
+                              .children(
+                                h.div.class("flex items-baseline justify-between gap-2").children(
+                                  h.span
+                                    .class(
+                                      "text-[13.5px] font-semibold",
+                                      isActive ? "text-[#171a1c]" : isDone ? "text-[#454b52]" : "text-[#8d949b]"
+                                    )
+                                    .children(st.title),
+                                  h.span
+                                    .class(
+                                      "font-mono text-[10.5px]",
+                                      isActive ? "text-[#c45508]" : isDone ? "text-[#52585e]" : "text-[#9aa0a6]"
+                                    )
+                                    .children(st.role)
+                                )
+                              )
+                          )
+                      })
+                    )
+                  )
+                ),
+
+                h.div.class("grid grid-cols-4 gap-1 px-3.5 sm:px-5 pt-2.5 bg-[#efefe9]/85 border-t border-[#dde0d8]").children(
+                  HERO_STEPS.map((st, idx) => {
+                    const isActive = idx === model.heroStep
+                    const isDone = idx < model.heroStep
+                    return h.button
+                      .key(`scrub-${st.num}`)
+                      .attr("type", "button")
+                      .attr("aria-label", `Jump to step ${idx + 1}: ${st.title}`)
+                      .on("click", () => ShowcaseMessage.HeroSelectedStep({ step: idx }))
+                      .class("h-1.5 w-full bg-[#d7dad0] overflow-hidden cursor-pointer")
+                      .children(
+                        isDone
+                          ? h.span.class("block h-full w-full bg-[#1c6b4d]")
+                          : isActive
+                            ? h.span
+                                .key(`fill-${model.heroStep}-${model.heroEpoch}`)
+                                .class("block h-full w-full bg-[#f38020] hero-bar-active")
+                            : null
+                      )
+                  })
+                ),
+
+                h.div.class("px-4 sm:px-6 py-4 bg-[#efefe9]/85 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3").children(
+                  h.div.class("min-w-0 max-w-[62ch]").children(
+                    h.div.class("text-[14.5px] sm:text-[15.5px] font-semibold tracking-[-0.01em] text-[#171a1c]").children(active.headline),
+                    h.p.class("mt-1 text-[13px] sm:text-[13.5px] text-[#454b52] leading-[1.55]").children(active.narration)
+                  ),
+                  h.div.class("shrink-0 self-start font-mono text-[11px] font-semibold px-2.5 py-1 bg-[#e4f0ea] text-[#1c6b4d] border border-[#bfd9cc]").children(
+                    active.proof
+                  )
+                )
+              )
+          })(),
 
           h.div.class("mt-6 sm:mt-7 grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#cfd2c9] p-px").children(
             kpis.map((k) =>
@@ -1847,6 +2150,7 @@ export const ShowcaseApp = ShowcaseAppBase.pipe(
       LoadSiteData.layer,
       CopySnippet.layer,
       SeekVideo.layer,
+      ScheduleHeroTick.layer,
       RunWardenLab.layer
     )
   )

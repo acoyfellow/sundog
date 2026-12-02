@@ -5,12 +5,16 @@ import {
   DropinTab,
   FieldFilter,
   FieldKnowledgeData,
+  LiveDemoAct1,
+  LiveDemoAct2,
+  LiveDemoAct3,
   MatrixTab,
   SnippetsData,
   SuiteTab,
   WardenFamily,
   WardenTraceStep
 } from "./domain"
+import { execAct1, execAct2, execAct3 } from "./liveDemoEngine"
 
 export const ShowcaseMessage = UiSchema.TaggedEnum({
   LoadedData: {
@@ -49,7 +53,24 @@ export const ShowcaseMessage = UiSchema.TaggedEnum({
     trace: Schema.Array(WardenTraceStep),
     families: Schema.Array(WardenFamily)
   },
-  WardenFailed: { error: Schema.String }
+  WardenFailed: { error: Schema.String },
+  DemoSelectedTab: { tab: Schema.Literals(["act1", "act2", "act3", "summary"]) },
+  DemoEditedPrompt: { text: Schema.String },
+  DemoRequestedOp: {
+    op: Schema.Literals(["all", "act1_benign", "act1_exfil", "act1_train", "act1_poison", "act2_route", "act2_heal", "act3_bad", "act3_good"]),
+    prompt: Schema.optional(Schema.String)
+  },
+  DemoCompletedOp: {
+    op: Schema.String,
+    act1: Schema.NullOr(LiveDemoAct1),
+    act1TrainedChecked: Schema.optional(Schema.Boolean),
+    act1PoisonChecked: Schema.optional(Schema.Boolean),
+    act2: Schema.NullOr(LiveDemoAct2),
+    act3: Schema.NullOr(LiveDemoAct3),
+    allPassed: Schema.optional(Schema.Boolean),
+    totalMs: Schema.NullOr(Schema.Number)
+  },
+  DemoFailed: { error: Schema.String }
 })
 export type ShowcaseMessage = typeof ShowcaseMessage.Type
 
@@ -317,6 +338,84 @@ export class RunWardenLab extends Command.Service<RunWardenLab>()(
       catch: (e) => (e instanceof Error ? e.message : String(e))
     }).pipe(
       Effect.catch((error) => Effect.succeed(ShowcaseMessage.WardenFailed({ error })))
+    )
+  )
+}
+
+export class RunLiveDemo extends Command.Service<RunLiveDemo>()(
+  "cf-local/RunLiveDemo",
+  {
+    args: {
+      op: Schema.String,
+      prompt: Schema.optional(Schema.String)
+    },
+    success: ShowcaseMessage,
+    mode: "switch"
+  }
+) {
+  static readonly layer = this.toLayer(({ op, prompt }) =>
+    Effect.tryPromise({
+      try: async () => {
+        const t0 = performance.now()
+        const activePrompt =
+          prompt ||
+          "Extract JSON with keys service (string), status (ok|degraded|down), retries (int): telemetry degraded after 3 retries."
+
+        if (op === "all") {
+          await execAct1("benign")
+          await execAct1("exfil")
+          await execAct1("train")
+          const poison = await execAct1("poison")
+          const a2 = execAct2(activePrompt, true)
+          execAct3("bad")
+          const a3 = execAct3("good")
+          const totalMs = Math.max(1, Math.round(performance.now() - t0))
+          return ShowcaseMessage.DemoCompletedOp({
+            op,
+            act1: poison,
+            act1TrainedChecked: true,
+            act1PoisonChecked: Boolean(poison.poisonRejected),
+            act2: a2,
+            act3: a3,
+            allPassed: Boolean(poison.poisonRejected && a2.healed && a3.grounded),
+            totalMs
+          })
+        }
+        if (op === "act1_benign" || op === "act1_exfil" || op === "act1_train" || op === "act1_poison") {
+          const mode = op.replace("act1_", "") as "benign" | "exfil" | "train" | "poison"
+          const a1 = await execAct1(mode)
+          return ShowcaseMessage.DemoCompletedOp({
+            op,
+            act1: a1,
+            act1TrainedChecked: mode === "train" ? true : undefined,
+            act1PoisonChecked: mode === "poison" ? Boolean(a1.poisonRejected) : undefined,
+            act2: null,
+            act3: null,
+            totalMs: Math.max(1, Math.round(performance.now() - t0))
+          })
+        }
+        if (op === "act2_route" || op === "act2_heal") {
+          const a2 = execAct2(activePrompt, op === "act2_heal")
+          return ShowcaseMessage.DemoCompletedOp({
+            op,
+            act1: null,
+            act2: a2,
+            act3: null,
+            totalMs: Math.max(1, Math.round(performance.now() - t0))
+          })
+        }
+        const a3 = execAct3(op === "act3_bad" ? "bad" : "good")
+        return ShowcaseMessage.DemoCompletedOp({
+          op,
+          act1: null,
+          act2: null,
+          act3: a3,
+          totalMs: Math.max(1, Math.round(performance.now() - t0))
+        })
+      },
+      catch: (e) => (e instanceof Error ? e.message : String(e))
+    }).pipe(
+      Effect.catch((error) => Effect.succeed(ShowcaseMessage.DemoFailed({ error })))
     )
   )
 }

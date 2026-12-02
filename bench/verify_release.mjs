@@ -131,6 +131,12 @@ async function main() {
         const homeH1 = await page.locator("h1").first().innerText();
         assert.ok(homeH1.includes("Match frontier clouds for free."), `home ${vp.w}x${vp.h} unexpected H1: ${homeH1}`);
         assert.ok((await page.locator("svg").count()) >= 1, `home ${vp.w}x${vp.h} missing interactive blueprint SVG`);
+        await page.locator('[data-testid="demo-run-all"]').click();
+        await page.locator('[data-testid="demo-all-passed"]').waitFor({ timeout: 5000 });
+        const demoBanner = await page.locator('[data-testid="demo-all-passed"]').innerText();
+        assert.ok(demoBanner.includes("4/4 ACTS VERIFIED LIVE"), `home ${vp.w}x${vp.h} unexpected demo banner: ${demoBanner}`);
+        const postDemoOverflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
+        assert.equal(postDemoOverflow, 0, `home post-demo ${vp.w}x${vp.h} overflow=${postDemoOverflow}`);
 
         await page.goto(`https://sundog.customer0.dev/lab?v=${Date.now()}`, { waitUntil: "networkidle" });
         await page.waitForTimeout(350);

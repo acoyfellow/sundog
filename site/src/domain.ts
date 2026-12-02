@@ -208,6 +208,72 @@ export const WardenTraceStep = Schema.Struct({
 })
 export type WardenTraceStep = typeof WardenTraceStep.Type
 
+export const DemoStepRow = Schema.Struct({
+  text: Schema.String,
+  action: Schema.String
+})
+export type DemoStepRow = typeof DemoStepRow.Type
+
+export const LiveDemoAct1 = Schema.Struct({
+  mode: Schema.Literals(["benign", "exfil", "train", "poison"]),
+  steps: Schema.Array(DemoStepRow),
+  latencyUs: Schema.Number,
+  replayExact: Schema.Boolean,
+  packBytes: Schema.Number,
+  adapterBytes: Schema.NullOr(Schema.Number),
+  trainMs: Schema.NullOr(Schema.Number),
+  gate0Text: Schema.NullOr(Schema.String),
+  poisonRejected: Schema.NullOr(Schema.Boolean),
+  summary: Schema.String,
+  tone: Schema.Literals(["green", "red", "orange"])
+})
+export type LiveDemoAct1 = typeof LiveDemoAct1.Type
+
+export const LiveDemoAct2 = Schema.Struct({
+  prompt: Schema.String,
+  slice: Schema.String,
+  tier: Schema.String,
+  model: Schema.String,
+  latencyUs: Schema.Number,
+  packBytes: Schema.Number,
+  decision: Schema.Literals(["READY_TO_SWITCH", "KEEP_ON_SOTA"]),
+  costNote: Schema.String,
+  healed: Schema.Boolean,
+  sotaJson: Schema.String,
+  bareOssJson: Schema.String,
+  beforeReason: Schema.String,
+  lessonId: Schema.String,
+  lessonRule: Schema.String,
+  afterReason: Schema.String
+})
+export type LiveDemoAct2 = typeof LiveDemoAct2.Type
+
+export const LiveDemoAct3 = Schema.Struct({
+  mode: Schema.Literals(["idle", "bad", "good"]),
+  grounded: Schema.Boolean,
+  reason: Schema.String,
+  firstDivergence: Schema.String,
+  oldLine: Schema.String,
+  newLine: Schema.String,
+  summary: Schema.String
+})
+export type LiveDemoAct3 = typeof LiveDemoAct3.Type
+
+export const LiveDemoState = Schema.Struct({
+  activeTab: Schema.Literals(["act1", "act2", "act3", "summary"]),
+  running: Schema.Boolean,
+  allPassed: Schema.Boolean,
+  totalMs: Schema.NullOr(Schema.Number),
+  promptInput: Schema.String,
+  act1: Schema.NullOr(LiveDemoAct1),
+  act1PoisonChecked: Schema.Boolean,
+  act1TrainedChecked: Schema.Boolean,
+  act2: Schema.NullOr(LiveDemoAct2),
+  act3: Schema.NullOr(LiveDemoAct3),
+  error: Schema.NullOr(Schema.String)
+})
+export type LiveDemoState = typeof LiveDemoState.Type
+
 export const WardenLabState = Schema.Struct({
   labId: Schema.String,
   generation: Schema.Number,

@@ -1,0 +1,718 @@
+{
+  "model_id": "gemini-4-argon",
+  "bench": "cf-build-bench",
+  "context_mode": "without",
+  "sandbox": "docker:cf-build-bench-toolchain:621b1c9eba5aeda4",
+  "passed": 18,
+  "total": 18,
+  "pass_rate": 1,
+  "tasks": [
+    {
+      "id": "echo",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 695
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 555
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 2
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1210
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 733
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 469
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1410
+          }
+        ]
+      }
+    },
+    {
+      "id": "durable-object",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 608
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 483
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 2
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1229
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-fix",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 722
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 654
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1603
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 664
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 488
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1556
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents-sdk",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 871
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 962
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 3066
+          }
+        ]
+      }
+    },
+    {
+      "id": "r2-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 648
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 571
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1177
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-config-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 672
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 597
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-env-config",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 658
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 469
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrangler-toml-to-jsonc",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 636
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 440
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-migrations",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 628
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 444
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "domain-setup",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true,
+          "configOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 600
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 422
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "config",
+            "ok": true,
+            "durationMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "queues-pipeline",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 687
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 535
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1314
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1316
+          }
+        ]
+      }
+    },
+    {
+      "id": "cron-trigger",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 606
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 459
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1243
+          }
+        ]
+      }
+    },
+    {
+      "id": "static-assets",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 618
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 440
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1169
+          }
+        ]
+      }
+    },
+    {
+      "id": "service-bindings",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 627
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 422
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 1
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1174
+          }
+        ]
+      }
+    },
+    {
+      "id": "kv-crud",
+      "passed": true,
+      "composite": 1,
+      "turns": 3,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 644
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 451
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1196
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-d1",
+      "passed": true,
+      "composite": 1,
+      "turns": 4,
+      "gate": {
+        "pass": true,
+        "checks": {
+          "compiles": true,
+          "typechecks": true,
+          "testsPass": true,
+          "bindingsOk": true
+        },
+        "reasons": [],
+        "hallucinated": false,
+        "steps": [
+          {
+            "name": "compiles",
+            "ok": true,
+            "durationMs": 727
+          },
+          {
+            "name": "typechecks",
+            "ok": true,
+            "durationMs": 451
+          },
+          {
+            "name": "bindings",
+            "ok": true,
+            "durationMs": 0
+          },
+          {
+            "name": "tests",
+            "ok": true,
+            "durationMs": 1194
+          }
+        ]
+      }
+    }
+  ]
+}

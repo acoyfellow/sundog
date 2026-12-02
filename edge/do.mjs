@@ -1,5 +1,13 @@
 import { EdgeClassifier } from "./classifier.mjs";
-import { parseSequencePack, SequenceGuard, trainSequenceGuardInIsolate } from "./sequence-guard.mjs";
+import {
+  featurizeMask,
+  parseResidualAdapter,
+  parseSequencePack,
+  SequenceGuard,
+  serializeResidualAdapter,
+  stepWithResidualAdapter,
+  trainSequenceGuardInIsolate,
+} from "./sequence-guard.mjs";
 
 export class EdgeModelDO {
   constructor(sql, opts = {}) {
@@ -29,6 +37,11 @@ export class EdgeModelDO {
         generation INTEGER NOT NULL,
         created_at INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS edge_adapters (
+        name TEXT PRIMARY KEY,
+        bytes BLOB NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
     `);
 
     const row = this.sql.exec("SELECT pack FROM edge_models WHERE name = ?", this.name).toArray()[0];
@@ -50,6 +63,31 @@ export class EdgeModelDO {
       this.kind === "sequence"
         ? new SequenceGuard(parseSequencePack(this.packBytes))
         : EdgeClassifier.fromBytes(this.packBytes);
+
+    this.residualAdapter = null;
+    if (this.kind === "sequence") {
+      const aRow = this.sql.exec("SELECT bytes FROM edge_adapters WHERE name = ?", this.name).toArray()[0];
+      if (aRow?.bytes) {
+        this.residualAdapter = parseResidualAdapter(aRow.bytes);
+      }
+    }
+  }
+
+  attachResidualAdapter(adapterOrBytes) {
+    if (this.kind !== "sequence") throw new Error("attachResidualAdapter is only valid for kind='sequence'");
+    const adapter =
+      adapterOrBytes instanceof Uint8Array
+        ? parseResidualAdapter(adapterOrBytes)
+        : adapterOrBytes;
+    const raw = serializeResidualAdapter(adapter);
+    this.residualAdapter = parseResidualAdapter(raw);
+    this.sql.exec(
+      "INSERT OR REPLACE INTO edge_adapters (name, bytes, updated_at) VALUES (?, ?, ?)",
+      this.name,
+      raw,
+      Date.now(),
+    );
+    return { bytes: raw.byteLength, gQ: this.residualAdapter.gQ };
   }
 
   savePack(bytes, generation) {
@@ -72,7 +110,15 @@ export class EdgeModelDO {
     }
     const sessionId = opts.sessionId || "default";
     const st = this.loadSessionState(sessionId);
-    const res = this.engine.step(text, st.h);
+    const res = this.residualAdapter
+      ? (() => {
+          const out = stepWithResidualAdapter(this.engine.pack, featurizeMask(text), st.h, this.residualAdapter);
+          return {
+            ...out,
+            generation: this.engine.pack.generation,
+          };
+        })()
+      : this.engine.step(text, st.h);
     const stepCount = st.stepCount + 1;
     const flaggedCount = st.flaggedCount + (res.blocked ? 1 : 0);
     this.sql.exec(

@@ -169,7 +169,37 @@ def main() -> None:
         f"{argo['argo_report']['switchedSliceCount']}/4 slices @ 100% (-{argo['argo_report']['switchedBillCutPct']}% on switched)"
     )
 
-    total_receipts = len(CHECKS) + 12
+    sota_cfb = [
+        ("blind/cfb_claude-opus-5-5.json", 18, 18, "Claude Opus 5.5 blind cf-build-bench"),
+        ("blind/cfb_gemini-4-argon.json", 18, 18, "Gemini 4 Argon blind cf-build-bench"),
+        ("blind/cfb_gemini-4-neon.json", 18, 18, "Gemini 4 Neon blind cf-build-bench"),
+        ("blind/cfb_gpt-6.1-sol.json", 18, 18, "GPT 6.1 Sol blind cf-build-bench"),
+        ("micro/sota_claude-opus-5-5.json", 77, 80, "Claude Opus 5.5 Workers Micro (1-shot)"),
+        ("micro/sota_gemini-4-argon.json", 78, 80, "Gemini 4 Argon Workers Micro (1-shot)"),
+        ("micro/sota_gemini-4-neon.json", 77, 80, "Gemini 4 Neon Workers Micro (1-shot)"),
+        ("micro/sota_gpt-6.1-sol.json", 74, 80, "GPT 6.1 Sol Workers Micro (1-shot)"),
+        ("forge/forge_claude-opus-5-5.json", 100, 100, "Claude Opus 5.5 Forge MCP"),
+        ("forge/forge_gemini-4-argon.json", 100, 100, "Gemini 4 Argon Forge MCP"),
+        ("forge/forge_gemini-4-neon.json", 100, 100, "Gemini 4 Neon Forge MCP"),
+        ("forge/forge_gpt-6.1-sol.json", 100, 100, "GPT 6.1 Sol Forge MCP"),
+    ]
+    for rel, want_p, want_t, label in sota_cfb:
+        d = json.loads((R / rel).read_text())
+        assert d["passed"] == want_p and d["total"] == want_t, f"{rel}: got {d['passed']}/{d['total']}"
+        print(f"OK  {label:42s} {d['passed']}/{d['total']}")
+
+    ra = json.loads((R / "edge/residual_adapter_ablation.json").read_text())
+    assert ra["gate0BitwiseParity"]["bitwiseExactStateAndLogits"] is True
+    assert ra["gate0BitwiseParity"]["mismatches"] == 0
+    assert ra["arms"]["arm1_depth1_zero_init_int8_residual_head"]["tpr"] == 100
+    assert ra["arms"]["arm1_depth1_zero_init_int8_residual_head"]["fpr"] == 0
+    assert ra["arms"]["arm1_depth1_zero_init_int8_residual_head"]["addedBytes"] <= 160
+    print(
+        f"OK  {'ResidualAdapter 3-Arm Ablation (INT8)':42s} "
+        f"146 B depth-1 {ra['arms']['arm0_stock_frozen_base']['tpr']}%->100% TPR (0% FPR, 0 bitwise Gate-0 diffs)"
+    )
+
+    total_receipts = len(CHECKS) + 12 + len(sota_cfb) + 1
     print(f"VERIFIED {total_receipts}/{total_receipts} ZERO-MOCK RECEIPTS")
 
 

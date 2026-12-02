@@ -116,6 +116,7 @@ test("EdgeModelDO wraps both EdgeClassifier and SequenceGuard with SQLite persis
 });
 
 import "./handwired.test.mjs";
+import "./residual.test.mjs";
 import { classifyTrafficSlice, gradeEquivalence, summarizeArgoReport } from "../../gateway/src/argo.mjs";
 
 test("Argo for AI Gateway classifies slices in microseconds, grades equivalence strictly, and gates cutover", () => {

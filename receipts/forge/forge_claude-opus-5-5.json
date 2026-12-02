@@ -1,0 +1,610 @@
+{
+  "model_id": "sota_opus55",
+  "passed": 100,
+  "total": 100,
+  "pass_rate": 1.0,
+  "median_grade_ms": 0.0053,
+  "p95_grade_ms": 0.0065,
+  "tasks": [
+    {
+      "id": "forge-001-d1_timeTravel_getBookmark",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.09670799999999743
+    },
+    {
+      "id": "forge-002-kv_bulk_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.008625000000001687
+    },
+    {
+      "id": "forge-003-r2_buckets_cors_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005708000000000102
+    },
+    {
+      "id": "forge-004-workers_accountSettings_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004666999999999866
+    },
+    {
+      "id": "forge-005-queues_consumers_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005167000000000366
+    },
+    {
+      "id": "forge-006-workflows_concurrency_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0069169999999986465
+    },
+    {
+      "id": "forge-007-hyperdrive_integration_planetscale_signature",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004458000000002321
+    },
+    {
+      "id": "forge-008-vectorize_metadataIndex_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005500000000002031
+    },
+    {
+      "id": "forge-009-dns_dnssec_list_zsks",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004791999999999991
+    },
+    {
+      "id": "forge-010-zones_activationCheck_activate",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004375000000000906
+    },
+    {
+      "id": "forge-011-pages_buildCache_purge",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005041000000000767
+    },
+    {
+      "id": "forge-012-ai_authors_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0044999999999975615
+    },
+    {
+      "id": "forge-013-rulesets_entrypoint_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0059589999999998255
+    },
+    {
+      "id": "forge-014-secretsStore_quota_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004250000000000781
+    },
+    {
+      "id": "forge-015-zeroTrust_access_applications_policies_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006334000000000201
+    },
+    {
+      "id": "forge-016-d1_timeTravel_restore",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005042000000000241
+    },
+    {
+      "id": "forge-017-kv_bulk_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006292000000001491
+    },
+    {
+      "id": "forge-018-r2_buckets_cors_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004875000000001406
+    },
+    {
+      "id": "forge-019-workers_accountSettings_update",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005042000000000241
+    },
+    {
+      "id": "forge-020-queues_consumers_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005250000000001781
+    },
+    {
+      "id": "forge-021-workflows_concurrency_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0049999999999980616
+    },
+    {
+      "id": "forge-022-hyperdrive_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005292000000000491
+    },
+    {
+      "id": "forge-023-vectorize_metadataIndex_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005457999999999852
+    },
+    {
+      "id": "forge-024-dns_dnssec_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004541000000000267
+    },
+    {
+      "id": "forge-025-zones_aegis_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0042499999999973115
+    },
+    {
+      "id": "forge-026-pages_deployments_history_logs_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0055839999999994505
+    },
+    {
+      "id": "forge-027-ai_finetunes_assets_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004916999999996646
+    },
+    {
+      "id": "forge-028-rulesets_entrypoint_update",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006499999999999562
+    },
+    {
+      "id": "forge-029-secretsStore_secrets_bulkDelete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005499999999998562
+    },
+    {
+      "id": "forge-030-zeroTrust_access_applications_policies_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005665999999997923
+    },
+    {
+      "id": "forge-031-d1_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005499999999998562
+    },
+    {
+      "id": "forge-032-kv_bulk_put",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005667000000000866
+    },
+    {
+      "id": "forge-033-r2_buckets_cors_update",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0053339999999992005
+    },
+    {
+      "id": "forge-034-workers_assets_upload_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006624999999999687
+    },
+    {
+      "id": "forge-035-queues_consumers_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005167000000000366
+    },
+    {
+      "id": "forge-036-workflows_concurrency_edit",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006166000000001892
+    },
+    {
+      "id": "forge-037-hyperdrive_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004791000000000517
+    },
+    {
+      "id": "forge-038-vectorize_metadataIndex_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0049999999999980616
+    },
+    {
+      "id": "forge-039-dns_dnssec_edit",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005332999999999727
+    },
+    {
+      "id": "forge-040-zones_aegis_edit",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005500000000002031
+    },
+    {
+      "id": "forge-041-pages_deployments_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005541000000001267
+    },
+    {
+      "id": "forge-042-ai_finetunes_assets_download",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0050839999999989505
+    },
+    {
+      "id": "forge-043-rulesets_rules_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0058329999999967574
+    },
+    {
+      "id": "forge-044-secretsStore_secrets_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005749999999998812
+    },
+    {
+      "id": "forge-045-zeroTrust_access_applications_policies_makeReusable",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006375000000002906
+    },
+    {
+      "id": "forge-046-d1_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005916999999997646
+    },
+    {
+      "id": "forge-047-kv_keys_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0060829999999970075
+    },
+    {
+      "id": "forge-048-r2_buckets_domains_custom_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0055839999999994505
+    },
+    {
+      "id": "forge-049-workers_assets_upload_createSession",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005457999999999852
+    },
+    {
+      "id": "forge-050-queues_consumers_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005042000000000241
+    },
+    {
+      "id": "forge-051-workflows_concurrency_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004791999999999991
+    },
+    {
+      "id": "forge-052-hyperdrive_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006291999999998021
+    },
+    {
+      "id": "forge-053-vectorize_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005499999999998562
+    },
+    {
+      "id": "forge-054-dns_dnssec_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004500000000001031
+    },
+    {
+      "id": "forge-055-zones_aegis_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005958000000000352
+    },
+    {
+      "id": "forge-056-pages_deployments_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005999999999999062
+    },
+    {
+      "id": "forge-057-ai_finetunes_public_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004625000000001156
+    },
+    {
+      "id": "forge-058-rulesets_rules_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006042000000001241
+    },
+    {
+      "id": "forge-059-secretsStore_secrets_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005499999999998562
+    },
+    {
+      "id": "forge-060-zeroTrust_access_applications_policyTests_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005292000000000491
+    },
+    {
+      "id": "forge-061-d1_edit",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005457999999999852
+    },
+    {
+      "id": "forge-062-kv_keys_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005291000000001017
+    },
+    {
+      "id": "forge-063-r2_buckets_domains_custom_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0052089999999990755
+    },
+    {
+      "id": "forge-064-workers_deployments_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005250000000001781
+    },
+    {
+      "id": "forge-065-queues_consumers_update",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0059589999999998255
+    },
+    {
+      "id": "forge-066-workflows_concurrency_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004291000000000017
+    },
+    {
+      "id": "forge-067-hyperdrive_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004291000000000017
+    },
+    {
+      "id": "forge-068-vectorize_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004916000000000642
+    },
+    {
+      "id": "forge-069-dns_domainconnect_getDomainSettings",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004458000000002321
+    },
+    {
+      "id": "forge-070-zones_automaticPlatformOptimization_edit",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005582999999999977
+    },
+    {
+      "id": "forge-071-pages_deployments_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005624999999998687
+    },
+    {
+      "id": "forge-072-ai_finetunes_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004416000000000142
+    },
+    {
+      "id": "forge-073-rulesets_rules_update",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006167000000001366
+    },
+    {
+      "id": "forge-074-secretsStore_secrets_duplicate",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005917000000001116
+    },
+    {
+      "id": "forge-075-zeroTrust_access_applications_policyTests_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004958000000002821
+    },
+    {
+      "id": "forge-076-d1_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.00454200000000321
+    },
+    {
+      "id": "forge-077-kv_keys_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005042000000000241
+    },
+    {
+      "id": "forge-078-r2_buckets_domains_custom_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005166000000000892
+    },
+    {
+      "id": "forge-079-workers_deployments_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0050839999999989505
+    },
+    {
+      "id": "forge-080-queues_messages_ack",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004709000000002045
+    },
+    {
+      "id": "forge-081-workflows_instances_batch_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005249999999998312
+    },
+    {
+      "id": "forge-082-hyperdrive_replace",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005291000000001017
+    },
+    {
+      "id": "forge-083-vectorize_deleteByIds",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005457999999999852
+    },
+    {
+      "id": "forge-084-dns_domainconnect_getProviderConfiguration",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005292000000000491
+    },
+    {
+      "id": "forge-085-zones_automaticPlatformOptimization_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0042499999999973115
+    },
+    {
+      "id": "forge-086-pages_deployments_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0048749999999979365
+    },
+    {
+      "id": "forge-087-ai_finetunes_delete",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.00458399999999845
+    },
+    {
+      "id": "forge-088-rulesets_create",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005375000000001906
+    },
+    {
+      "id": "forge-089-secretsStore_secrets_edit",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005916000000001642
+    },
+    {
+      "id": "forge-090-zeroTrust_access_applications_policyTests_users_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0048339999999987004
+    },
+    {
+      "id": "forge-091-d1_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004165999999999892
+    },
+    {
+      "id": "forge-092-kv_keys_put",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005958000000000352
+    },
+    {
+      "id": "forge-093-r2_buckets_domains_custom_list",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004625000000001156
+    },
+    {
+      "id": "forge-094-workers_deployments_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005917000000001116
+    },
+    {
+      "id": "forge-095-queues_messages_bulkPush",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.006374999999999437
+    },
+    {
+      "id": "forge-096-workflows_instances_events_send",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.008332999999999258
+    },
+    {
+      "id": "forge-097-hyperdrive_restart",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.004875000000001406
+    },
+    {
+      "id": "forge-098-vectorize_get",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.005000000000001531
+    },
+    {
+      "id": "forge-099-dns_domainconnect_getProviderTemplate",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0048749999999979365
+    },
+    {
+      "id": "forge-100-zones_binaryAst_edit",
+      "passed": true,
+      "reason": "ok",
+      "ms": 0.0057089999999995755
+    }
+  ]
+}

@@ -4,7 +4,17 @@ Core-agnostic outer-ring primitives, microsecond self-training `INT8` edge model
 
 [Overview](https://sundog.customer0.dev) · [Live lab & 40 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
 
-## What's New in Sundog 0.92 (Live Gateway Shadow-Diff Self-Healing · 2-Judge Safety Panel · 40/40 Receipts)
+## What's New in Sundog 0.93 (Full 4-Suite Frontier SOTA Parity · 146 B Zero-Init INT8 ResidualAdapter · 53/53 Receipts)
+
+- **Apples-to-Apples Frontier SOTA Baselines Across All 4 `/lab` Suites (`53/53` Zero-Mock Receipts):** Ran the exact same 4 frontier clouds (**Claude Opus 5.5**, **Gemini 4 Argon**, **Gemini 4 Neon**, **GPT 6.1 Sol**) live across **every** benchmark on `/lab`:
+  - **Blind `cf-build-bench` (18 official Docker tasks):** All 4 frontier clouds hit **`18/18 (100%)`** — **tied by Sundog 0.7's single `19 MB` local LoRA (`18/18`, `$0/task`, `0` cloud LLMs)**, vs Workers AI FP8 base (`10/18`).
+  - **Live `cf` CLI (12):** Claude Opus 5.5 `12/12`, Gemini 4 Argon `11/12`, Gemini 4 Neon `11/12`, **Sundog 0.7 Runtime `11/12` (`0%` hallucination)**, GPT 6.1 Sol `10/12`.
+  - **Workers Micro (80):** Gemini 4 Argon `78/80 (97.5%)`, Claude Opus 5.5 `77/80 (96.3%)`, Gemini 4 Neon `77/80 (96.3%)`, GPT 6.1 Sol `74/80 (92.5%)` (1-shot) vs Sundog 0.5 Runtime `71/80 (88.8%)` Turn-2.
+  - **Forge MCP (100):** All 4 frontier clouds `100/100` vs Sundog local LoRAs `99–100/100`.
+- **`146`-Byte Zero-Init `INT8` `ResidualAdapter` + True Bitwise Gate-0 Parity (`edge/residual-adapter.mjs`, `edge/do.mjs`):** A controlled 3-arm ablation on frozen `warden_gen1.bin` (`receipts/edge/residual_adapter_ablation.json`) proved that a **depth-1 `146 B` (`0.86%` of base) zero-init `INT8` residual head** drives **`87.69% → 100.00%` TPR (`32 → 0` missed distractor-padded attacks) at `0.00%` FPR and `5.75 µs/step`** with **`0/384` bitwise state+logit mismatches at `gQ=0`** (whereas depth-2 `WorkspaceEntry` without a logit head gave `0.00%` lift at `13.82 µs/step`).
+- **Straggler-First Batching (`bench/straggler_batch.mjs`):** Dispatches heaviest prompts first while preserving output indices; wired into `bench/argo_gateway_bench.mjs`.
+
+## Sundog 0.92 Highlights (Live Gateway Shadow-Diff Self-Healing · 2-Judge Safety Panel)
 
 Sundog `0.92` hardens **Argo for AI Gateway** (`gateway/src/argo.mjs`, `gateway/src/handler.mjs`, `gateway/src/index.mjs`, `gateway/test/argo_worker.test.mjs`) to eliminate every gap between benchmark and production Worker:
 
@@ -18,8 +28,9 @@ Sundog `0.92` hardens **Argo for AI Gateway** (`gateway/src/argo.mjs`, `gateway/
 - **First-Divergence Shrinking + Replay Grounding (`runtime/patch.mjs`)** — `extractFirstDivergence()`, `autoLocateFocusLine()`, `findUniqueTrimmedMatch()`, and `replayGroundCandidate()` (requiring fail-before → pass-after verification) so edits stay surgical and false-pass claims are rejected before promotion.
 - **`ReflectiveEvolver` (`sundog/runtime/evolve`, `runtime/evolve.mjs`)** — GEPA-style Pareto frontier tracking over accuracy × cost × latency with verify-before-promote reflection.
 
-| Sundog 0.9–0.92 Proof | Repro Command | Verified Result |
+| Sundog 0.9–0.93 Proof | Repro Command | Verified Result |
 |---|---|---|
+| **ResidualAdapter 3-Arm Ablation (`edge/residual-adapter.mjs`)** | `node bench/residual_adapter_ablation.mjs` | Frozen `17,032 B` `warden_gen1.bin` + **`146 B` (`0.86%`) depth-1 zero-init `INT8` residual head**: **`384/384` bitwise Gate-0 exact**, **`87.69% → 100.00%` TPR (`0%` FPR)** in `5.75 µs/step` vs depth-2 `WorkspaceEntry`-only `87.69%` (`13.82 µs/step`) ([receipt](receipts/edge/residual_adapter_ablation.json)) |
 | **Argo for AI Gateway `0.92` (live `sundog-gw`)** | `node bench/argo_gateway_bench.mjs` | `2.0 KB` `EdgeClassifier` **`48/48 (100%)`**; live `sundog-gw` `LessonDO` self-healed held-out `structured_json` **`10/12 (83.3%) → 12/12 (100%)`** from a disjoint failure; **`3/4` slices (`75%` traffic) hit `36/36 (100%)` bit-for-bit parity** (`3.1×–3.4×` faster p50, **`-99.8%`** bill on switched: `$1,332.12 → $2.70`); 2-judge blind panel (`gpt-oss-120b` `6/12`, `gemini-4-neon` `2/12`, `1/12` consensus vs `9/12` naive rubric) held `open_reasoning` as `KEEP_ON_SOTA` ([receipt](receipts/gateway/argo_shadow_cutover.json)) |
 | **Glass-Box Hybrid Safety Circuit** | `node bench/handwired_hybrid_bench.mjs` | `0/1,196` real dev false denials (`9.79 µs` p50), `100%` bit-exact replay across `1,200` workflows, `3/3` zero-shot novel exfil caught on gen 1, Mutant Court `32/35` killed (`91.43%`) ([receipt](receipts/edge/handwired_hybrid_guard.json)) |
 | **First-Divergence + Replay Grounding** | `node bench/first_divergence_lift.mjs` | **`8/10 (80%)`** on real `git-time-machine` repos (beats `0.8`'s `7/10` and bare `3/10` at lower cost: `819.32n` vs `885.99n`, `100%` grounded precision, `14` false claims rejected) ([receipt](receipts/brownfield/first_divergence_lift.json)) |

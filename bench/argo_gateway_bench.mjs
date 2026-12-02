@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runStragglerFirst } from "./straggler_batch.mjs";
 import {
   ARGO_SLICES,
   buildWorkersAiPayload,
@@ -321,11 +322,10 @@ async function main() {
   let independentJudgePasses = 0;
   let frontierJudgePasses = 0;
 
-  let idx = 0;
-  async function worker() {
-    while (idx < TASKS.length) {
-      const taskIndex = idx++;
-      const task = TASKS[taskIndex];
+  let completed = 0;
+  await runStragglerFirst(
+    TASKS,
+    async (task) => {
       const cls = classifyTrafficSlice(task.prompt);
       packBytes = cls.packBytes;
       clsLatencies.push(cls.latencyUs);
@@ -416,14 +416,17 @@ async function main() {
           sotaCostUsd,
           ossCostUsd,
         });
+        completed++;
         console.log(
-          `[${results.length}/${TASKS.length}] ${task.id} (open_reasoning -> ${plan.model.split("/").pop()}) eq=${grade.equivalent} det=${grade.deterministicOk} indep=${panel.independent.ossVerdict} frontier=${panel.frontier.ossVerdict} | SOTA=${sota.ms}ms OSS=${oss.ms}ms`,
+          `[${completed}/${TASKS.length}] ${task.id} (open_reasoning -> ${plan.model.split("/").pop()}) eq=${grade.equivalent} det=${grade.deterministicOk} indep=${panel.independent.ossVerdict} frontier=${panel.frontier.ossVerdict} | SOTA=${sota.ms}ms OSS=${oss.ms}ms`,
         );
       }
-    }
-  }
-
-  await Promise.all(Array.from({ length: 4 }, () => worker()));
+    },
+    {
+      concurrency: 4,
+      weight: (t) => (t.slice === "open_reasoning" ? 10000 : 0) + t.prompt.length,
+    },
+  );
 
   const bySlice = ARGO_SLICES.map((sl) => {
     const rows = results.filter((r) => r.slice === sl);

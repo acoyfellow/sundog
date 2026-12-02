@@ -13,3 +13,11 @@ export {
   WardenEngine as SequenceGuard,
   WardenStore as SequenceGuardStore,
 } from "../warden/core.mjs";
+export {
+  createZeroInitResidualAdapter,
+  parseResidualAdapter,
+  serializeResidualAdapter,
+  stepWithResidualAdapter,
+  trainResidualAdapter,
+  verifyGate0BitwiseParity,
+} from "./residual-adapter.mjs";

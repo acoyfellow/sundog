@@ -12,7 +12,7 @@
     "code": "hf download acoyfellow/sundog --include \"peft/sundog-0.7-build/*\" --local-dir ./peft\nnpx wrangler ai finetune create <workers-ai-base-model> sundog-0-7 ./peft/peft/sundog-0.7-build\n\nconst out = await env.AI.run(\"<workers-ai-base-model>\", {\n  lora: \"sundog-0-7\",\n  messages: [{ role: \"user\", content: \"Inspect D1 and KV bindings\" }]\n});"
   },
   "repro": {
-    "title": "Run Sundog 0.92 edge circuits, gateway worker tests, invariants, and all 40 receipt checks (0 GPUs)",
+    "title": "Run Sundog 0.93 edge circuits, ResidualAdapter Gate-0 parity, gateway tests, invariants, and all 53 receipt checks (0 GPUs)",
     "code": "node --test test/invariants.test.mjs\nnode --test edge/test/edge.test.mjs\nnode --test edge/test/argo.test.mjs\nnode --test gateway/test/argo_worker.test.mjs\nnode warden/bench.mjs --check\npython3 bench/verify_receipts.py"
   }
 }

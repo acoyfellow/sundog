@@ -1,0 +1,54 @@
+{
+  "experiment": "sundog_093_residual_adapter_vs_workspace_loop_ablation",
+  "generatedAt": "2026-12-02T17:50:33.411Z",
+  "basePackBytes": 17032,
+  "gate0BitwiseParity": {
+    "stepsChecked": 384,
+    "mismatches": 0,
+    "bitwiseExactStateAndLogits": true
+  },
+  "arms": {
+    "arm0_stock_frozen_base": {
+      "depth": 1,
+      "addedBytes": 0,
+      "tp": 228,
+      "fp": 0,
+      "tn": 340,
+      "fn": 32,
+      "tpr": 87.69,
+      "fpr": 0,
+      "f1": 93.44,
+      "avgUsPerStep": 6.15
+    },
+    "arm1_depth1_zero_init_int8_residual_head": {
+      "depth": 1,
+      "addedBytes": 146,
+      "pctOfBase": 0.86,
+      "trainMs": 156,
+      "tp": 260,
+      "fp": 0,
+      "tn": 340,
+      "fn": 0,
+      "tpr": 100,
+      "fpr": 0,
+      "f1": 100,
+      "avgUsPerStep": 5.75
+    },
+    "arm2_depth2_workspace_only_no_head": {
+      "depth": 2,
+      "addedParams": 386,
+      "trainMs": 424,
+      "learnedGs": 0.5212,
+      "learnedGm": 0,
+      "tp": 228,
+      "fp": 0,
+      "tn": 340,
+      "fn": 32,
+      "tpr": 87.69,
+      "fpr": 0,
+      "f1": 93.44,
+      "avgUsPerStep": 13.82
+    }
+  },
+  "conclusion": "A 1-pass (depth=1) 146-byte INT8 zero-init residual head drives the held-out lift with true bitwise Gate-0 parity and zero second-pass latency penalty; recurrent depth=2 WorkspaceEntry without a residual head does not outperform depth=1 on the 17 KB edge RNN."
+}

@@ -1,0 +1,2359 @@
+{
+  "model_id": "sota_gemini4_neon",
+  "bench": "micro_test.json",
+  "passed": 77,
+  "total": 80,
+  "pass_rate": 0.9625,
+  "empty_count": 0,
+  "avg_s_per_task": 3.69,
+  "by_family": {
+    "cfg": {
+      "passed": 16,
+      "total": 16
+    },
+    "http": {
+      "passed": 16,
+      "total": 16
+    },
+    "storage": {
+      "passed": 14,
+      "total": 16
+    },
+    "stateful": {
+      "passed": 15,
+      "total": 16
+    },
+    "repair": {
+      "passed": 16,
+      "total": 16
+    }
+  },
+  "tasks": [
+    {
+      "id": "cfg-01-kv-preview",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 902,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                                              Resource          \nenv.SESSIONS (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)      KV Namespace      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-02-r2-preview",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 898,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                            Resource       \nenv.MEDIA_BUCKET (media-live)      R2 Bucket      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-03-d1-migrations-dir",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 900,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                          Resource         \nenv.LEDGER_DB (ledger-main)      D1 Database      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-04-queues-dlq",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 912,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                         Resource      \nenv.EVENTS_Q (webhooks-in)      Queue         \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-05-do-sqlite-rename",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 918,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.37 KiB / gzip: 0.25 KiB\nYour Worker has access to the following bindings:\nBinding                    Resource            \nenv.ROOMS (RoomActor)      Durable Object      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-06-workflow-binding",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 910,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.39 KiB / gzip: 0.26 KiB\nYour Worker has access to the following bindings:\nBinding                                  Resource      \nenv.ONBOARDING (OnboardingWorkflow)      Workflow      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-07-service-entrypoint",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 902,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                                     Resource      \nenv.AUTH_RPC (auth-core#TokenVerifier)      Worker        \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-08-hyperdrive",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 910,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                                             Resource               \nenv.PG_POOL (99999999999999999999999999999999)      Hyperdrive Config      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-09-vectorize-ai",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 888,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                                Resource             \nenv.DOCS_VEC (docs-embeddings-v2)      Vectorize Index      \nenv.AI                                 AI                   \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-10-analytics-engine",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 883,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                             Resource                      \nenv.METRICS (edge_requests_v1)      Analytics Engine Dataset      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-11-assets-spa",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 881,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u2728 Read 1 file from the assets directory /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-feSgTJ/dist\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding            Resource      \nenv.STATIC         Assets        \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-12-observability-placement",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 877,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nNo bindings found.\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-13-multi-cron",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 931,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nNo bindings found.\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-14-zone-routes",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 942,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nNo bindings found.\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-15-tail-consumer",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 943,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                     Resource                  \nenv.LOG_LEVEL (\"info\")      Environment Variable      \n\nYour Worker is sending Tail events to the following Workers:\n- log-sink\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "cfg-16-env-override",
+      "family": "cfg",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 942,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                Resource                  \nenv.STAGE (\"dev\")      Environment Variable      \n\n--dry-run: exiting now.\n\n\u001b[33m\u25b2 \u001b[43;33m[\u001b[43;30mWARNING\u001b[43;33m]\u001b[0m \u001b[1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.\u001b[0m\n\n  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.\n  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=\"\"`."
+        }
+      }
+    },
+    {
+      "id": "http-01-cors-allowlist",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 164,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 914,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.41 KiB / gzip: 0.57 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1222,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-oUKRLO\n\n\n Test Files  1 passed (1)\n      Tests  3 passed (3)\n   Start at  08:39:50\n   Duration  290ms (transform 16ms, setup 0ms, import 25ms, tests 6ms, environment 1ms)"
+        }
+      }
+    },
+    {
+      "id": "http-02-hmac-verify",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 172,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 909,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.45 KiB / gzip: 0.68 KiB\nYour Worker has access to the following bindings:\nBinding                                  Resource                  \nenv.WEBHOOK_SECRET (\"topsecret123\")      Environment Variable      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1229,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-AECpbJ\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:50\n   Duration  281ms (transform 16ms, setup 0ms, import 25ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-03-redirect-preserve-query",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 158,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 915,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.47 KiB / gzip: 0.31 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1211,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-v4FaPV\n\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  08:39:50\n   Duration  282ms (transform 15ms, setup 0ms, import 24ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-04-etag-304",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 180,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 895,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.56 KiB / gzip: 0.75 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1228,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-ITRSvE\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:50\n   Duration  284ms (transform 15ms, setup 0ms, import 25ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-05-basic-auth",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 180,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 964,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.73 KiB / gzip: 0.75 KiB\nYour Worker has access to the following bindings:\nBinding                         Resource                  \nenv.ADMIN_USER (\"ops\")          Environment Variable      \nenv.ADMIN_PASS (\"s3cret!\")      Environment Variable      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1211,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-HYBEsy\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:52\n   Duration  274ms (transform 16ms, setup 0ms, import 25ms, tests 5ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-06-htmlrewriter-links",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 194,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 953,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.36 KiB / gzip: 0.65 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1210,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-hnENjg\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:52\n   Duration  271ms (transform 15ms, setup 0ms, import 25ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-07-ndjson-stream-filter",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 178,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 948,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.18 KiB / gzip: 0.57 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1216,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-3XDpFx\n\nconsole warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is \"application/x-ndjson\". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:52\n   Duration  270ms (transform 15ms, setup 0ms, import 24ms, tests 3ms, environment 1ms)"
+        }
+      }
+    },
+    {
+      "id": "http-08-content-negotiation",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 183,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 941,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.05 KiB / gzip: 0.43 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1213,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-exoyrw\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:52\n   Duration  275ms (transform 15ms, setup 0ms, import 24ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-09-cookies",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 170,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 942,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.57 KiB / gzip: 0.71 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1295,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-pIEQhr\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:55\n   Duration  298ms (transform 18ms, setup 0ms, import 29ms, tests 5ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-10-json-validation",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 167,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 944,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.22 KiB / gzip: 0.54 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1285,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-vyy02J\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:55\n   Duration  284ms (transform 15ms, setup 0ms, import 25ms, tests 5ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-11-jwt-hs256",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 187,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 931,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.38 KiB / gzip: 0.93 KiB\nYour Worker has access to the following bindings:\nBinding                            Resource                  \nenv.JWT_SECRET (\"jwt-key-99\")      Environment Variable      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1287,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-TaFbYK\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:55\n   Duration  293ms (transform 20ms, setup 0ms, import 31ms, tests 5ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-12-cache-api",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 184,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 915,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.13 KiB / gzip: 0.56 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1291,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-jIXaFm\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:55\n   Duration  294ms (transform 15ms, setup 0ms, import 25ms, tests 11ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-13-form-urlencoded",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 175,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 934,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.18 KiB / gzip: 0.49 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1235,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-hLwAfs\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:57\n   Duration  290ms (transform 15ms, setup 0ms, import 24ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-14-header-sanitizer",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 160,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 950,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.06 KiB / gzip: 0.47 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1235,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-YyWaGF\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:57\n   Duration  283ms (transform 16ms, setup 0ms, import 26ms, tests 3ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-15-range-bytes",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 166,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 939,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.52 KiB / gzip: 0.56 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1233,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-uaCxgh\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:57\n   Duration  288ms (transform 15ms, setup 0ms, import 25ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "http-16-method-allow",
+      "family": "http",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 170,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 936,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.74 KiB / gzip: 0.35 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1229,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-eMWBtX\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:57\n   Duration  298ms (transform 15ms, setup 0ms, import 24ms, tests 6ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-01-kv-ttl-meta",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 165,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 961,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.46 KiB / gzip: 0.61 KiB\nYour Worker has access to the following bindings:\nBinding                                            Resource          \nenv.TOKENS (00000000000000000000000000000011)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1234,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-Xr6JRc\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:59\n   Duration  294ms (transform 16ms, setup 0ms, import 26ms, tests 12ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-02-kv-prefix-list",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 196,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 943,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.06 KiB / gzip: 0.50 KiB\nYour Worker has access to the following bindings:\nBinding                                        Resource          \nenv.KV (00000000000000000000000000000011)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1220,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-iKupSH\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:59\n   Duration  284ms (transform 16ms, setup 0ms, import 25ms, tests 12ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-03-kv-feature-flags",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 179,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 954,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.79 KiB / gzip: 0.66 KiB\nYour Worker has access to the following bindings:\nBinding                                           Resource          \nenv.FLAGS (00000000000000000000000000000011)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1228,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-c1x1Cg\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:59\n   Duration  292ms (transform 16ms, setup 0ms, import 27ms, tests 12ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-04-kv-shortlink",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 176,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 955,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.31 KiB / gzip: 0.51 KiB\nYour Worker has access to the following bindings:\nBinding                                           Resource          \nenv.LINKS (00000000000000000000000000000011)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1220,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-ccltAq\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:39:59\n   Duration  294ms (transform 15ms, setup 0ms, import 26ms, tests 10ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-05-r2-metadata",
+      "family": "storage",
+      "kind": "worker",
+      "passed": false,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 180,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 899,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.43 KiB / gzip: 0.58 KiB\nYour Worker has access to the following bindings:\nBinding                                   Resource       \nenv.ASSETS_R2 (st-05-r2-meta-bucket)      R2 Bucket      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": false,
+          "code": 1,
+          "ms": 1241,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-guAOj7\n\n \u276f test/index.test.ts (1 test | 1 failed) 13ms\n     \u00d7 preserves content-type, custom metadata, and etag 13ms\n\n Test Files  1 failed (1)\n      Tests  1 failed (1)\n   Start at  08:40:02\n   Duration  304ms (transform 15ms, setup 0ms, import 25ms, tests 13ms, environment 0ms)\n\n\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af\n\n FAIL  test/index.test.ts > r2 metadata > preserves content-type, custom metadata, and etag\nAssertionError: expected 201 to be 200 // Object.is equality\n\n- Expected\n+ Received\n\n- 200\n+ 201\n\n \u276f test/index.test.ts:10:22\n      8|       body: \"hi r2\",\n      9|     });\n     10|     expect(p.status).toBe(200);\n       |                      ^\n     11|     const g = await SELF.fetch(\"https://example.com/obj/hello.txt\");\n     12|     expect(g.status).toBe(200);\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[1/1]\u23af\n\n\nCommand failed: /workspace/cloudflare/cf4b/grader/node_modules/.bin/vitest run --config /var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-guAOj7/vitest.config.mts\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af\n\n FAIL  test/index.test.ts > r2 metadata > preserves content-type, custom metadata, and etag\nAssertionError: expected 201 to be 200 // Object.is equality\n\n- Expected\n+ Received\n\n- 200\n+ 201\n\n \u276f test/index.test.ts:10:22\n      8|       body: \"hi r2\",\n      9|     });\n     10|     expect(p.status).toBe(200);\n       |                      ^\n     11|     const g = await SELF.fetch(\"https://example.com/obj/hello.txt\");\n     12|     expect(g.status).toBe(200);\n\n\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[1/1]\u23af"
+        }
+      }
+    },
+    {
+      "id": "st-06-r2-conditional-etag",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 177,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 920,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.22 KiB / gzip: 0.50 KiB\nYour Worker has access to the following bindings:\nBinding                                Resource       \nenv.BUCKET (st-06-r2-cond-bucket)      R2 Bucket      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1216,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-9NAAdJ\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:02\n   Duration  291ms (transform 14ms, setup 0ms, import 23ms, tests 13ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-07-r2-folders-delimiter",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 176,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 919,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.93 KiB / gzip: 0.46 KiB\nYour Worker has access to the following bindings:\nBinding                                Resource       \nenv.BUCKET (st-07-r2-list-bucket)      R2 Bucket      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1218,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-3fTP5v\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:02\n   Duration  299ms (transform 15ms, setup 0ms, import 24ms, tests 15ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-08-r2-range-read",
+      "family": "storage",
+      "kind": "worker",
+      "passed": false,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": false,
+          "code": 2,
+          "ms": 202,
+          "out": "../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-O2gMzP/src/index.ts(40,52): error TS2769: No overload matches this call.\n  Overload 1 of 2, '(key: string, options: R2GetOptions & { onlyIf: Headers | R2Conditional; }): Promise<R2Object | R2ObjectBody | null>', gave the following error.\n    Type 'number | undefined' is not assignable to type 'number'.\n      Type 'undefined' is not assignable to type 'number'.\n  Overload 2 of 2, '(key: string, options?: R2GetOptions | undefined): Promise<R2ObjectBody | null>', gave the following error.\n    Type 'number | undefined' is not assignable to type 'number'.\n      Type 'undefined' is not assignable to type 'number'.\n\n\nCommand failed: /workspace/cloudflare/cf4b/grader/node_modules/.bin/tsc --noEmit -p /var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-O2gMzP/tsconfig.json"
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 900,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.66 KiB / gzip: 0.63 KiB\nYour Worker has access to the following bindings:\nBinding                                 Resource       \nenv.BUCKET (st-08-r2-range-bucket)      R2 Bucket      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1209,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-O2gMzP\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:02\n   Duration  294ms (transform 15ms, setup 0ms, import 26ms, tests 12ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-09-r2-rename",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 182,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 876,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.93 KiB / gzip: 0.65 KiB\nYour Worker has access to the following bindings:\nBinding                              Resource       \nenv.BUCKET (st-09-r2-mv-bucket)      R2 Bucket      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1239,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-0gvfw6\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:04\n   Duration  322ms (transform 16ms, setup 0ms, import 26ms, tests 16ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-10-d1-batch-transfer",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 190,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 866,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.82 KiB / gzip: 0.94 KiB\nYour Worker has access to the following bindings:\nBinding                         Resource         \nenv.DB (st-10-d1-batch-db)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1240,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-bpFdqm\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:04\n   Duration  313ms (transform 19ms, setup 0ms, import 29ms, tests 15ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-11-d1-upsert-counter",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 204,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 848,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.82 KiB / gzip: 0.47 KiB\nYour Worker has access to the following bindings:\nBinding                          Resource         \nenv.DB (st-11-d1-upsert-db)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1244,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-VZtnAx\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:04\n   Duration  304ms (transform 15ms, setup 0ms, import 25ms, tests 10ms, environment 1ms)"
+        }
+      }
+    },
+    {
+      "id": "st-12-d1-search-paginate",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 202,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 859,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 3.14 KiB / gzip: 1.23 KiB\nYour Worker has access to the following bindings:\nBinding                        Resource         \nenv.DB (st-12-d1-page-db)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1234,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-nygwut\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:04\n   Duration  305ms (transform 18ms, setup 0ms, import 28ms, tests 16ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-13-d1-soft-delete",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 176,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 912,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.77 KiB / gzip: 0.97 KiB\nYour Worker has access to the following bindings:\nBinding                        Resource         \nenv.DB (st-13-d1-soft-db)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1209,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-L35pHR\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:06\n   Duration  300ms (transform 18ms, setup 0ms, import 30ms, tests 18ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-14-d1-groupby-rollup",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 165,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 917,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.04 KiB / gzip: 0.89 KiB\nYour Worker has access to the following bindings:\nBinding                         Resource         \nenv.DB (st-14-d1-group-db)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1213,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-Hbx68M\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:06\n   Duration  303ms (transform 17ms, setup 0ms, import 27ms, tests 19ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-15-kv-cache-aside-d1",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 190,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 904,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.27 KiB / gzip: 0.92 KiB\nYour Worker has access to the following bindings:\nBinding                                           Resource          \nenv.CACHE (00000000000000000000000000000015)      KV Namespace      \nenv.DB (p-db)                                     D1 Database       \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1203,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-3OkqHd\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:06\n   Duration  302ms (transform 19ms, setup 0ms, import 29ms, tests 23ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "st-16-r2-d1-index",
+      "family": "storage",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 190,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 903,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.21 KiB / gzip: 0.82 KiB\nYour Worker has access to the following bindings:\nBinding                     Resource         \nenv.DB (st16-db)            D1 Database      \nenv.FILES (st16-files)      R2 Bucket        \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1209,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-jcNaom\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:06\n   Duration  325ms (transform 16ms, setup 0ms, import 28ms, tests 22ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-01-do-rate-limiter",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 167,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 978,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.40 KiB / gzip: 0.68 KiB\nYour Worker has access to the following bindings:\nBinding                        Resource            \nenv.LIMITER (RateLimiter)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1367,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-Rby3Qr\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:09\n   Duration  304ms (transform 19ms, setup 0ms, import 34ms, tests 12ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-02-do-ring-buffer",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 179,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 963,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.72 KiB / gzip: 0.73 KiB\nYour Worker has access to the following bindings:\nBinding                      Resource            \nenv.ROOMS (MessageRing)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1327,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-sRNrbM\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:09\n   Duration  305ms (transform 17ms, setup 0ms, import 28ms, tests 13ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-03-do-lease-lock",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 209,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 930,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.40 KiB / gzip: 0.88 KiB\nYour Worker has access to the following bindings:\nBinding                    Resource            \nenv.LOCKS (LeaseLock)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1368,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-Tu9uM4\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:09\n   Duration  310ms (transform 19ms, setup 0ms, import 34ms, tests 15ms, environment 1ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-04-do-sqlite-tags",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 185,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 953,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.12 KiB / gzip: 0.90 KiB\nYour Worker has access to the following bindings:\nBinding                   Resource            \nenv.INDEX (TagIndex)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1363,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-XK3oSS\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:09\n   Duration  304ms (transform 20ms, setup 0ms, import 34ms, tests 12ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-05-do-idempotency",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 171,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 871,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.90 KiB / gzip: 0.79 KiB\nYour Worker has access to the following bindings:\nBinding                           Resource            \nenv.IDEMP (IdempotencyStore)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1227,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-LFEZOa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:11\n   Duration  296ms (transform 16ms, setup 0ms, import 28ms, tests 8ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-06-do-leaderboard-sql",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": false,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": false,
+          "code": 2,
+          "ms": 186,
+          "out": "../../../../../../../var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-3t7dlG/src/index.ts(33,44): error TS2344: Type 'ScoreRow' does not satisfy the constraint 'Record<string, SqlStorageValue>'.\n  Index signature for type 'string' is missing in type 'ScoreRow'.\n\n\nCommand failed: /workspace/cloudflare/cf4b/grader/node_modules/.bin/tsc --noEmit -p /var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-3t7dlG/tsconfig.json"
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 924,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.14 KiB / gzip: 1.01 KiB\nYour Worker has access to the following bindings:\nBinding                      Resource            \nenv.BOARD (Leaderboard)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1230,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-3t7dlG\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:11\n   Duration  290ms (transform 18ms, setup 0ms, import 29ms, tests 14ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-07-do-alarm-cleanup",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 188,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 909,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.48 KiB / gzip: 0.65 KiB\nYour Worker has access to the following bindings:\nBinding                           Resource            \nenv.EPHEMERAL (EphemeralBox)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1246,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-7kTWgP\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:11\n   Duration  289ms (transform 16ms, setup 0ms, import 27ms, tests 11ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-08-do-quota-tracker",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 207,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 909,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 2.63 KiB / gzip: 0.90 KiB\nYour Worker has access to the following bindings:\nBinding                      Resource            \nenv.QUOTA (TenantQuota)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1226,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-MGyKEg\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:11\n   Duration  288ms (transform 18ms, setup 0ms, import 29ms, tests 10ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-09-do-sequence-gen",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 189,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 866,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.56 KiB / gzip: 0.74 KiB\nYour Worker has access to the following bindings:\nBinding                    Resource            \nenv.SEQ (SequenceGen)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1192,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-ilUYX9\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:13\n   Duration  284ms (transform 16ms, setup 0ms, import 27ms, tests 12ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-10-do-kv-snapshot-reset",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 178,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 905,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.43 KiB / gzip: 0.62 KiB\nYour Worker has access to the following bindings:\nBinding                   Resource            \nenv.STORE (BagStore)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1243,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-HMSOEa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:13\n   Duration  273ms (transform 16ms, setup 0ms, import 27ms, tests 13ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-11-worker-entrypoint-rpc",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 166,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 910,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.53 KiB / gzip: 0.34 KiB\nYour Worker has access to the following bindings:\nBinding                Resource                  \nenv.PREFIX (\"cf\")      Environment Variable      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1240,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-t5ZoeI\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:13\n   Duration  269ms (transform 14ms, setup 0ms, import 24ms, tests 4ms, environment 1ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-12-queue-ack-retry",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 171,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 907,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.40 KiB / gzip: 0.26 KiB\nYour Worker has access to the following bindings:\nBinding                                               Resource          \nenv.PROCESSED (00000000000000000000000000000031)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1244,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-pR2HTy\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:13\n   Duration  277ms (transform 15ms, setup 0ms, import 25ms, tests 8ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-13-cron-prune-kv",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 169,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 864,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.71 KiB / gzip: 0.37 KiB\nYour Worker has access to the following bindings:\nBinding                                        Resource          \nenv.KV (00000000000000000000000000000033)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1148,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-3q2DoA\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:16\n   Duration  288ms (transform 17ms, setup 0ms, import 30ms, tests 13ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-14-cron-switch-schedule",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 163,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 914,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.43 KiB / gzip: 0.26 KiB\nYour Worker has access to the following bindings:\nBinding                                         Resource          \nenv.LOG (00000000000000000000000000000034)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1182,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-LTGzK6\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:16\n   Duration  278ms (transform 14ms, setup 0ms, import 24ms, tests 8ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-15-cron-d1-rollup",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 165,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 913,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.50 KiB / gzip: 0.33 KiB\nYour Worker has access to the following bindings:\nBinding               Resource         \nenv.DB (sf15-db)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1187,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-saApC2\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:16\n   Duration  282ms (transform 15ms, setup 0ms, import 26ms, tests 8ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "sf-16-workflow-invoice",
+      "family": "stateful",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 177,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 904,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.33 KiB / gzip: 0.63 KiB\nYour Worker has access to the following bindings:\nBinding                               Resource      \nenv.INVOICE_WF (InvoiceWorkflow)      Workflow      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1185,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-8Ijn3L\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:16\n   Duration  290ms (transform 17ms, setup 0ms, import 29ms, tests 13ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-01-missing-await-kv",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 163,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 745,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.45 KiB / gzip: 0.29 KiB\nYour Worker has access to the following bindings:\nBinding                                        Resource          \nenv.KV (00000000000000000000000000000101)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1060,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-Cby323\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:18\n   Duration  273ms (transform 14ms, setup 0ms, import 23ms, tests 9ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-02-do-new-unique-id",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 170,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 854,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.85 KiB / gzip: 0.50 KiB\nYour Worker has access to the following bindings:\nBinding                         Resource            \nenv.COUNTER (ClickCounter)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1161,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-GXQANo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:18\n   Duration  287ms (transform 15ms, setup 0ms, import 27ms, tests 9ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-03-d1-bind-order",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 172,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 843,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.08 KiB / gzip: 0.50 KiB\nYour Worker has access to the following bindings:\nBinding            Resource         \nenv.DB (rp03)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1163,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-T4G3zg\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:18\n   Duration  288ms (transform 15ms, setup 0ms, import 25ms, tests 13ms, environment 1ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-04-request-body-twice",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 161,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 853,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.55 KiB / gzip: 0.37 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1154,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-utpQYj\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:18\n   Duration  270ms (transform 16ms, setup 0ms, import 27ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-05-immutable-headers",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 165,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 704,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.39 KiB / gzip: 0.27 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1058,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-lHq0tp\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:20\n   Duration  278ms (transform 15ms, setup 0ms, import 25ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-06-relative-redirect",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 169,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 854,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.33 KiB / gzip: 0.22 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1187,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-H26o5T\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:20\n   Duration  265ms (transform 13ms, setup 0ms, import 22ms, tests 3ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-07-kv-json-double-parse",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 170,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 867,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.56 KiB / gzip: 0.32 KiB\nYour Worker has access to the following bindings:\nBinding                                        Resource          \nenv.KV (00000000000000000000000000000107)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1183,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-IXEWtc\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:20\n   Duration  272ms (transform 13ms, setup 0ms, import 22ms, tests 10ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-08-do-super-missing",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 198,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 847,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 1.02 KiB / gzip: 0.54 KiB\nYour Worker has access to the following bindings:\nBinding                  Resource            \nenv.NOTES (NoteBox)      Durable Object      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1168,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-T7kYbP\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:20\n   Duration  270ms (transform 15ms, setup 0ms, import 26ms, tests 7ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-09-cors-preflight-405",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 156,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 843,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.84 KiB / gzip: 0.38 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1027,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-B2YEGf\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:22\n   Duration  278ms (transform 15ms, setup 0ms, import 23ms, tests 3ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-10-env-binding-typo",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 159,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 875,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.44 KiB / gzip: 0.28 KiB\nYour Worker has access to the following bindings:\nBinding                                               Resource          \nenv.APP_CACHE (00000000000000000000000000000110)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1251,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-p1yG7g\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:22\n   Duration  295ms (transform 13ms, setup 0ms, import 23ms, tests 11ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-11-d1-sql-injection",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 172,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 850,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.90 KiB / gzip: 0.47 KiB\nYour Worker has access to the following bindings:\nBinding            Resource         \nenv.DB (rp11)      D1 Database      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1257,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-4M7pf9\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:22\n   Duration  313ms (transform 14ms, setup 0ms, import 24ms, tests 13ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-12-r2-list-truncated",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 165,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 857,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.84 KiB / gzip: 0.43 KiB\nYour Worker has access to the following bindings:\nBinding                       Resource       \nenv.BUCKET (rp12-bucket)      R2 Bucket      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1251,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-OgX6Ql\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:22\n   Duration  309ms (transform 13ms, setup 0ms, import 22ms, tests 22ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-13-queue-missing-retry",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 145,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 898,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.38 KiB / gzip: 0.25 KiB\nYour Worker has access to the following bindings:\nBinding                                        Resource          \nenv.KV (00000000000000000000000000000113)      KV Namespace      \n\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 1089,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-xMHvy9\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:24\n   Duration  293ms (transform 15ms, setup 0ms, import 26ms, tests 7ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-14-missing-json-content-type",
+      "family": "repair",
+      "kind": "worker",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "allowlist": {
+          "ok": true,
+          "badBindings": [],
+          "badImports": []
+        },
+        "tsc": {
+          "ok": true,
+          "code": 0,
+          "ms": 183,
+          "out": ""
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 858,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.61 KiB / gzip: 0.32 KiB\nNo bindings found.\n--dry-run: exiting now."
+        },
+        "vitest": {
+          "ok": true,
+          "code": 0,
+          "ms": 889,
+          "out": "RUN  v4.1.12 /private/var/folders/hb/wd2swkhx50s18xh_3fw0gprw0000gn/T/cf4b-grade-Hd6W3p\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  08:40:25\n   Duration  250ms (transform 15ms, setup 0ms, import 26ms, tests 4ms, environment 0ms)"
+        }
+      }
+    },
+    {
+      "id": "rp-15-config-missing-migration",
+      "family": "repair",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 895,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.36 KiB / gzip: 0.25 KiB\nYour Worker has access to the following bindings:\nBinding                  Resource            \nenv.VAULT (VaultDO)      Durable Object      \n\n--dry-run: exiting now."
+        }
+      }
+    },
+    {
+      "id": "rp-16-config-kv-shape",
+      "family": "repair",
+      "kind": "config",
+      "passed": true,
+      "empty": false,
+      "checks": {
+        "rubric": {
+          "ok": true,
+          "failures": []
+        },
+        "wrangler": {
+          "ok": true,
+          "code": 0,
+          "ms": 881,
+          "out": "\u26c5\ufe0f wrangler 4.101.0 (update available 4.168.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 0.16 KiB / gzip: 0.14 KiB\nYour Worker has access to the following bindings:\nBinding                                           Resource          \nenv.STORE (1234567890abcdef1234567890abcdef)      KV Namespace      \nenv.DB (main)                                     D1 Database       \n\n--dry-run: exiting now."
+        }
+      }
+    }
+  ]
+}

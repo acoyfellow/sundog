@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01 00:25 UTC",
+  "generated_at": "2026-12-02 18:05 UTC",
   "cf_cli": {
     "rows": [
       {
@@ -78,7 +78,7 @@
         "id": "cf35b_a3b_v3",
         "label": "Sundog 0.2",
         "tier": "ours",
-        "where": "Qwen3.5-35B · 19 MB LoRA",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
         "params": "35B MoE / 3B active",
         "passed": 10,
         "total": 12,
@@ -90,7 +90,7 @@
         "id": "cf35b_a3b_soup_v34",
         "label": "Sundog 0.4-Soup",
         "tier": "ours",
-        "where": "Qwen3.5-35B · 19 MB LoRA Soup",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA Soup",
         "params": "35B MoE / 3B active",
         "passed": 10,
         "total": 12,
@@ -102,7 +102,7 @@
         "id": "cf35b_a3b_v3_s150",
         "label": "Sundog 0.2@150",
         "tier": "ours",
-        "where": "Qwen3.5-35B · Early Ckpt",
+        "where": "Qwen3.5-35B \u00b7 Early Ckpt",
         "params": "35B MoE / 3B active",
         "passed": 8,
         "total": 12,
@@ -114,7 +114,7 @@
         "id": "cf35b_a3b_v4",
         "label": "Sundog 0.4-Build",
         "tier": "ours",
-        "where": "Qwen3.5-35B · 19 MB LoRA",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
         "params": "35B MoE / 3B active",
         "passed": 8,
         "total": 12,
@@ -138,7 +138,7 @@
         "id": "cf_gemma4_26b_v2",
         "label": "Sundog 0.3-beta",
         "tier": "ours",
-        "where": "Gemma-4-26B · 38 MB LoRA",
+        "where": "Gemma-4-26B \u00b7 38 MB LoRA",
         "params": "26B MoE / 4B active",
         "passed": 7,
         "total": 12,
@@ -162,7 +162,7 @@
         "id": "cf_gemma4_26b_v1",
         "label": "Sundog 0.3-alpha",
         "tier": "ours",
-        "where": "Gemma-4-26B · 28 MB LoRA",
+        "where": "Gemma-4-26B \u00b7 28 MB LoRA",
         "params": "26B MoE / 4B active",
         "passed": 5,
         "total": 12,
@@ -174,7 +174,7 @@
         "id": "cf_gemma4_26b_v5",
         "label": "Sundog 0.3",
         "tier": "ours",
-        "where": "Gemma-4-26B · 28 MB LoRA",
+        "where": "Gemma-4-26B \u00b7 28 MB LoRA",
         "params": "26B MoE / 4B active",
         "passed": 5,
         "total": 12,
@@ -198,7 +198,7 @@
         "id": "cf_gemma4_26b_v3_think",
         "label": "Sundog 0.3-think-1",
         "tier": "ours",
-        "where": "Gemma-4-26B · Thinking LoRA",
+        "where": "Gemma-4-26B \u00b7 Thinking LoRA",
         "params": "26B MoE / 4B active",
         "passed": 2,
         "total": 12,
@@ -210,7 +210,7 @@
         "id": "cf4b_v02_mlx_4bit",
         "label": "Sundog 0.1",
         "tier": "local_small",
-        "where": "Qwen3.5-4B · 2.2 GB MLX",
+        "where": "Qwen3.5-4B \u00b7 2.2 GB MLX",
         "params": "4B dense",
         "passed": 1,
         "total": 12,
@@ -222,7 +222,7 @@
         "id": "cf_gemma4_26b_v4_think",
         "label": "Sundog 0.3-think-2",
         "tier": "ours",
-        "where": "Gemma-4-26B · Thinking LoRA",
+        "where": "Gemma-4-26B \u00b7 Thinking LoRA",
         "params": "26B MoE / 4B active",
         "passed": 1,
         "total": 12,
@@ -234,7 +234,7 @@
         "id": "cf4b_v03",
         "label": "Sundog 0.1-exp",
         "tier": "local_small",
-        "where": "Qwen3.5-4B · LoRA",
+        "where": "Qwen3.5-4B \u00b7 LoRA",
         "params": "4B dense",
         "passed": 1,
         "total": 12,
@@ -1842,6 +1842,58 @@
         "runtime_passed": 18
       },
       {
+        "id": "claude-opus-5-5",
+        "label": "Claude Opus 5.5",
+        "tier": "frontier",
+        "where": "Frontier Cloud (Official Docker)",
+        "params": "Cloud",
+        "passed": 18,
+        "total": 18,
+        "pass_rate": 100.0,
+        "tsc_passed": 18,
+        "tsc_rate": 100.0,
+        "runtime_passed": 18
+      },
+      {
+        "id": "gpt-6.1-sol",
+        "label": "GPT 6.1 Sol",
+        "tier": "frontier",
+        "where": "Frontier Cloud (Official Docker)",
+        "params": "Cloud",
+        "passed": 18,
+        "total": 18,
+        "pass_rate": 100.0,
+        "tsc_passed": 18,
+        "tsc_rate": 100.0,
+        "runtime_passed": 18
+      },
+      {
+        "id": "gemini-4-argon",
+        "label": "Gemini 4 Argon",
+        "tier": "frontier",
+        "where": "Frontier Cloud (Official Docker)",
+        "params": "Cloud",
+        "passed": 18,
+        "total": 18,
+        "pass_rate": 100.0,
+        "tsc_passed": 18,
+        "tsc_rate": 100.0,
+        "runtime_passed": 18
+      },
+      {
+        "id": "gemini-4-neon",
+        "label": "Gemini 4 Neon",
+        "tier": "frontier",
+        "where": "Frontier Cloud (Official Docker)",
+        "params": "Cloud",
+        "passed": 18,
+        "total": 18,
+        "pass_rate": 100.0,
+        "tsc_passed": 18,
+        "tsc_rate": 100.0,
+        "runtime_passed": 18
+      },
+      {
         "id": "sundog_06_runtime",
         "label": "Sundog 0.6 Runtime",
         "tier": "ours",
@@ -1881,6 +1933,32 @@
         "runtime_passed": 14
       },
       {
+        "id": "cf35b_a3b_v4",
+        "label": "Sundog 0.4-Build",
+        "tier": "ours",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
+        "params": "35B MoE / 3B active",
+        "passed": 10,
+        "total": 18,
+        "pass_rate": 55.6,
+        "tsc_passed": 11,
+        "tsc_rate": 61.1,
+        "runtime_passed": 13
+      },
+      {
+        "id": "cf35b_a3b_soup_v45",
+        "label": "Sundog 0.4-Soup-Build",
+        "tier": "ours",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA Soup",
+        "params": "35B MoE / 3B active",
+        "passed": 10,
+        "total": 18,
+        "pass_rate": 55.6,
+        "tsc_passed": 11,
+        "tsc_rate": 61.1,
+        "runtime_passed": 14
+      },
+      {
         "id": "wai_qwen38_27b",
         "label": "Qwen3.8-27B (Base)",
         "tier": "workers_ai",
@@ -1894,30 +1972,17 @@
         "runtime_passed": 15
       },
       {
-        "id": "cf35b_a3b_v4",
-        "label": "Sundog 0.4-Build",
+        "id": "cf35b_a3b_soup_v34",
+        "label": "Sundog 0.4-Soup",
         "tier": "ours",
-        "where": "Qwen3.5-35B · 19 MB LoRA",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA Soup",
         "params": "35B MoE / 3B active",
-        "passed": 10,
+        "passed": 8,
         "total": 18,
-        "pass_rate": 55.6,
-        "tsc_passed": 11,
-        "tsc_rate": 61.1,
+        "pass_rate": 44.4,
+        "tsc_passed": 10,
+        "tsc_rate": 55.6,
         "runtime_passed": 13
-      },
-      {
-        "id": "cf35b_a3b_soup_v45",
-        "label": "Sundog 0.4-Soup-Build",
-        "tier": "ours",
-        "where": "Qwen3.5-35B · 19 MB LoRA Soup",
-        "params": "35B MoE / 3B active",
-        "passed": 10,
-        "total": 18,
-        "pass_rate": 55.6,
-        "tsc_passed": 11,
-        "tsc_rate": 61.1,
-        "runtime_passed": 14
       },
       {
         "id": "gemma4_26b_qat4_base",
@@ -1933,23 +1998,10 @@
         "runtime_passed": 14
       },
       {
-        "id": "cf35b_a3b_soup_v34",
-        "label": "Sundog 0.4-Soup",
-        "tier": "ours",
-        "where": "Qwen3.5-35B · 19 MB LoRA Soup",
-        "params": "35B MoE / 3B active",
-        "passed": 8,
-        "total": 18,
-        "pass_rate": 44.4,
-        "tsc_passed": 10,
-        "tsc_rate": 55.6,
-        "runtime_passed": 13
-      },
-      {
         "id": "cf_gemma4_26b_v1",
         "label": "Sundog 0.3-alpha",
         "tier": "ours",
-        "where": "Gemma-4-26B · 28 MB LoRA",
+        "where": "Gemma-4-26B \u00b7 28 MB LoRA",
         "params": "26B MoE / 4B active",
         "passed": 8,
         "total": 18,
@@ -1962,7 +2014,7 @@
         "id": "cf35b_a3b_v3",
         "label": "Sundog 0.2",
         "tier": "ours",
-        "where": "Qwen3.5-35B · 19 MB LoRA",
+        "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
         "params": "35B MoE / 3B active",
         "passed": 7,
         "total": 18,
@@ -1975,7 +2027,7 @@
         "id": "cf35b_a3b_v3_s150",
         "label": "Sundog 0.2@150",
         "tier": "ours",
-        "where": "Qwen3.5-35B · Early Ckpt",
+        "where": "Qwen3.5-35B \u00b7 Early Ckpt",
         "params": "35B MoE / 3B active",
         "passed": 6,
         "total": 18,
@@ -1988,7 +2040,7 @@
         "id": "cf_gemma4_26b_v6",
         "label": "Sundog 0.4-Forge",
         "tier": "ours",
-        "where": "Gemma-4-26B · 28 MB LoRA",
+        "where": "Gemma-4-26B \u00b7 28 MB LoRA",
         "params": "26B MoE / 4B active",
         "passed": 6,
         "total": 18,
@@ -2001,7 +2053,7 @@
         "id": "cf_gemma4_26b_v3_think",
         "label": "Sundog 0.3-think-1",
         "tier": "ours",
-        "where": "Gemma-4-26B · Thinking LoRA",
+        "where": "Gemma-4-26B \u00b7 Thinking LoRA",
         "params": "26B MoE / 4B active",
         "passed": 5,
         "total": 18,
@@ -2014,7 +2066,7 @@
         "id": "cf_gemma4_26b_v5",
         "label": "Sundog 0.3",
         "tier": "ours",
-        "where": "Gemma-4-26B · 28 MB LoRA",
+        "where": "Gemma-4-26B \u00b7 28 MB LoRA",
         "params": "26B MoE / 4B active",
         "passed": 5,
         "total": 18,
@@ -2027,7 +2079,7 @@
         "id": "cf_gemma4_26b_v4_think",
         "label": "Sundog 0.3-think-2",
         "tier": "ours",
-        "where": "Gemma-4-26B · Thinking LoRA",
+        "where": "Gemma-4-26B \u00b7 Thinking LoRA",
         "params": "26B MoE / 4B active",
         "passed": 5,
         "total": 18,
@@ -2035,6 +2087,19 @@
         "tsc_passed": 9,
         "tsc_rate": 50,
         "runtime_passed": 7
+      },
+      {
+        "id": "cf_gemma4_26b_v1_s200",
+        "label": "Sundog 0.3-alpha@200",
+        "tier": "ours",
+        "where": "Gemma-4-26B \u00b7 Early Ckpt",
+        "params": "26B MoE / 4B active",
+        "passed": 5,
+        "total": 18,
+        "pass_rate": 27.8,
+        "tsc_passed": 7,
+        "tsc_rate": 38.9,
+        "runtime_passed": 9
       },
       {
         "id": "B8_qwen35_35b_a3b",
@@ -2050,23 +2115,10 @@
         "runtime_passed": 11
       },
       {
-        "id": "cf_gemma4_26b_v1_s200",
-        "label": "Sundog 0.3-alpha@200",
-        "tier": "ours",
-        "where": "Gemma-4-26B · Early Ckpt",
-        "params": "26B MoE / 4B active",
-        "passed": 5,
-        "total": 18,
-        "pass_rate": 27.8,
-        "tsc_passed": 7,
-        "tsc_rate": 38.9,
-        "runtime_passed": 9
-      },
-      {
         "id": "cf_gemma4_26b_v2",
         "label": "Sundog 0.3-beta",
         "tier": "ours",
-        "where": "Gemma-4-26B · 38 MB LoRA",
+        "where": "Gemma-4-26B \u00b7 38 MB LoRA",
         "params": "26B MoE / 4B active",
         "passed": 5,
         "total": 18,
@@ -2079,7 +2131,7 @@
         "id": "cf4b_v02_mlx_4bit",
         "label": "Sundog 0.1",
         "tier": "local_small",
-        "where": "Qwen3.5-4B · 2.2 GB MLX",
+        "where": "Qwen3.5-4B \u00b7 2.2 GB MLX",
         "params": "4B dense",
         "passed": 2,
         "total": 18,
@@ -4432,10 +4484,490 @@
           "turns": 6,
           "tsc": false
         }
+      },
+      "claude-opus-5-5": {
+        "echo": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "agents-sdk": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "r2-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "cron-trigger": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        }
+      },
+      "gemini-4-argon": {
+        "echo": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "agents-sdk": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "r2-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "cron-trigger": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": true
+        }
+      },
+      "gemini-4-neon": {
+        "echo": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "agents-sdk": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "r2-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 2,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "cron-trigger": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 4,
+          "tsc": true
+        }
+      },
+      "gpt-6.1-sol": {
+        "echo": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "d1-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "durable-object": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "debug-fix": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "workflows": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "agents-sdk": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "r2-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-config-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "multi-env-config": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "wrangler-toml-to-jsonc": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "do-migrations": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "domain-setup": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "queues-pipeline": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "cron-trigger": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "static-assets": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "service-bindings": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "kv-crud": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        },
+        "repair-d1": {
+          "passed": true,
+          "hallucinated": false,
+          "turns": 3,
+          "tsc": true
+        }
       }
     }
   },
   "workers_micro": [
+    {
+      "id": "gemini-4-argon",
+      "label": "Gemini 4 Argon",
+      "tier": "frontier",
+      "where": "Frontier Cloud (1-shot)",
+      "t1_passed": 78,
+      "t2_passed": null,
+      "total": 80,
+      "forge": 100
+    },
+    {
+      "id": "claude-opus-5-5",
+      "label": "Claude Opus 5.5",
+      "tier": "frontier",
+      "where": "Frontier Cloud (1-shot)",
+      "t1_passed": 77,
+      "t2_passed": null,
+      "total": 80,
+      "forge": 100
+    },
+    {
+      "id": "gemini-4-neon",
+      "label": "Gemini 4 Neon",
+      "tier": "frontier",
+      "where": "Frontier Cloud (1-shot)",
+      "t1_passed": 77,
+      "t2_passed": null,
+      "total": 80,
+      "forge": 100
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "label": "GPT 6.1 Sol",
+      "tier": "frontier",
+      "where": "Frontier Cloud (1-shot)",
+      "t1_passed": 74,
+      "t2_passed": null,
+      "total": 80,
+      "forge": 100
+    },
     {
       "id": "sundog_05_runtime",
       "label": "Sundog 0.5 Runtime",
@@ -4450,7 +4982,7 @@
       "id": "cf_gemma4_26b_v5",
       "label": "Sundog 0.3",
       "tier": "ours",
-      "where": "Gemma-4-26B · 28 MB LoRA",
+      "where": "Gemma-4-26B \u00b7 28 MB LoRA",
       "t1_passed": 35,
       "t2_passed": 61,
       "total": 80,
@@ -4460,7 +4992,7 @@
       "id": "cf35b_a3b_v2",
       "label": "Sundog 0.2-preview",
       "tier": "ours",
-      "where": "Qwen3.5-35B · 4L/r8 LoRA",
+      "where": "Qwen3.5-35B \u00b7 4L/r8 LoRA",
       "t1_passed": 45,
       "t2_passed": 58,
       "total": 80,
@@ -4470,7 +5002,7 @@
       "id": "cf35b_a3b_v1",
       "label": "Sundog 0.2-dev",
       "tier": "ours",
-      "where": "Qwen3.5-35B · 4L/r8 LoRA",
+      "where": "Qwen3.5-35B \u00b7 4L/r8 LoRA",
       "t1_passed": 48,
       "t2_passed": 56,
       "total": 80,
@@ -4480,7 +5012,7 @@
       "id": "cf_gemma4_26b_v6",
       "label": "Sundog 0.4-Workers",
       "tier": "ours",
-      "where": "Gemma-4-26B · 28 MB LoRA",
+      "where": "Gemma-4-26B \u00b7 28 MB LoRA",
       "t1_passed": 41,
       "t2_passed": 56,
       "total": 80,
@@ -4490,7 +5022,7 @@
       "id": "cf35b_a3b_v3",
       "label": "Sundog 0.2",
       "tier": "ours",
-      "where": "Qwen3.5-35B · 19 MB LoRA",
+      "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
       "t1_passed": 44,
       "t2_passed": 55,
       "total": 80,
@@ -4510,7 +5042,7 @@
       "id": "cf_gemma4_26b_v2",
       "label": "Sundog 0.3-beta",
       "tier": "ours",
-      "where": "Gemma-4-26B · 38 MB LoRA",
+      "where": "Gemma-4-26B \u00b7 38 MB LoRA",
       "t1_passed": 37,
       "t2_passed": 53,
       "total": 80,
@@ -4520,7 +5052,7 @@
       "id": "cf35b_a3b_v4",
       "label": "Sundog 0.4-CLI",
       "tier": "ours",
-      "where": "Qwen3.5-35B · 19 MB LoRA",
+      "where": "Qwen3.5-35B \u00b7 19 MB LoRA",
       "t1_passed": 41,
       "t2_passed": 50,
       "total": 80,
@@ -4530,7 +5062,7 @@
       "id": "cf_gemma4_26b_v4_think",
       "label": "Sundog 0.3-think-2",
       "tier": "ours",
-      "where": "Gemma-4-26B · Thinking LoRA",
+      "where": "Gemma-4-26B \u00b7 Thinking LoRA",
       "t1_passed": 28,
       "t2_passed": 50,
       "total": 80,
@@ -4540,7 +5072,7 @@
       "id": "cf_gemma4_26b_v3_think",
       "label": "Sundog 0.3-think-1",
       "tier": "ours",
-      "where": "Gemma-4-26B · Thinking LoRA",
+      "where": "Gemma-4-26B \u00b7 Thinking LoRA",
       "t1_passed": 37,
       "t2_passed": 49,
       "total": 80,
@@ -4560,7 +5092,7 @@
       "id": "cf4b_v02_mlx_4bit",
       "label": "Sundog 0.1",
       "tier": "local_small",
-      "where": "Qwen3.5-4B · 2.2 GB MLX",
+      "where": "Qwen3.5-4B \u00b7 2.2 GB MLX",
       "t1_passed": 26,
       "t2_passed": 35,
       "total": 80,
@@ -4570,7 +5102,7 @@
       "id": "cf4b_v03",
       "label": "Sundog 0.1-exp",
       "tier": "local_small",
-      "where": "Qwen3.5-4B · LoRA",
+      "where": "Qwen3.5-4B \u00b7 LoRA",
       "t1_passed": 21,
       "t2_passed": null,
       "total": 80,
@@ -4588,8 +5120,8 @@
     }
   ],
   "meta": {
-    "generated_at": "2026-12-02 02:45 UTC",
-    "version": "0.92",
-    "verified_receipts": 40
+    "generated_at": "2026-12-02 18:05 UTC",
+    "version": "0.93",
+    "verified_receipts": 53
   }
 }

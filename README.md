@@ -2,7 +2,7 @@
 
 Core-agnostic outer-ring primitives, microsecond self-training `INT8` edge models (`6–60 KB`), and small owned LoRAs (`19–28 MB`) that lift any local or hosted model on Cloudflare APIs, Workers, brownfield codebases, and edge routing — with zero GPUs on the edge and zero customer data leaks.
 
-[Overview](https://sundog.customer0.dev) · [Live lab & 40 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
+[Overview](https://sundog.customer0.dev) · [Live lab & 53 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
 
 ## What's New in Sundog 0.93 (Full 4-Suite Frontier SOTA Parity · 146 B Zero-Init INT8 ResidualAdapter · 53/53 Receipts)
 

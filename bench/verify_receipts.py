@@ -199,7 +199,18 @@ def main() -> None:
         f"146 B depth-1 {ra['arms']['arm0_stock_frozen_base']['tpr']}%->100% TPR (0% FPR, 0 bitwise Gate-0 diffs)"
     )
 
-    total_receipts = len(CHECKS) + 12 + len(sota_cfb) + 1
+    oa = json.loads((R / "gateway/open_reasoning_ablation.json").read_text())
+    assert oa["verdict"] == "KEEP_ON_SOTA"
+    assert oa["zeroSelfPreferenceJudges"] is True
+    assert oa["summary"]["glm53_high_effort"]["untruncatedCount"] == 4
+    assert oa["summary"]["glm53_high_effort"]["claudeWinsOrTies"] >= oa["summary"]["glm53_low_plus_lesson"]["claudeWinsOrTies"]
+    print(
+        f"OK  {'Open-Reasoning 4-Arm 3rd-Party Audit':42s} "
+        f"glm5.3 high {oa['summary']['glm53_high_effort']['claudeWinsOrTies']}/4 Claude · "
+        f"{oa['summary']['glm53_high_effort']['consensusPasses']}/4 consensus -> {oa['verdict']}"
+    )
+
+    total_receipts = len(CHECKS) + 12 + len(sota_cfb) + 2
     print(f"VERIFIED {total_receipts}/{total_receipts} ZERO-MOCK RECEIPTS")
 
 

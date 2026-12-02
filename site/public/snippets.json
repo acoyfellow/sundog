@@ -4,7 +4,7 @@
     "code": "git clone https://github.com/acoyfellow/sundog && cd sundog\nhf download acoyfellow/sundog --include \"sundog-0.7-build/*\" --local-dir ./adapters\n./serve/run_sundog.sh 0.7-build\n\n# In a second terminal, start the shielded runtime proxy:\n./serve/run_sundog.sh 0.7"
   },
   "openai": {
-    "title": "Use Sundog 0.93 Argo Shadow Gateway (live LessonDO self-healing + Workers AI cutover)",
+    "title": "Use Sundog 0.94 Argo Shadow Gateway (live LessonDO self-healing + Workers AI cutover)",
     "code": "curl https://sundog-gw.customer0.dev/v1/argo/report \\\n  -H \"Authorization: Bearer $SUNDOG_API_KEY\"\n\n# Classify a live prompt in ~25 us (2.0 KB INT8 EdgeClassifier, 0 GPUs):\ncurl https://sundog-gw.customer0.dev/v1/argo/classify \\\n  -H \"Authorization: Bearer $SUNDOG_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"prompt\": \"Choose the tool call JSON to purge cache for example.com\"}'"
   },
   "peft": {
@@ -12,7 +12,7 @@
     "code": "hf download acoyfellow/sundog --include \"peft/sundog-0.7-build/*\" --local-dir ./peft\nnpx wrangler ai finetune create <workers-ai-base-model> sundog-0-7 ./peft/peft/sundog-0.7-build\n\nconst out = await env.AI.run(\"<workers-ai-base-model>\", {\n  lora: \"sundog-0-7\",\n  messages: [{ role: \"user\", content: \"Inspect D1 and KV bindings\" }]\n});"
   },
   "repro": {
-    "title": "Run Sundog 0.93 edge circuits, ResidualAdapter Gate-0 parity, gateway tests, invariants, and all 53 receipt checks (0 GPUs)",
-    "code": "node --test test/invariants.test.mjs\nnode --test edge/test/edge.test.mjs\nnode --test edge/test/argo.test.mjs\nnode --test gateway/test/argo_worker.test.mjs\nnode warden/bench.mjs --check\npython3 bench/verify_receipts.py"
+    "title": "Run the 4-act Sundog 0.94 local E2E demo, edge circuits, gateway tests, and all 54 receipt checks (0 GPUs)",
+    "code": "npx github:acoyfellow/sundog demo --live\nnpm test\nnode warden/bench.mjs --check\npython3 bench/verify_receipts.py"
   }
 }

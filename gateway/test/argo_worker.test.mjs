@@ -76,7 +76,7 @@ test("sundog-gateway fails closed with 401 when Authorization header is missing 
   assert.equal(r2.status, 401);
 });
 
-test("sundog-gateway sends reasoning_effort:low for glm-5.3, uses neuron billing, and fails closed on open_reasoning without blindJudge", async () => {
+test("sundog-gateway sends reasoning_effort:high for glm-5.3 open_reasoning, uses neuron billing, and fails closed without blindJudge", async () => {
   const seenCalls = [];
   const longProse = "# Architecture\n## One\n" + "rpo rto split-brain fencing quorum latency ".repeat(90) + "\n## Two\n## Three\n## Four\n";
   const env = makeEnv(async (model, payload) => {
@@ -103,7 +103,7 @@ test("sundog-gateway sends reasoning_effort:low for glm-5.3, uses neuron billing
   const body = await res.json();
   assert.equal(seenCalls.length, 1);
   assert.equal(seenCalls[0].model, "@cf/zai-org/glm-5.3");
-  assert.equal(seenCalls[0].payload.reasoning_effort, "low");
+  assert.equal(seenCalls[0].payload.reasoning_effort, "high");
   assert.equal("reasoning" in seenCalls[0].payload, false);
   assert.equal(body.grade.equivalent, false);
   assert.equal(body.grade.reason, "open_reasoning_requires_blind_judge");

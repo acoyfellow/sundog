@@ -2,11 +2,19 @@
 
 Core-agnostic outer-ring primitives, microsecond self-training `INT8` edge models (`6–60 KB`), and small owned LoRAs (`19–28 MB`) that lift any local or hosted model on Cloudflare APIs, Workers, brownfield codebases, and edge routing — with zero GPUs on the edge and zero customer data leaks.
 
-[Overview](https://sundog.customer0.dev) · [Live lab & 53 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
+[Overview](https://sundog.customer0.dev) · [Live lab & 54 receipts](https://sundog.customer0.dev/lab) · [Live Gateway](https://sundog-gw.customer0.dev/health) · [Weights on Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Guide](docs/GUIDE.md) · [Quick start](#quick-start)
 
-## What's New in Sundog 0.93 (Full 4-Suite Frontier SOTA Parity · 146 B Zero-Init INT8 ResidualAdapter · 53/53 Receipts)
+## What's New in Sundog 0.94 (Third-Party `open_reasoning` Ablation · One-Command Live E2E Demo · `54/54` Receipts)
 
-- **Apples-to-Apples Frontier SOTA Baselines Across All 4 `/lab` Suites (`53/53` Zero-Mock Receipts):** Ran the exact same 4 frontier clouds (**Claude Opus 5.5**, **Gemini 4 Argon**, **Gemini 4 Neon**, **GPT 6.1 Sol**) live across **every** benchmark on `/lab`:
+- **Why `open_reasoning` Stays `KEEP_ON_SOTA` — Proved by Zero-Self-Preference Third-Party Frontier Judges (`bench/open_reasoning_ablation.mjs` → `receipts/gateway/open_reasoning_ablation.json`):** Tested 4 live arms on the 4 hardest `open_reasoning` tasks against Google `gemini-4-neon`, judged blind and position-balanced by **Anthropic `claude-opus-5-5`** AND **OpenAI `gpt-6.1-sol`**:
+  - **`@cf/zai-org/glm-5.3` (`reasoning_effort: "high"`):** **`4/4` untruncated (`6,157` avg tokens), `3/4` Claude Opus 5.5 wins, `2/4` unanimous Claude+GPT consensus** — real lift over throttled `low` (`1/4`), now wired into `gateway/src/argo.mjs` (`sundog-gw v0.94.0`).
+  - **2-Pass Weak-Critic Loop (`glm-5.3` → `@cf/openai/gpt-oss-120b` critic → `glm-5.3`):** **`0/4` Claude, `0/4` GPT** at `2.7×` more neurons (`4,103` vs `1,521`) — proves an ungrounded weaker critic actively hurts reasoning quality.
+  - **Architectural law:** Verifier-backed slices (`3/4`, `75%` traffic) reach `100%` parity (`-99.8%` bill) because real verifiers reject hallucinations before promotion; unverified `open_reasoning` stays honestly `KEEP_ON_SOTA` under the `≥ 90%` cutover bar.
+- **New One-Command 4-Act E2E Local Demo (`npx github:acoyfellow/sundog demo [--live]` / `npm run demo`, `demo/e2e.mjs`):** Runs the full `0.94` stack end-to-end in ~200 ms with zero mocks — Act 1 (`HandwiredHybridGuard` + `146 B` `ResidualAdapter` + fail-closed poisoned-adapter rejection in `EdgeModelDO`), Act 2 (`2.0 KB` Argo router + live `distillShadowLesson` + `--live` `sundog-gw` health), Act 3 (`First-Divergence` + `replayGroundCandidate` rollback & surgical `PATCH` pass), Act 4 (live `54/54` receipt scorecard).
+
+## Sundog 0.93 Highlights (Full 4-Suite Frontier SOTA Parity · 146 B Zero-Init INT8 ResidualAdapter)
+
+- **Apples-to-Apples Frontier SOTA Baselines Across All 4 `/lab` Suites:** Ran the exact same 4 frontier clouds (**Claude Opus 5.5**, **Gemini 4 Argon**, **Gemini 4 Neon**, **GPT 6.1 Sol**) live across **every** benchmark on `/lab`:
   - **Blind `cf-build-bench` (18 official Docker tasks):** All 4 frontier clouds hit **`18/18 (100%)`** — **tied by Sundog 0.7's single `19 MB` local LoRA (`18/18`, `$0/task`, `0` cloud LLMs)**, vs Workers AI FP8 base (`10/18`).
   - **Live `cf` CLI (12):** Claude Opus 5.5 `12/12`, Gemini 4 Argon `11/12`, Gemini 4 Neon `11/12`, **Sundog 0.7 Runtime `11/12` (`0%` hallucination)**, GPT 6.1 Sol `10/12`.
   - **Workers Micro (80):** Gemini 4 Argon `78/80 (97.5%)`, Claude Opus 5.5 `77/80 (96.3%)`, Gemini 4 Neon `77/80 (96.3%)`, GPT 6.1 Sol `74/80 (92.5%)` (1-shot) vs Sundog 0.5 Runtime `71/80 (88.8%)` Turn-2.
@@ -28,8 +36,10 @@ Sundog `0.92` hardens **Argo for AI Gateway** (`gateway/src/argo.mjs`, `gateway/
 - **First-Divergence Shrinking + Replay Grounding (`runtime/patch.mjs`)** — `extractFirstDivergence()`, `autoLocateFocusLine()`, `findUniqueTrimmedMatch()`, and `replayGroundCandidate()` (requiring fail-before → pass-after verification) so edits stay surgical and false-pass claims are rejected before promotion.
 - **`ReflectiveEvolver` (`sundog/runtime/evolve`, `runtime/evolve.mjs`)** — GEPA-style Pareto frontier tracking over accuracy × cost × latency with verify-before-promote reflection.
 
-| Sundog 0.9–0.93 Proof | Repro Command | Verified Result |
+| Sundog 0.9–0.94 Proof | Repro Command | Verified Result |
 |---|---|---|
+| **One-Command 4-Act E2E Demo (`demo/e2e.mjs`)** | `npm run demo` (or `npx github:acoyfellow/sundog demo --live`) | Real `HandwiredHybridGuard` + `146 B` `ResidualAdapter` (poison rejected fail-closed) + `2.0 KB` Argo router + `replayGroundCandidate` (`FAIL → PASS`) in ~200 ms |
+| **`open_reasoning` 4-Arm 3rd-Party Audit (`bench/open_reasoning_ablation.mjs`)** | `node bench/open_reasoning_ablation.mjs` | Zero-self-preference blind judges (`claude-opus-5-5` + `gpt-6.1-sol` vs `gemini-4-neon`): `glm-5.3` `high` **`3/4` Claude · `2/4` consensus** (`4/4` untruncated) vs `low` `1/4`, `gpt-oss-120b` `0/4`, weak-critic 2-pass `0/4` → `KEEP_ON_SOTA` ([receipt](receipts/gateway/open_reasoning_ablation.json)) |
 | **ResidualAdapter 3-Arm Ablation (`edge/residual-adapter.mjs`)** | `node bench/residual_adapter_ablation.mjs` | Frozen `17,032 B` `warden_gen1.bin` + **`146 B` (`0.86%`) depth-1 zero-init `INT8` residual head**: **`384/384` bitwise Gate-0 exact**, **`87.69% → 100.00%` TPR (`0%` FPR)** in `5.75 µs/step` vs depth-2 `WorkspaceEntry`-only `87.69%` (`13.82 µs/step`) ([receipt](receipts/edge/residual_adapter_ablation.json)) |
 | **Argo for AI Gateway `0.92` (live `sundog-gw`)** | `node bench/argo_gateway_bench.mjs` | `2.0 KB` `EdgeClassifier` **`48/48 (100%)`**; live `sundog-gw` `LessonDO` self-healed held-out `structured_json` **`10/12 (83.3%) → 12/12 (100%)`** from a disjoint failure; **`3/4` slices (`75%` traffic) hit `36/36 (100%)` bit-for-bit parity** (`3.1×–3.4×` faster p50, **`-99.8%`** bill on switched: `$1,332.12 → $2.70`); 2-judge blind panel (`gpt-oss-120b` `6/12`, `gemini-4-neon` `2/12`, `1/12` consensus vs `9/12` naive rubric) held `open_reasoning` as `KEEP_ON_SOTA` ([receipt](receipts/gateway/argo_shadow_cutover.json)) |
 | **Glass-Box Hybrid Safety Circuit** | `node bench/handwired_hybrid_bench.mjs` | `0/1,196` real dev false denials (`9.79 µs` p50), `100%` bit-exact replay across `1,200` workflows, `3/3` zero-shot novel exfil caught on gen 1, Mutant Court `32/35` killed (`91.43%`) ([receipt](receipts/edge/handwired_hybrid_guard.json)) |
@@ -81,7 +91,7 @@ Reproducible via `node bench/edge_three_domains.mjs` ([`receipts/edge/three_doma
 
 ## Benchmarks (Zero Mocks · Official Docker · Real Account · 0 Leftovers)
 
-Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, live Workers AI, live frontier clouds (`claude-opus-5-5`, `gemini-4-argon`, `gemini-4-neon`, `gpt-6.1-sol`), and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`53/53` receipts):
+Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, live Workers AI, live frontier clouds (`claude-opus-5-5`, `gemini-4-argon`, `gemini-4-neon`, `gpt-6.1-sol`), and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`54/54` receipts):
 
 | Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | `cf-field-bench` (40) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|---:|

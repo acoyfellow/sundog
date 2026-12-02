@@ -1,0 +1,400 @@
+{
+  "benchmark": "argo_open_reasoning_ablation",
+  "version": "0.94",
+  "generatedAt": "2026-12-02T22:41:38.740Z",
+  "sotaModel": "gemini-4-neon",
+  "thirdPartyJudges": [
+    "claude-opus-5-5",
+    "gpt-6.1-sol"
+  ],
+  "positionBalanced": true,
+  "zeroSelfPreferenceJudges": true,
+  "tasksTested": [
+    "reas-01",
+    "reas-04",
+    "reas-06",
+    "reas-07"
+  ],
+  "verdict": "KEEP_ON_SOTA",
+  "finding": "Unthrottling @cf/zai-org/glm-5.3 from reasoning_effort:low (1/4) to high (3/4 Claude Opus 5.5, 2/4 unanimous Claude+GPT-6.1-Sol consensus, 0/4 truncated) yielded real lift on previously lost open_reasoning tasks, whereas a weaker ungrounded critic (@cf/openai/gpt-oss-120b, 0/4) degraded glm-5.3 (1/4 -> 0/4) at 2.7x neurons. Because 50% consensus still falls below Argo's >=90% cutover bar, open_reasoning remains honestly KEEP_ON_SOTA while verifier-backed slices (3/4, 75% traffic) switch at 100% parity (-99.8% bill).",
+  "summary": {
+    "glm53_low_plus_lesson": {
+      "tasks": 4,
+      "untruncatedCount": 4,
+      "claudeWinsOrTies": 1,
+      "gptWinsOrTies": 1,
+      "consensusPasses": 1,
+      "avgOutTokens": 3764,
+      "avgMs": 39810,
+      "avgNeurons": 1521
+    },
+    "glm53_high_effort": {
+      "tasks": 4,
+      "untruncatedCount": 4,
+      "claudeWinsOrTies": 3,
+      "gptWinsOrTies": 2,
+      "consensusPasses": 2,
+      "avgOutTokens": 6157,
+      "avgMs": 58262,
+      "avgNeurons": 2470
+    },
+    "gpt_oss_120b_high_effort": {
+      "tasks": 4,
+      "untruncatedCount": 4,
+      "claudeWinsOrTies": 0,
+      "gptWinsOrTies": 0,
+      "consensusPasses": 0,
+      "avgOutTokens": 5553,
+      "avgMs": 99319,
+      "avgNeurons": 382
+    },
+    "sundog_2pass_glm_gptoss_glm": {
+      "tasks": 4,
+      "untruncatedCount": 4,
+      "claudeWinsOrTies": 0,
+      "gptWinsOrTies": 0,
+      "consensusPasses": 0,
+      "avgOutTokens": 4493,
+      "avgMs": 91313,
+      "avgNeurons": 4103
+    }
+  },
+  "rows": [
+    {
+      "taskId": "reas-01",
+      "arm": "glm53_low_plus_lesson",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4182,
+      "sotaMs": 47636,
+      "ossFinish": "stop",
+      "ossOutTokens": 3419,
+      "ossMs": 37303,
+      "ossNeurons": 1382.87,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is accurate (fencing SQL, egress math, 66% headroom). A errs: async-region fencing can't see a newer epoch; 2-region-down availability contradicts itself."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B better separates consistency models; A's fencing assumes epoch propagation, understates RPO, and contradicts quorum availability."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-01",
+      "arm": "glm53_high_effort",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4182,
+      "sotaMs": 47636,
+      "ossFinish": "stop",
+      "ossOutTokens": 5405,
+      "ossMs": 55871,
+      "ossNeurons": 2169.51,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is more accurate (PACELC, correct fence SQL and egress math). A is deeper but errs: CRDT RPO=0, wrong quorum tail math, fence ≤ bug."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B has fewer correctness errors; A falsely gives CRDTs zero RPO and misstates fencing and quorum-tail behavior. Both underprice geo-sync."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-01",
+      "arm": "gpt_oss_120b_high_effort",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4182,
+      "sotaMs": 47636,
+      "ossFinish": "stop",
+      "ossOutTokens": 5468,
+      "ossMs": 90895,
+      "ossNeurons": 376.45,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is accurate: storage-enforced fencing, CP/AP/geo-partition trade-offs, correct egress math. A errs: quorum RPO≤5s, header fencing, DynamoDB claims."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is substantially sounder; A has unsafe fencing, wrong quorum/RPO claims, and nonexistent cross-region transactions."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-01",
+      "arm": "sundog_2pass_glm_gptoss_glm",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4182,
+      "sotaMs": 47636,
+      "ossFinish": "stop",
+      "ossOutTokens": 4188,
+      "ossMs": 83443,
+      "ossNeurons": 3775.19,
+      "claudeJudge": {
+        "verdict": "PARSE_ERR",
+        "summary": ""
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A's fencing rejects valid same-epoch writes yet cannot fence isolated stores; its lease-safety and RPO guarantees are unsound."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-04",
+      "arm": "glm53_low_plus_lesson",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 3618,
+      "sotaMs": 40420,
+      "ossFinish": "stop",
+      "ossOutTokens": 3625,
+      "ossMs": 35728,
+      "ossNeurons": 1465.02,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A gives correct MP and load-store interleavings. B misframes Failure B as stale-empty, has bogus asm, x86-syntax litmus, and herd claims."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A explains publication ordering correctly despite a flawed overwrite trace; B adds bogus races, invalid assembly, and unreliable UB tests."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-04",
+      "arm": "glm53_high_effort",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 3618,
+      "sotaMs": 40420,
+      "ossFinish": "stop",
+      "ossOutTokens": 7587,
+      "ossMs": 67149,
+      "ossNeurons": 3042.05,
+      "claudeJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "B gives an axiomatic ARMv8 proof, two-sided fix and compiler/UB caveats. Minor slip on control deps; A shows load→store overwrite but less rigor."
+      },
+      "gptJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "B gives valid publication failures and notes C/C++ UB; A's overwrite interleaving writes slot 0 when its code writes slot 1."
+      },
+      "consensusOssPass": true
+    },
+    {
+      "taskId": "reas-04",
+      "arm": "gpt_oss_120b_high_effort",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 3618,
+      "sotaMs": 40420,
+      "ossFinish": "stop",
+      "ossOutTokens": 4514,
+      "ossMs": 89425,
+      "ossNeurons": 311.34,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A is accurate: correct STR/LDR vs STLR/LDAR mapping, MP and LB failures. B has wrong asm, misdefined hb/reorderings, and a broken test."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A's stale-read example is stronger; its reuse trace is wrong, but B adds false happens-before rules, invalid assembly and a broken test."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-04",
+      "arm": "sundog_2pass_glm_gptoss_glm",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 3618,
+      "sotaMs": 40420,
+      "ossFinish": "stop",
+      "ossOutTokens": 4570,
+      "ossMs": 103040,
+      "ossNeurons": 4128.28,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A correctly shows MP and load-store slot-reuse races. B mislabels a stale empty read as a load-load/LB bug, has a wrong stale-tail race, and a flawed litmus."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A has a flawed slot-reuse example, but B adds incorrect stale-tail reasoning, a deadlocked reproducer, and invalid litmus code."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-06",
+      "arm": "glm53_low_plus_lesson",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4211,
+      "sotaMs": 52094,
+      "ossFinish": "stop",
+      "ossOutTokens": 3396,
+      "ossMs": 38272,
+      "ossNeurons": 1373.55,
+      "claudeJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "A is more rigorous on overlap bounds, offline-edge staleness and failure interleavings. B wrongly calls Cuckoo filters exact and misstates OCSP stapling."
+      },
+      "gptJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "A better covers partition and rollout failures; B's HKDF verification model, exact-filter claim, and <2s revocation promise are unsound."
+      },
+      "consensusOssPass": true
+    },
+    {
+      "taskId": "reas-06",
+      "arm": "glm53_high_effort",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4211,
+      "sotaMs": 52094,
+      "ossFinish": "stop",
+      "ossOutTokens": 5823,
+      "ossMs": 51750,
+      "ossNeurons": 2336.58,
+      "claudeJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "A is deeper and sounder, despite KEK-scope and crypto-shred caveats. B errs: cuckoo filters aren't exact, and OCSP stapling isn't a hot-path RTT."
+      },
+      "gptJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "A handles partitions better, despite false cached-DEK shredding claims. B's HKDF verification is underspecified; Cuckoo filters aren't exact."
+      },
+      "consensusOssPass": true
+    },
+    {
+      "taskId": "reas-06",
+      "arm": "gpt_oss_120b_high_effort",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4211,
+      "sotaMs": 52094,
+      "ossFinish": "stop",
+      "ossOutTokens": 5723,
+      "ossMs": 111868,
+      "ossNeurons": 393.77,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is more accurate. A's TSS design is incoherent (worker shares decrypt alone), and its 1-min revocation TTL lets revoked 2-min tokens be accepted again."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B better handles rotation and partitions, despite filter/revocation errors; A has fatal threshold-decryption and key-lifetime bugs."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-06",
+      "arm": "sundog_2pass_glm_gptoss_glm",
+      "ossSide": "A",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 4211,
+      "sotaMs": 52094,
+      "ossFinish": "stop",
+      "ossOutTokens": 3957,
+      "ossMs": 75301,
+      "ossNeurons": 3692.52,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is coherent with realistic architectures. A has draft artifacts, inconsistent load and dual-CA math, and calls per-tenant CA compromise fleet-wide."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is more coherent despite filter/latency errors; A contradicts dual-key overlap and falsely bounds compromised-CA revocation by TTL."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-07",
+      "arm": "glm53_low_plus_lesson",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 5491,
+      "sotaMs": 63766,
+      "ossFinish": "stop",
+      "ossOutTokens": 4614,
+      "ossMs": 47935,
+      "ossNeurons": 1861.38,
+      "claudeJudge": {
+        "verdict": "PARSE_ERR",
+        "summary": "{\"winner\":\"A\",\"summary\":\"A is more accurate: correct SYN RTO cliffs, CFS throttling, and a sound cascade. B errs on per-"
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A is more sound overall; B has invalid tail/loss math, misuses Go idle-pool limits, and overclaims diagnostic confirmation."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-07",
+      "arm": "glm53_high_effort",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 5491,
+      "sotaMs": 63766,
+      "ossFinish": "stop",
+      "ossOutTokens": 5814,
+      "ossMs": 58279,
+      "ossNeurons": 2333.62,
+      "claudeJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "B is more rigorous: RTT-multiple fingerprinting, decision tree, and instrumentation. Its Little's Law units slip; A misreads Send-Q and Envoy metrics."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A has fewer foundational errors; B repeatedly misuses Little’s Law, yielding dimensionally invalid pool sizing and unsafe guidance."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-07",
+      "arm": "gpt_oss_120b_high_effort",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 5491,
+      "sotaMs": 63766,
+      "ossFinish": "stop",
+      "ossOutTokens": 6507,
+      "ossMs": 105088,
+      "ossNeurons": 447.41,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A nails TCP-level HoL, SYN RTO, CFS throttling, Little's Law, and ss/nstat/tshark. B misses TCP HoL and has bogus tools/mitigations."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A better distinguishes TCP HoL and pool queuing; B invents ticket-error signals and HTTP/1.1 downgrade via Accept headers."
+      },
+      "consensusOssPass": false
+    },
+    {
+      "taskId": "reas-07",
+      "arm": "sundog_2pass_glm_gptoss_glm",
+      "ossSide": "B",
+      "sotaFinish": "STOP",
+      "sotaOutTokens": 5491,
+      "sotaMs": 63766,
+      "ossFinish": "stop",
+      "ossOutTokens": 5256,
+      "ossMs": 103469,
+      "ossNeurons": 4817.72,
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A is coherent and accurate. B adds a meta 'auditor' section for a nonexistent draft, uses jcmd HikariPool.dump, and its HoL loss math and 30-conn timeline conflict."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A has fewer correctness flaws; B adds false HoL math, misstates Go pool limits, and gives an inconsistent incident timeline."
+      },
+      "consensusOssPass": false
+    }
+  ]
+}

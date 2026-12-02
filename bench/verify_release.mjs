@@ -5,8 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const WANT_VERSION = "0.93";
-const WANT_RECEIPTS = 53;
+const WANT_VERSION = "0.94";
+const WANT_RECEIPTS = 54;
 const SOTAS = ["claude-opus-5-5", "gemini-4-argon", "gemini-4-neon", "gpt-6.1-sol"];
 const SOTA_LABELS = ["Claude Opus 5.5", "Gemini 4 Argon", "Gemini 4 Neon", "GPT 6.1 Sol"];
 
@@ -27,6 +27,14 @@ async function main() {
 
   run("npm", ["test"]);
   console.log("OK  npm test (all test suites including fail-closed ResidualAdapter)");
+
+  const demoOut = run("node", ["bin/sundog.mjs", "demo", "--json"]);
+  const demoJson = JSON.parse(demoOut);
+  assert.equal(demoJson.ok, true);
+  assert.equal(demoJson.act1.poisonedRejected, true);
+  assert.equal(demoJson.act2.afterEquivalent, true);
+  assert.equal(demoJson.act3.goodPatchGrounded, true);
+  console.log(`OK  sundog demo --json (all 4 acts passed in ${demoJson.elapsedMs} ms)`);
 
   const wb = run("node", ["warden/bench.mjs", "--check"]);
   assert.ok(wb.includes("OK warden --check"), wb);
@@ -61,8 +69,12 @@ async function main() {
   const forbidden = [
     "40/40",
     "40 receipts",
+    "53/53",
+    "53 receipts",
     "Sundog 0.92 ·",
+    "Sundog 0.93 ·",
     "Use Sundog 0.92",
+    "Use Sundog 0.93",
     "Beat the frontier clouds",
     "Frontier Cloud · 97%",
   ];
@@ -83,12 +95,18 @@ async function main() {
     console.log("OK  loop-lab pitch Section 4 corrected");
   }
 
+  const gwHealth = await fetch("https://sundog-gw.customer0.dev/health");
+  assert.equal(gwHealth.status, 200);
+  const gwJson = await gwHealth.json();
+  assert.equal(gwJson.version, `${WANT_VERSION}.0`);
+  console.log(`OK  live https://sundog-gw.customer0.dev/health (v${gwJson.version})`);
+
   const liveRes = await fetch(`https://sundog.customer0.dev/benchmarks.json?v=${Date.now()}`);
   assert.equal(liveRes.status, 200);
   const liveBench = await liveRes.json();
   assert.equal(liveBench.meta?.version, WANT_VERSION);
   assert.equal(liveBench.meta?.verified_receipts, WANT_RECEIPTS);
-  console.log("OK  live https://sundog.customer0.dev/benchmarks.json (0.93, 53 receipts)");
+  console.log(`OK  live https://sundog.customer0.dev/benchmarks.json (${WANT_VERSION}, ${WANT_RECEIPTS} receipts)`);
 
   const pwPath = path.resolve(ROOT, "../wt-spike/node_modules/playwright/index.mjs");
   if (!portable) assert.ok(fs.existsSync(pwPath), `missing Playwright runtime: ${pwPath}`);

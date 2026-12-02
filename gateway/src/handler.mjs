@@ -56,7 +56,7 @@ export async function handleGatewayFetch(request, env) {
     return Response.json({
       ok: true,
       service: "sundog-gateway",
-      version: "0.92.0",
+      version: "0.94.0",
       fastCore: FAST_CORE,
       strongCore: STRONG_CORE,
       reasoningCore: REASONING_CORE,

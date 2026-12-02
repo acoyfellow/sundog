@@ -779,7 +779,7 @@ const SiteHeader = ShowcaseDef.fragment((h, active: "home" | "lab" | "brand") =>
       h.a.attr("href", "/").class("flex items-center gap-2 shrink-0 hover:opacity-85 transition").children(
         h.img.attr("src", "/brand/sundog-mark-animated.svg").attr("alt", "Sundog mark").class("h-5 w-auto shrink-0"),
         h.span.class("font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]").children("SUNDOG"),
-        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children("v0.93")
+        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children("v0.94")
       ),
       h.nav.class("flex items-center gap-4 sm:gap-5 font-mono text-xs text-[#52585e] shrink-0").children(
         h.a
@@ -1742,7 +1742,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
         h.section.attr("id", "argo-gateway").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
             h.div.children(
-              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.93 · Small Models Outside the Kernel"),
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.94 · Small Models Outside the Kernel"),
               h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Argo for AI Gateway: live LessonDO self-healing")
             ),
             h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("live sundog-gw · 2-judge blind panel")
@@ -1798,10 +1798,11 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
         h.section.attr("id", "releases").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
           h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("Release History"),
-          h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c] mb-5").children("Sundog 0.1 → 0.93"),
+          h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c] mb-5").children("Sundog 0.1 → 0.94"),
           h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] divide-y divide-[#dde0d8]").children(
             [
-              { ver: "v0.93", tag: "Latest", note: "Full apples-to-apples frontier SOTA parity across all 4 /lab suites (Claude Opus 5.5, Gemini 4 Argon, Gemini 4 Neon, GPT 6.1 Sol run live on Blind cf-build-bench 18 Docker [all 18/18, tied by Sundog 0.7 19 MB local LoRA at $0/task], Workers Micro 80 [74–78/80 1-shot vs Sundog 0.5 71/80 T2], and Forge MCP 100 [all 100/100]; 53/53 verified zero-mock receipts), 3-arm ResidualAdapter ablation proving a 146 B (0.86%) zero-init depth-1 INT8 residual head lifts 87.69% → 100% TPR at 0% FPR (5.75 µs/step) with exact fixed-point bitwise Gate-0 parity in SequenceGuard/EdgeModelDO, straggler-first batching in bench/, and interactive single-packet architectural blueprint hero." },
+              { ver: "v0.94", tag: "Latest", note: "4-arm open_reasoning ablation judged blind by zero-self-preference third-party frontiers (Anthropic Claude Opus 5.5 + OpenAI GPT 6.1 Sol vs Google Gemini 4 Neon, 54/54 zero-mock receipts): unthrottling @cf/zai-org/glm-5.3 from low (1/4) to reasoning_effort:high (3/4 Claude, 2/4 unanimous consensus, 0/4 truncated) yielded real lift (now wired into sundog-gw v0.94.0), while a weaker ungrounded critic (@cf/openai/gpt-oss-120b, 0/4) degraded glm-5.3 (1/4 → 0/4) at 2.7× neurons — confirming open_reasoning stays KEEP_ON_SOTA under the ≥90% cutover bar; plus new 4-act live local E2E demo (`npx github:acoyfellow/sundog demo [--live]`, ~200 ms)." },
+              { ver: "v0.93", tag: "4-SOTA Parity", note: "Full apples-to-apples frontier SOTA parity across all 4 /lab suites (Claude Opus 5.5, Gemini 4 Argon, Gemini 4 Neon, GPT 6.1 Sol run live on Blind cf-build-bench 18 Docker [all 18/18, tied by Sundog 0.7 19 MB local LoRA at $0/task], Workers Micro 80 [74–78/80 1-shot vs Sundog 0.5 71/80 T2], and Forge MCP 100 [all 100/100]), 3-arm ResidualAdapter ablation proving a 146 B (0.86%) zero-init depth-1 INT8 residual head lifts 87.69% → 100% TPR at 0% FPR (5.75 µs/step) with exact fixed-point bitwise Gate-0 parity + fail-closed EdgeModelDO regression gating, straggler-first batching, and interactive single-packet architectural blueprint hero." },
               { ver: "v0.92", tag: "Argo Live", note: "True live sundog-gw LessonDO self-healing with zero test-word leaks (disjoint discovery lifted held-out structured_json 10/12 bare → 12/12 healed, 3/4 slices switched at 36/36 = 100% eq & -99.8% bill, 3.1×–3.4× faster p50), Worker-benchmark parity (glm-5.3 reasoning_effort, neuron billing, fail-closed open_reasoning, 4/4 Worker tests), independent 2-judge blind panel (gpt-oss-120b 6/12 + gemini-4-neon 2/12 → KEEP_ON_SOTA), and non-mutating warden --check." },
               { ver: "v0.91", tag: "Argo Tiered", note: "Fixed gemini-4-neon 6,144-token budget, audited 6 Workers AI OSS reasoning models, and introduced blind A/B frontier safety judging on open_reasoning." },
               { ver: "v0.9", tag: "Argo + Hybrid", note: "Initial Argo for AI Gateway (2.0 KB router + live gemini-4-neon shadow cutover), HandwiredHybridGuard (45 branchless cells, 91.4% Mutant Court), First-Divergence Replay Grounding (8/10 git tasks), Workers Micro 80 live WAI eval (40 verified receipts at v0.9)." },
@@ -1811,10 +1812,10 @@ const ShowcaseAppBase = ShowcaseDef.make({
               { ver: "v0.5", tag: "Runtime", note: "11/12 live cf CLI (0% hallucinations, 0 leftovers), 71/80 (88.8%) Workers Micro Turn-2, and 16.6 KB INT8 in-Durable-Object self-training Warden." },
               { ver: "v0.1–0.4", tag: "Adapters", note: "Dense-keys MoE LoRAs (19 MB Qwen3.5-35B, 28 MB Gemma-4-26B), LoRA soups, 99/100 Forge MCP schema accuracy, and 4B compact baseline." }
             ].map((r) =>
-              h.div.key(r.ver).class("px-4 py-3.5", r.ver === "v0.93" ? "bg-[#f8efe7] border-l-2 border-l-[#f38020]" : "bg-[#f6f6f2]").children(
+              h.div.key(r.ver).class("px-4 py-3.5", r.ver === "v0.94" ? "bg-[#f8efe7] border-l-2 border-l-[#f38020]" : "bg-[#f6f6f2]").children(
                 h.div.class("flex flex-wrap items-center gap-2 mb-1").children(
                   h.span.class("font-mono text-xs font-semibold text-[#171a1c]").children(r.ver),
-                  h.span.class("font-mono text-[10px] px-1.5 py-0.5 border", r.ver === "v0.93" ? TIER_TAG.ours : TIER_TAG.local_base).children(r.tag)
+                  h.span.class("font-mono text-[10px] px-1.5 py-0.5 border", r.ver === "v0.94" ? TIER_TAG.ours : TIER_TAG.local_base).children(r.tag)
                 ),
                 h.p.class("text-xs text-[#454b52] leading-relaxed").children(r.note)
               )
@@ -2330,8 +2331,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
                   h.dd.class("text-xs text-[#52585e] mt-0.5").children("Local runtime with preflight guards (11/12 live cf CLI, 0% hallucination) plus self-training INT8 Warden inside workerd.")
                 ),
                 h.div.children(
-                  h.dt.class("font-medium text-[#171a1c]").children("Sundog 0.8–0.93 · Outer Ring, Live Argo Gateway & Full Frontier SOTA Parity"),
-                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("7 drop-in primitives + 146 B zero-init INT8 ResidualAdapter (exact bitwise Gate-0 parity, 87.7% → 100% TPR), 45-cell HandwiredHybridGuard, live Argo LessonDO self-healing (10/12 → 12/12 held-out JSON, -99.8% bill on switched), and all 4 frontier SOTAs verified across all 4 /lab suites (53/53 zero-mock receipts).")
+                  h.dt.class("font-medium text-[#171a1c]").children("Sundog 0.8–0.94 · Outer Ring, Live Argo Gateway, 4-SOTA Parity & One-Command E2E Demo"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("7 drop-in primitives + 146 B zero-init INT8 ResidualAdapter (exact bitwise Gate-0 parity, 87.7% → 100% TPR), 45-cell HandwiredHybridGuard, live Argo LessonDO self-healing (10/12 → 12/12 held-out JSON, -99.8% bill on switched), third-party open_reasoning boundary proof (Claude Opus 5.5 + GPT 6.1 Sol), all 4 frontier SOTAs across all 4 /lab suites (54/54 receipts), and live `sundog demo`.")
                 )
               )
             )

@@ -106,12 +106,14 @@ export function buildWorkersAiPayload(model, messages, maxTokens = 512, temperat
   const name = String(model || "");
   const isGlm5 = /glm-5/i.test(name);
   const isOtherReasoning = !isGlm5 && /(gemma-4|glm-|gpt-oss|deepseek|qwen3)/i.test(name);
-  const resolvedMax = isGlm5 || isOtherReasoning ? Math.max(Number(maxTokens || 512), 1100) : Number(maxTokens || 512);
+  const rawMax = Number(maxTokens || 512);
+  const resolvedMax = isGlm5 || isOtherReasoning ? Math.max(rawMax, 1100) : rawMax;
+  const glmEffort = rawMax >= 4096 ? "high" : "low";
   return {
     messages,
     temperature: temperature ?? 0,
     max_tokens: resolvedMax,
-    ...(isGlm5 ? { reasoning_effort: "low" } : {}),
+    ...(isGlm5 ? { reasoning_effort: glmEffort } : {}),
     ...(isOtherReasoning ? { reasoning: { effort: "low" } } : {}),
   };
 }

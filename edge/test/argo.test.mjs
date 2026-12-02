@@ -18,9 +18,13 @@ test("Argo 0.92 tiered routing, real shadow-diff LessonStore distillation, glm-5
   assert.equal(selectTierForSlice("classification").tier, "fast");
   assert.equal(selectTierForSlice("open_reasoning").tier, "reasoning");
 
-  const glmPayload = buildWorkersAiPayload("@cf/zai-org/glm-5.3", [{ role: "user", content: "hi" }], 16384);
-  assert.equal(glmPayload.reasoning_effort, "low");
-  assert.equal("reasoning" in glmPayload, false);
+  const glmReasoningPayload = buildWorkersAiPayload("@cf/zai-org/glm-5.3", [{ role: "user", content: "hi" }], 16384);
+  assert.equal(glmReasoningPayload.reasoning_effort, "high");
+  assert.equal("reasoning" in glmReasoningPayload, false);
+
+  const glmFastPayload = buildWorkersAiPayload("@cf/zai-org/glm-5.3", [{ role: "user", content: "hi" }], 256);
+  assert.equal(glmFastPayload.reasoning_effort, "low");
+  assert.equal("reasoning" in glmFastPayload, false);
 
   const lesson = distillShadowLesson("structured_json", [
     {

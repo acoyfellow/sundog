@@ -22,14 +22,17 @@ if (!cmd || cmd === "--help" || cmd === "-h") {
   console.log(`sundog — wrap any model with Cloudflare lessons, surgical PATCH repair, and KB edge models
 
 Usage:
+  npx github:acoyfellow/sundog demo [--live] [--json]
   npx github:acoyfellow/sundog serve [--workers-ai <model> | --upstream <url>] [--port 8199]
   npx github:acoyfellow/sundog lessons list
-  npx github:acoyfellow/sundog bench [warden|hotswap|edge]
+  npx github:acoyfellow/sundog bench [warden|hotswap|edge|residual]
 `);
   process.exit(0);
 }
 
-if (cmd === "serve") {
+if (cmd === "demo") {
+  runNode("demo/e2e.mjs", rest);
+} else if (cmd === "serve") {
   runNode("runtime/server.mjs", rest);
 } else if (cmd === "lessons") {
   const store = new LessonStore({ filePath: DEFAULT_LESSONS_PATH });
@@ -42,6 +45,7 @@ if (cmd === "serve") {
   const which = rest[0] || "warden";
   if (which === "hotswap") runNode("warden/hot_swap_demo.mjs", rest.slice(1));
   else if (which === "edge") runNode("bench/edge_three_domains.mjs", rest.slice(1));
+  else if (which === "residual") runNode("bench/residual_adapter_ablation.mjs", rest.slice(1));
   else runNode("warden/bench.mjs", rest.slice(1));
 } else {
   console.error(`Unknown sundog command: ${cmd}`);

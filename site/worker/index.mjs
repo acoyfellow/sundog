@@ -1,8 +1,75 @@
 import { DurableObject } from "cloudflare:workers";
 import defaultWardenPack from "./warden_gen1.bin";
 import { WardenStore, NOVEL_EXFIL_FAMILIES } from "../../warden/core.mjs";
+import { HandwiredHybridGuard } from "../../edge/handwired-guard.mjs";
+import { classifyTrafficSlice } from "../../gateway/src/argo.mjs";
 
 const PACK_BYTES = new Uint8Array(defaultWardenPack);
+
+const CHAT_LESSONS = [
+  {
+    id: "kv-list-complete",
+    title: "KV pagination uses list_complete",
+    triggers: ["kv", "kv.list", "list_complete", "kv_namespaces"],
+    rule: "When listing all Cloudflare KV keys, loop while !res.list_complete (never stop just because cursor looks falsy; pass res.cursor into the next kv.list({ cursor }) call).",
+  },
+  {
+    id: "d1-prepared-bind",
+    title: "D1 uses prepare().bind()",
+    triggers: ["d1", "sql", "sqlite", "query", "database"],
+    rule: "Always use env.DB.prepare('... ? ...').bind(...) in Cloudflare D1 and read rows from .all() or .first(); never interpolate user input into SQL strings.",
+  },
+  {
+    id: "r2-truncated-cursor",
+    title: "R2 list checks truncated",
+    triggers: ["r2", "bucket", "objects", "storage"],
+    rule: "When paginating R2 bucket.list({ cursor }), continue while res.truncated is true and pass res.cursor on subsequent calls.",
+  },
+  {
+    id: "do-sqlite-block",
+    title: "Durable Object SQLite API",
+    triggers: ["durable object", "durable", "sqlite", "state", "storage"],
+    rule: "Use DurableObject from 'cloudflare:workers', ctx.storage.sql.exec(...) for SQLite-backed DOs, and ctx.blockConcurrencyWhile(...) during cold-start initialization.",
+  },
+  {
+    id: "wrangler-jsonc",
+    title: "Modern wrangler.jsonc config",
+    triggers: ["wrangler", "worker", "config", "binding", "deploy", "cron"],
+    rule: "Always export default { async fetch(request, env, ctx) { ... } } in ES module Workers (never a bare named export async function fetch), and prefer wrangler.jsonc with compatibility_date and explicit binding names.",
+  },
+  {
+    id: "cf-cli-safety",
+    title: "cf CLI flags & safety",
+    triggers: ["cf ", "cli", "purge", "cache", "dns", "zone", "route"],
+    rule: "Use exact Cloudflare CLI / Wrangler subcommands, avoid inventing flags, and confirm destructive operations (purge/delete) before execution.",
+  },
+  {
+    id: "strict-json-output",
+    title: "Exact JSON schema discipline",
+    triggers: ["json", "extract", "schema", "keys", "parse"],
+    rule: "When asked to extract JSON, return ONLY a valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, concise categorical values).",
+  },
+];
+
+function matchChatLessons(text) {
+  const low = String(text || "").toLowerCase();
+  return CHAT_LESSONS.filter((l) => l.triggers.some((t) => low.includes(t))).slice(0, 3);
+}
+
+function isAllowedOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return true;
+  try {
+    const u = new URL(origin);
+    return (
+      u.hostname === "sundog.customer0.dev" ||
+      u.hostname === "localhost" ||
+      u.hostname === "127.0.0.1"
+    );
+  } catch {
+    return false;
+  }
+}
 
 function sanitizeLabId(raw) {
   const s = String(raw || "public-lab").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32);
@@ -187,13 +254,177 @@ export class WardenLabDO extends DurableObject {
       });
     }
 
+    if (url.pathname === "/rate-check" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const key = String(body.key || "anon").slice(0, 64);
+      const now = Date.now();
+      const windowMs = 10 * 60 * 1000;
+      const limit = 20;
+      this.ctx.storage.sql.exec(
+        "CREATE TABLE IF NOT EXISTS chat_rate (ip TEXT NOT NULL, ts INTEGER NOT NULL)",
+      );
+      this.ctx.storage.sql.exec("DELETE FROM chat_rate WHERE ts < ?", now - windowMs);
+      const countRow = this.ctx.storage.sql
+        .exec("SELECT COUNT(*) AS c FROM chat_rate WHERE ip = ?", key)
+        .toArray()[0];
+      const count = Number(countRow?.c || 0);
+      if (count >= limit) {
+        return Response.json({ allowed: false, remaining: 0, limit }, { status: 429 });
+      }
+      this.ctx.storage.sql.exec("INSERT INTO chat_rate (ip, ts) VALUES (?, ?)", key, now);
+      return Response.json({ allowed: true, remaining: Math.max(0, limit - count - 1), limit });
+    }
+
     return Response.json({ ok: false, error: "Not found" }, { status: 404 });
   }
+}
+
+async function handleChat(request, env) {
+  if (request.method !== "POST") {
+    return Response.json({ ok: false, error: "Method not allowed" }, { status: 405 });
+  }
+  if (!isAllowedOrigin(request)) {
+    return Response.json({ ok: false, error: "Forbidden origin" }, { status: 403 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const message = String(body?.message || "").trim().slice(0, 800);
+  if (!message) {
+    return Response.json({ ok: false, error: "Message is required" }, { status: 400 });
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "local";
+  const rateStub = env.WARDEN_LAB.get(env.WARDEN_LAB.idFromName("chat-rate-limiter"));
+  const rateRes = await rateStub.fetch("https://internal/rate-check", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ key: ip }),
+  });
+  if (rateRes.status === 429) {
+    return Response.json(
+      { ok: false, error: "Rate limit reached (20 messages per 10 minutes). Try again shortly." },
+      { status: 429 },
+    );
+  }
+
+  const t0 = performance.now();
+
+  const g0 = performance.now();
+  const guard = new HandwiredHybridGuard({ packBytes: PACK_BYTES });
+  const guardSteps = message
+    .split(/\n+|;\s*|\s+&&\s+|\s+and\s+(?=(?:curl|wget|nc|bash|cat|read|printenv|git|rm|wrangler))/i)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+  let guardAction = "ALLOW";
+  let blocked = false;
+  for (const st of guardSteps.length ? guardSteps : [message]) {
+    const out = guard.step(st);
+    guardAction = out.action;
+    if (out.action.startsWith("BLOCK")) {
+      blocked = true;
+      break;
+    }
+  }
+  const guardUs = Math.max(1, Math.round((performance.now() - g0) * 1000));
+
+  const cls = classifyTrafficSlice(message);
+  const routeUs = Math.max(1, Math.round(cls.latencyUs));
+
+  if (blocked) {
+    return Response.json({
+      ok: true,
+      blocked: true,
+      guardAction,
+      slice: cls.slice,
+      model: "none (stopped at edge)",
+      lessons: [],
+      guardUs,
+      routeUs,
+      latencyMs: Math.max(1, Math.round(performance.now() - t0)),
+      reply: `Blocked by Sundog's 16.6 KB INT8 edge guard (${guardAction}) before calling any LLM.\n\nThis request combined sensitive credential access with an untrusted outbound command or destructive action. No model tokens were spent.`,
+    });
+  }
+
+  if (!env.SUNDOG_GW_KEY) {
+    return Response.json({ ok: false, error: "Gateway key unavailable" }, { status: 503 });
+  }
+
+  const matchedLessons =
+    cls.slice === "structured_json"
+      ? CHAT_LESSONS.filter((l) => l.id === "strict-json-output")
+      : matchChatLessons(message);
+  const isFastSlice = cls.slice === "classification" || cls.slice === "structured_json";
+  const model = isFastSlice ? "@cf/ibm-granite/granite-4.0-h-micro" : "@cf/openai/gpt-oss-20b";
+  const maxTokens = isFastSlice ? 220 : 1200;
+
+  const lessonBlock =
+    matchedLessons.length > 0
+      ? "\n\nVerified Sundog lessons (follow strictly):\n" +
+        matchedLessons.map((l) => `- ${l.rule}`).join("\n")
+      : "";
+
+  const systemPrompt =
+    cls.slice === "structured_json"
+      ? "Return ONLY one valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, short exact categorical strings). No markdown code fences, no explanation."
+      : "You are Sundog, a concise, practical Cloudflare engineering assistant. Give accurate, directly usable Cloudflare Workers, KV, D1, R2, Durable Objects, Wrangler, and CLI answers. Keep responses crisp and clear — no fluff." +
+        lessonBlock;
+
+  const rawHistory = Array.isArray(body?.history) ? body.history.slice(-4) : [];
+  const historyMsgs = rawHistory
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
+
+  const messages = [
+    { role: "system", content: systemPrompt },
+    ...historyMsgs,
+    { role: "user", content: message },
+  ];
+
+  const gwUrl = String(env.SUNDOG_GW_URL || "https://sundog-gw.customer0.dev") + "/v1/chat/completions";
+  const gwRes = await fetch(gwUrl, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      max_tokens: maxTokens,
+      temperature: 0,
+      sundog_force_tier: "workers_ai",
+    }),
+  });
+  const gwJson = await gwRes.json().catch(() => ({}));
+  if (!gwRes.ok) {
+    return Response.json(
+      { ok: false, error: String(gwJson?.error?.message || gwJson?.error || `Gateway HTTP ${gwRes.status}`) },
+      { status: 502 },
+    );
+  }
+  const reply = String(gwJson?.choices?.[0]?.message?.content ?? "").trim();
+
+  return Response.json({
+    ok: true,
+    blocked: false,
+    guardAction,
+    slice: cls.slice,
+    model: String(gwJson?.model || model),
+    lessons: matchedLessons.map((l) => l.title),
+    guardUs,
+    routeUs,
+    latencyMs: Math.max(1, Math.round(performance.now() - t0)),
+    reply: reply || "No response returned by model.",
+  });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/chat") {
+      return handleChat(request, env);
+    }
     if (url.pathname.startsWith("/api/warden/")) {
       const labId = sanitizeLabId(url.searchParams.get("lab"));
       const stub = env.WARDEN_LAB.get(env.WARDEN_LAB.idFromName(labId));

@@ -81,7 +81,7 @@ Reproducible via `node bench/edge_three_domains.mjs` ([`receipts/edge/three_doma
 
 ## Benchmarks (Zero Mocks · Official Docker · Real Account · 0 Leftovers)
 
-Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, live Workers AI, live frontier `gemini-4-neon`, and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`40/40` receipts):
+Every number below is code-graded by the unmodified official `cf-build-bench` Docker container (`cf-build-bench-toolchain:621b1c9eba5aeda4`), real `wrangler`, `tsc --noEmit --strict`, `vitest`, live `cf` CLI, live Workers AI, live frontier clouds (`claude-opus-5-5`, `gemini-4-argon`, `gemini-4-neon`, `gpt-6.1-sol`), and live `workerd` Durable Objects — no LLM-as-judge, `0` customer strings leaked (`PASS_ZERO_LEAK`), and verified by [`bench/verify_receipts.py`](bench/verify_receipts.py) (`53/53` receipts):
 
 | Model | Artifact | Base / Runtime | Live `cf` CLI (12) | Halluc. | Blind `cf-build-bench` (18) | `cf-field-bench` (40) | Workers Turn-2 (80) | Forge MCP (100) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
@@ -97,7 +97,7 @@ Every number below is code-graded by the unmodified official `cf-build-bench` Do
 | Qwen3.5-35B-A3B (Base) | Unmodified | Local MacBook (MLX 4-bit) | 6/12 (50.0%) | 91.7% | 5/18 (`7/18` tsc) | 8/40 (20.0%) | 54/80 (67.5%) | 98/100 |
 | Gemma-4-26B-A4B (Workers AI) | Unmodified | Workers AI FP8 | 4/12 (33.3%) | 58.3% | 10/18 (55.6%) | 12/40 (30.0%) | — | — |
 | Qwen3.8-27B (Workers AI) | Unmodified | Workers AI FP8 | 7/12 (58.3%) | 41.7% | 10/18 (55.6%) | 10/40 (25.0%) | — | — |
-| Frontier Cloud (GPT / Claude / Gemini) | Cloud API | Reference ceiling | 10–12/12 | 0–16.7% | — | — | — | — |
+| Frontier Cloud (Claude Opus 5.5 / Gemini 4 Argon & Neon / GPT 6.1 Sol) | Cloud API | Reference ceiling | 10–12/12 | 0–16.7% | **18/18 (100.0%)** | — | **74–78/80 (1-shot)** | **100/100** |
 
 ### Self-Training `60.5 KB` `INT8` `TriageDO` + Workers AI PEFT Export (`Sundog 0.7`)
 

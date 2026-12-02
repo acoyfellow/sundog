@@ -4,7 +4,7 @@
     "code": "git clone https://github.com/acoyfellow/sundog && cd sundog\nhf download acoyfellow/sundog --include \"sundog-0.7-build/*\" --local-dir ./adapters\n./serve/run_sundog.sh 0.7-build\n\n# In a second terminal, start the shielded runtime proxy:\n./serve/run_sundog.sh 0.7"
   },
   "openai": {
-    "title": "Use Sundog 0.92 Argo Shadow Gateway (live LessonDO self-healing + Workers AI cutover)",
+    "title": "Use Sundog 0.93 Argo Shadow Gateway (live LessonDO self-healing + Workers AI cutover)",
     "code": "curl https://sundog-gw.customer0.dev/v1/argo/report \\\n  -H \"Authorization: Bearer $SUNDOG_API_KEY\"\n\n# Classify a live prompt in ~25 us (2.0 KB INT8 EdgeClassifier, 0 GPUs):\ncurl https://sundog-gw.customer0.dev/v1/argo/classify \\\n  -H \"Authorization: Bearer $SUNDOG_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"prompt\": \"Choose the tool call JSON to purge cache for example.com\"}'"
   },
   "peft": {

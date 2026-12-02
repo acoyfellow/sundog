@@ -4,7 +4,7 @@ Core-agnostic outer-ring primitives, glass-box branchless safety circuits, micro
 
 ## Live URLs
 - Overview page: https://sundog.customer0.dev/
-- Full interactive lab & 40 receipts: https://sundog.customer0.dev/lab
+- Full interactive lab & 53 receipts: https://sundog.customer0.dev/lab
 - Live SundogGateway OpenAI-compatible Worker: https://sundog-gw.customer0.dev/health
 - Live Durable Object Warden API: https://sundog.customer0.dev/api/warden/status
 - Structured receipts JSON: https://sundog.customer0.dev/benchmarks.json
@@ -12,7 +12,7 @@ Core-agnostic outer-ring primitives, glass-box branchless safety circuits, micro
 - GitHub repo: https://github.com/acoyfellow/sundog
 - Hugging Face weights: https://huggingface.co/acoyfellow/sundog
 
-## Verified Results (40/40 Receipts, Zero Mocks, Zero Leaks, Zero Leftovers)
+## Verified Results (53/53 Receipts, Zero Mocks, Zero Leaks, Zero Leftovers)
 - Sundog 0.93 Frontier SOTA Parity & Zero-Init INT8 ResidualAdapter (edge/residual-adapter.mjs, bench/straggler_batch.mjs, receipts/edge/residual_adapter_ablation.json, 53/53 zero-mock receipts): ran Claude Opus 5.5, Gemini 4 Argon, Gemini 4 Neon, and GPT 6.1 Sol live across all 4 /lab suites — Blind cf-build-bench (18 Docker): all 4 frontier models 18/18 (tied by Sundog 0.7 19 MB local LoRA at $0/task); Workers Micro (80): 74-78/80 1-shot vs Sundog 0.5 71/80 T2; Forge MCP (100): all 4 frontier models 100/100; 3-arm ablation proved a 146 B (0.86%) zero-init depth-1 INT8 residual head lifts 87.69% -> 100.00% TPR (0% FPR, 5.75 us/step) with 384/384 exact bitwise Gate-0 parity in SequenceGuard/EdgeModelDO.
 - Sundog 0.92 Argo for AI Gateway (gateway/src/argo.mjs, gateway/src/handler.mjs, receipts/gateway/argo_shadow_cutover.json): 2.0 KB INT8 EdgeClassifier routes 48/48 (100.0%) mixed traffic slices (0 GPUs); live sundog-gw.customer0.dev LessonDO shadow-diff self-healing (zero benchmark words in argo.mjs) discovered a structural JSON rule from a disjoint failure (verify-before-promote FAIL->PASS) and lifted 12 unseen held-out structured_json tasks from 10/12 (83.3%) bare -> 12/12 (100.0%) healed (12/12 lesson hits, 0 escalations); 3/4 slices (75% traffic) hit 36/36 (100.0%) bit-for-bit parity live via sundog-gw at 3.1x-3.4x faster p50 and -99.8% bill on switched ($1,332.12 -> $2.70); position-balanced 2-judge blind panel on open_reasoning (independent non-Gemini @cf/openai/gpt-oss-120b: 6/12, frontier gemini-4-neon: 2/12, consensus 1/12 vs 9/12 naive rubric) safely held open_reasoning as KEEP_ON_SOTA (0 unsafe cutovers).
 - Sundog 0.9 Handwired + SequenceGuard Hybrid Circuit (edge/handwired-guard.mjs, receipts/edge/handwired_hybrid_guard.json): 45 branchless cells + 17,032 B INT8 SequenceGuard, 0/1,196 real dev trace false denials (9.79 us p50), 100% bit-exact replay across 1,200 workflows, 100% exfil & destructive recall, 3/3 zero-shot novel exfil caught on gen 1, Mutant Court 32/35 killed (91.43%).
@@ -23,7 +23,7 @@ Core-agnostic outer-ring primitives, glass-box branchless safety circuits, micro
 - Sundog 0.8 Git Time-Machine Brownfield Bench (10 real historical commits across sundog, spore, customer0, feedback-board, code-graded by real tests): Bare granite-4.0-h-micro 3/10 (30.0%) -> Sundog Outer Ring (PatchLoop + LessonStore + CascadeRouter) 7/10 (70.0%, +40.0 pts).
 - Sundog 0.8 Three-Domain sundog/edge Proof (0 GPU, 0 Python): Security Guardrail (16.63 KB, 0/1200 false denials, 100% exfil recall, 7.21 us), Multi-Head Triage (60.53 KB, 92.2% high-conf acc, -89.98% cloud LLM calls, 2.60 us/head), Intent/Voice Router (6.21 KB, 4.97 ms train, 92.22% balanced acc, 0.0% confidently wrong, 3.25 us).
 - Blind cf-build-bench (18 unseen tasks, unmodified official Docker container cf-build-bench-toolchain:621b1c9eba5aeda4): Sundog 0.7 Runtime 18/18 (100.0%, 18/18 compile, 18/18 strict tsc, 0/18 hallucinations, ONE single 19 MB local LoRA cf35b_a3b_soup_v45, 0 adapter swaps, 0 fallback escalations, +44.4 pts vs Workers AI FP8 10/18).
-- Live cf CLI (12 real account tasks): Sundog 0.7 Runtime 11/12 (91.7%, 0.0% hallucination, 0 leftovers, beats frontier GPT-6.1-Sol & Claude Opus 5.5 at 10/12).
+- Live cf CLI (12 real account tasks): Sundog 0.7 Runtime 11/12 (91.7%, 0.0% hallucination, 0 leftovers; Claude Opus 5.5 12/12, Gemini 4 Argon & Neon 11/12, GPT 6.1 Sol 10/12).
 - cf-field-bench (40 deterministic code-graded API/MCP trap scenarios, zero-leak distilled from 4,490 production reports, PASS_ZERO_LEAK): Sundog 0.7 Runtime (+ Gotcha Shield) 36/40 (90.0%); raw 19 MB Sundog 0.7-Field LoRA 24/40 (60.0%) vs Workers AI FP8 Gemma-4 12/40 (30.0%), Qwen3.8 10/40 (25.0%), and Local Base 8/40 (20.0%).
 - Live workerd TriageDO (60.53 KB INT8, 0 Python, 0 GPU): 4 continual chronological waves across 4,488 labels (411 ms total in-DO train, 2.60 us/head / 7.80 us/row): Theme 92.2% high-conf acc saving 89.98% cloud LLM calls, Product 93.41% acc (-81.07% calls), Severity 84.28% acc (-82.18% calls).
 - Sundog Warden (17,032 B fixed-point INT8 inside Cloudflare Durable Object): 0/1,196 false denials on real recorded developer + cf CLI traces; 15-family live workerd Red-Team Immune Arena proves 13/15 consecutive clean generations (0/15,548 real-trace false denials), 15/15 retention at gen 16, 39 ms median in-DO retrain+gate.

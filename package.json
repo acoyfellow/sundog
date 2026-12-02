@@ -1,6 +1,6 @@
 {
   "name": "sundog",
-  "version": "0.8.0",
+  "version": "0.93.0",
   "type": "module",
   "private": true,
   "description": "Wrap any local or Workers AI model with verified lessons, surgical PATCH repair, and kilobyte self-training edge models.",
@@ -11,6 +11,7 @@
     "./edge": "./edge/index.mjs",
     "./edge/classifier": "./edge/classifier.mjs",
     "./edge/sequence-guard": "./edge/sequence-guard.mjs",
+    "./edge/residual-adapter": "./edge/residual-adapter.mjs",
     "./edge/do": "./edge/do.mjs",
     "./runtime/lessons": "./runtime/lessons.mjs",
     "./runtime/patch": "./runtime/patch.mjs",
@@ -18,7 +19,7 @@
     "./runtime/evolve": "./runtime/evolve.mjs"
   },
   "scripts": {
-    "test": "node --test test/invariants.test.mjs edge/test/edge.test.mjs warden/worker/test/worker.test.mjs bench/cf-cli-bench/tests/safety.test.mjs",
+    "test": "node --test test/invariants.test.mjs edge/test/edge.test.mjs edge/test/argo.test.mjs gateway/test/argo_worker.test.mjs warden/worker/test/worker.test.mjs bench/cf-cli-bench/tests/safety.test.mjs",
     "serve": "node runtime/server.mjs",
     "verify": "python3 bench/verify_receipts.py"
   },

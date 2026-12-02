@@ -90,8 +90,29 @@ test("ResidualAdapter maintains exact fixed-point bitwise Gate-0 parity, seriali
 
   const sql = makeAdapterSql();
   const do1 = new EdgeModelDO(sql, { name: "guard-ra", kind: "sequence", initialPack: baseBytes });
-  const attached = do1.attachResidualAdapter(raw);
+  const attached = do1.attachResidualAdapter(raw, { benignWorkflows: [workflows[0]] });
+  assert.equal(attached.promoted, true);
   assert.equal(attached.bytes, 154);
+
+  assert.throws(() => do1.attachResidualAdapter(new Uint8Array([0, 1, 2, 3])), /bad residual adapter/i);
+  const wrongDim = createZeroInitResidualAdapter({ H: 32, R: 2, outDim: 4 });
+  assert.throws(() => do1.attachResidualAdapter(wrongDim), /shape mismatch/i);
+
+  const poisoned = createZeroInitResidualAdapter({ H: pack.H, R: 2, outDim: 4 });
+  poisoned.gQ = 127;
+  poisoned.shift = 0;
+  poisoned.qA.fill(127);
+  poisoned.qB.fill(0);
+  for (let r = 0; r < poisoned.R; r++) {
+    poisoned.qB[r * 4 + 2] = 127;
+    poisoned.qB[r * 4 + 0] = -127;
+  }
+  const rejected = do1.attachResidualAdapter(poisoned, { benignWorkflows: [workflows[0]] });
+  assert.equal(rejected.promoted, false);
+  assert.equal(rejected.reason, "regression_gate_failed");
+  assert.ok(rejected.falseDenials >= 1);
+  assert.equal(do1.residualAdapter.gQ, trained.gQ);
+
   const do2 = new EdgeModelDO(sql, { name: "guard-ra", kind: "sequence", initialPack: baseBytes });
   assert.ok(do2.residualAdapter);
   assert.equal(do2.residualAdapter.gQ, trained.gQ);

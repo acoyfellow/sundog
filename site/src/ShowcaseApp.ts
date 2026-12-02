@@ -280,6 +280,7 @@ function buildSuitePlotPoints(model: ShowcaseModel): { subtitle: string; liftLab
     const topOurs = headline.find((r) => r.tier === "ours")
     const base = data.blind_cfb.rows.find((r) => r.tier === "local_base")
     const wai = data.blind_cfb.rows.find((r) => r.tier === "workers_ai")
+    const frontier = data.blind_cfb.rows.find((r) => r.tier === "frontier")
     const lift = topOurs && base ? `+${(topOurs.pass_rate - base.pass_rate).toFixed(1)} pts` : null
     return {
       subtitle: "Official Blind Docker cf-build-bench (18) · Pass Rate vs. Cost",
@@ -288,7 +289,8 @@ function buildSuitePlotPoints(model: ShowcaseModel): { subtitle: string; liftLab
         ...(topOurs ? [{ id: topOurs.id, short: "Sundog 0.7", label: `${topOurs.label} · ${topOurs.pass_rate}%`, sub: "$0 / 1k · 18/18 strict tsc", x: 112, mx: 64, yPct: topOurs.pass_rate, color: "#f38020", hero: true, side: "right" as const }] : []),
         ...(base ? [{ id: base.id, short: "Local Base", label: `Local Base · ${base.pass_rate}%`, sub: "$0 / 1k · local 4-bit", x: 112, mx: 64, yPct: base.pass_rate, color: "#70777e", side: "right" as const }] : []),
         { id: "cascade_ref", short: "Cascade 0.8", label: "CascadeRouter 0.8 · 77.5%", sub: "~$0.07 / 1k · 4.1× cheaper", x: 264, mx: 146, yPct: 77.5, color: "#c45508", side: "right" as const },
-        ...(wai ? [{ id: wai.id, short: "Workers AI", label: `Workers AI FP8 · ${wai.pass_rate}%`, sub: "~$4 / 1k", x: 430, mx: 230, yPct: wai.pass_rate, color: "#1c6b4d", side: "below" as const }] : [])
+        ...(wai ? [{ id: wai.id, short: "Workers AI", label: `Workers AI FP8 · ${wai.pass_rate}%`, sub: "~$4 / 1k", x: 430, mx: 230, yPct: wai.pass_rate, color: "#1c6b4d", side: "below" as const }] : []),
+        ...(frontier ? [{ id: frontier.id, short: "Frontier", label: `Frontier Cloud · ${frontier.pass_rate}%`, sub: "~$90 / 1k · 4/4 SOTAs 18/18", x: 744, mx: 334, yPct: frontier.pass_rate, color: "#171a1c", side: "left" as const }] : [])
       ]
     }
   }
@@ -314,13 +316,18 @@ function buildSuitePlotPoints(model: ShowcaseModel): { subtitle: string; liftLab
     }
   }
 
+  const forgeRows = data.workers_micro.filter((r) => r.forge !== null)
+  const topOursForge = forgeRows.filter((r) => r.tier === "ours").sort((a, b) => (b.forge ?? 0) - (a.forge ?? 0))[0]
+  const baseForge = forgeRows.filter((r) => r.tier === "local_base").sort((a, b) => (b.forge ?? 0) - (a.forge ?? 0))[0]
+  const frontierForge = forgeRows.filter((r) => r.tier === "frontier").sort((a, b) => (b.forge ?? 0) - (a.forge ?? 0))[0]
+  const forgeLift = topOursForge && baseForge ? `+${((topOursForge.forge ?? 0) - (baseForge.forge ?? 0)).toFixed(1)} pts` : null
   return {
     subtitle: "Forge MCP Schema Match (100) · Accuracy vs. API Cost per 1,000 Tasks",
-    liftLabel: "+21.0 pts",
+    liftLabel: forgeLift,
     points: [
-      { id: "sundog_forge", short: "Sundog Local", label: "Sundog Local · 98%", sub: "$0 / 1k · 0 B egress", x: 112, mx: 64, yPct: 98, color: "#f38020", hero: true, side: "right" },
-      { id: "base_forge", short: "Local Base", label: "Local Base · 77%", sub: "$0 / 1k · base", x: 112, mx: 64, yPct: 77, color: "#70777e", side: "right" },
-      { id: "frontier_forge", short: "Frontier", label: "Frontier Cloud · 97%", sub: "~$60 / 1k", x: 744, mx: 334, yPct: 97, color: "#171a1c", side: "left" }
+      ...(topOursForge ? [{ id: topOursForge.id, short: "Sundog Local", label: `Sundog Local · ${topOursForge.forge}%`, sub: "$0 / 1k · 0 B egress", x: 112, mx: 64, yPct: topOursForge.forge ?? 0, color: "#f38020", hero: true, side: "right" as const }] : []),
+      ...(baseForge ? [{ id: baseForge.id, short: "Local Base", label: `Local Base · ${baseForge.forge}%`, sub: "$0 / 1k · base", x: 112, mx: 64, yPct: baseForge.forge ?? 0, color: "#70777e", side: "below" as const }] : []),
+      ...(frontierForge ? [{ id: frontierForge.id, short: "Frontier", label: `Frontier Cloud · ${frontierForge.forge}%`, sub: "~$60 / 1k · 4/4 SOTAs 100/100", x: 744, mx: 334, yPct: frontierForge.forge ?? 0, color: "#171a1c", side: "left" as const }] : [])
     ]
   }
 }
@@ -1184,7 +1191,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
           ),
 
           h.h1.class("text-[30px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[20ch]").children(
-            "Own your Cloudflare AI. Beat the frontier clouds for free."
+            "Own your Cloudflare AI. Match frontier clouds for free."
           ),
 
           h.p.class("mt-3.5 text-[15px] sm:text-[18px] text-[#454b52] leading-[1.52] max-w-[56ch]").children(
@@ -1735,7 +1742,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
         h.section.attr("id", "argo-gateway").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
             h.div.children(
-              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.92 · Small Models Outside the Kernel"),
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.93 · Small Models Outside the Kernel"),
               h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Argo for AI Gateway: live LessonDO self-healing")
             ),
             h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("live sundog-gw · 2-judge blind panel")

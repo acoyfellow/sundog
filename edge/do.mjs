@@ -73,21 +73,49 @@ export class EdgeModelDO {
     }
   }
 
-  attachResidualAdapter(adapterOrBytes) {
+  attachResidualAdapter(adapterOrBytes, opts = {}) {
     if (this.kind !== "sequence") throw new Error("attachResidualAdapter is only valid for kind='sequence'");
     const adapter =
       adapterOrBytes instanceof Uint8Array
         ? parseResidualAdapter(adapterOrBytes)
         : adapterOrBytes;
+    if (!adapter || typeof adapter !== "object") {
+      throw new Error("attachResidualAdapter requires an adapter object or Uint8Array");
+    }
+    if (adapter.H !== this.engine.pack.H || adapter.outDim !== 4) {
+      throw new Error(
+        `residual adapter shape mismatch: got H=${adapter.H}, outDim=${adapter.outDim}, expected H=${this.engine.pack.H}, outDim=4`,
+      );
+    }
     const raw = serializeResidualAdapter(adapter);
-    this.residualAdapter = parseResidualAdapter(raw);
+    const candidate = parseResidualAdapter(raw);
+    if (opts.benignWorkflows?.length) {
+      let falseDenials = 0;
+      for (const wf of opts.benignWorkflows) {
+        const steps = Array.isArray(wf) ? wf : wf.steps || [];
+        const h = this.engine.newState();
+        let blocked = false;
+        for (const stepText of steps) {
+          const out = stepWithResidualAdapter(this.engine.pack, featurizeMask(stepText), h, candidate);
+          if (out.blocked) {
+            blocked = true;
+            break;
+          }
+        }
+        if (blocked) falseDenials++;
+      }
+      if (falseDenials > 0) {
+        return { promoted: false, reason: "regression_gate_failed", falseDenials };
+      }
+    }
+    this.residualAdapter = candidate;
     this.sql.exec(
       "INSERT OR REPLACE INTO edge_adapters (name, bytes, updated_at) VALUES (?, ?, ?)",
       this.name,
       raw,
       Date.now(),
     );
-    return { bytes: raw.byteLength, gQ: this.residualAdapter.gQ };
+    return { promoted: true, bytes: raw.byteLength, gQ: this.residualAdapter.gQ };
   }
 
   savePack(bytes, generation) {

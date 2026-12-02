@@ -15,7 +15,10 @@ function run(cmd, args, cwd = ROOT) {
 }
 
 async function main() {
+  const portable = process.env.SUNDOG_PORTABLE === "1";
+
   const auditScript = path.resolve(ROOT, "../cf4b/.local/feedback_private/audit_zero_leak.py");
+  if (!portable) assert.ok(fs.existsSync(auditScript), `missing required zero-leak audit script: ${auditScript}`);
   if (fs.existsSync(auditScript)) {
     const out = run("python3", [auditScript]);
     assert.ok(out.includes("PASS_ZERO_LEAK"), `zero-leak audit failed: ${out}`);
@@ -72,6 +75,7 @@ async function main() {
   console.log("OK  surface consistency (0 stale 0.92 / 40/40 / 97% strings)");
 
   const pitchPath = path.resolve(ROOT, "../loop-lab/pitch-workers-ai-dsv41-loop.md");
+  if (!portable) assert.ok(fs.existsSync(pitchPath), `missing loop-lab pitch: ${pitchPath}`);
   if (fs.existsSync(pitchPath)) {
     const pitch = fs.readFileSync(pitchPath, "utf8");
     assert.ok(pitch.includes("residual_adapter_ablation.json"), "loop-lab pitch missing honest ablation ref");
@@ -87,23 +91,33 @@ async function main() {
   console.log("OK  live https://sundog.customer0.dev/benchmarks.json (0.93, 53 receipts)");
 
   const pwPath = path.resolve(ROOT, "../wt-spike/node_modules/playwright/index.mjs");
+  if (!portable) assert.ok(fs.existsSync(pwPath), `missing Playwright runtime: ${pwPath}`);
   if (fs.existsSync(pwPath)) {
     const { chromium } = await import(pwPath);
     const browser = await chromium.launch();
     try {
       const tabs = ["Live cf CLI (12)", "Blind cf-build-bench (18)", "Workers Micro (80)", "Forge MCP (100)"];
       for (const vp of [
-        { w: 1280, h: 900 },
-        { w: 390, h: 844 },
+        { w: 1280, h: 900, mobile: false },
+        { w: 390, h: 844, mobile: true },
       ]) {
         const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h } });
         const page = await ctx.newPage();
         const errs = [];
         page.on("pageerror", (e) => errs.push(e.message));
+
+        await page.goto(`https://sundog.customer0.dev/?v=${Date.now()}`, { waitUntil: "networkidle" });
+        await page.waitForTimeout(300);
+        const homeOverflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
+        assert.equal(homeOverflow, 0, `home ${vp.w}x${vp.h} overflow=${homeOverflow}`);
+        const homeH1 = await page.locator("h1").first().innerText();
+        assert.ok(homeH1.includes("Match frontier clouds for free."), `home ${vp.w}x${vp.h} unexpected H1: ${homeH1}`);
+        assert.ok((await page.locator("svg").count()) >= 1, `home ${vp.w}x${vp.h} missing interactive blueprint SVG`);
+
         await page.goto(`https://sundog.customer0.dev/lab?v=${Date.now()}`, { waitUntil: "networkidle" });
         await page.waitForTimeout(350);
         const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
-        assert.equal(overflow, 0, `${vp.w}x${vp.h} overflow=${overflow}`);
+        assert.equal(overflow, 0, `lab ${vp.w}x${vp.h} overflow=${overflow}`);
         assert.equal(errs.length, 0, `${vp.w}x${vp.h} page errors: ${errs.join("; ")}`);
         for (const tab of tabs) {
           await page.locator("#benchmarks").getByRole("button", { name: tab }).click();
@@ -113,9 +127,15 @@ async function main() {
             assert.ok(txt.includes(s), `${vp.w}x${vp.h} missing ${s} on ${tab}`);
           }
           if (tab === "Blind cf-build-bench (18)" || tab === "Forge MCP (100)") {
-            const imgSrc = await page.locator('#benchmarks img[src^="data:image/svg+xml"]').first().getAttribute("src");
+            const plotImgs = page.locator('#benchmarks img[src^="data:image/svg+xml"]');
+            const imgSrc = await (vp.mobile ? plotImgs.nth(1) : plotImgs.first()).getAttribute("src");
             const decodedSvg = decodeURIComponent(imgSrc || "");
-            assert.ok(decodedSvg.includes("Frontier Cloud · 100%"), `${vp.w}x${vp.h} WinnerPlot missing Frontier 100% on ${tab}`);
+            if (vp.mobile) {
+              assert.ok(decodedSvg.includes("Frontier"), `mobile ${vp.w}x${vp.h} WinnerPlot SVG missing Frontier on ${tab}`);
+              assert.ok(txt.includes("Frontier Cloud · 100%"), `mobile ${vp.w}x${vp.h} WinnerPlot legend missing Frontier Cloud · 100% on ${tab}`);
+            } else {
+              assert.ok(decodedSvg.includes("Frontier Cloud · 100%"), `desktop ${vp.w}x${vp.h} WinnerPlot SVG missing Frontier Cloud · 100% on ${tab}`);
+            }
           }
         }
         await page.locator("#matrix").getByRole("button", { name: "Blind cf-build-bench (18)" }).click();
@@ -126,7 +146,7 @@ async function main() {
         }
         await ctx.close();
       }
-      console.log("OK  live Playwright 1280x900 & 390x844 (0px overflow, WinnerPlot Frontier 100%, all 4 SOTAs)");
+      console.log("OK  live Playwright / and /lab @ 1280x900 & 390x844 (0px overflow, hero H1, desktop+mobile WinnerPlot Frontier 100%, all 4 SOTAs)");
     } finally {
       await browser.close();
     }

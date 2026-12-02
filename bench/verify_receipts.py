@@ -149,13 +149,16 @@ def main() -> None:
 
     argo = json.loads((R / "gateway/argo_shadow_cutover.json").read_text())
     assert argo["edge_classifier"]["accuracy_pct"] == 100
+    assert argo["argo_report"]["switchedSliceCount"] == 3
+    assert argo["argo_report"]["switchedTrafficSharePct"] == 75
     assert argo["argo_report"]["switchedEquivalencePct"] == 100
-    assert argo["argo_report"]["billCutPct"] >= 30.0
+    assert argo["argo_report"]["switchedBillCutPct"] >= 99.0
+    assert argo["open_reasoning_safety_audit"]["position_balanced"] is True
     reasoning_slice = [s for s in argo["argo_report"]["slices"] if s["slice"] == "open_reasoning"][0]
     assert reasoning_slice["verdict"] == "KEEP_ON_SOTA"
     print(
         f"OK  {'Argo for AI Gateway (gemini-4-neon)':42s} "
-        f"2.0 KB clf 100% · {argo['argo_report']['switchedTrafficSharePct']}% switched @ 100% eq (-{argo['argo_report']['billCutPct']}% bill)"
+        f"2.0 KB clf 100% · {argo['argo_report']['switchedSliceCount']}/4 slices ({argo['argo_report']['switchedTrafficSharePct']}%) @ 100% eq (-{argo['argo_report']['switchedBillCutPct']}% on switched)"
     )
 
     total_receipts = len(CHECKS) + 12

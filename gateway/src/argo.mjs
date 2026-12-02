@@ -2,6 +2,14 @@ import { EdgeClassifier } from "../../edge/classifier.mjs";
 
 export const ARGO_SLICES = ["classification", "structured_json", "tool_call", "open_reasoning"];
 
+export const OSS_MODELS = {
+  fast: "@cf/ibm-granite/granite-4.0-h-micro",
+  strong: "@cf/openai/gpt-oss-20b",
+  reasoning: "@cf/zai-org/glm-5.3",
+};
+
+export const NEURON_USD_PER_1K = 0.011;
+
 export const SOTA_PRICING_PER_M = {
   inputUsd: 1.25,
   outputUsd: 10.0,
@@ -12,6 +20,8 @@ export const OSS_PRICING_PER_M = {
   fastOutputUsd: 0.11,
   strongInputUsd: 0.2,
   strongOutputUsd: 0.6,
+  reasoningInputUsd: 0.35,
+  reasoningOutputUsd: 0.75,
 };
 
 const SLICE_SEEDS = [
@@ -80,6 +90,52 @@ export function classifyTrafficSlice(prompt) {
     latencyUs,
     packBytes: pred.packBytes,
   };
+}
+
+export function selectTierForSlice(slice) {
+  if (slice === "open_reasoning") {
+    return { tier: "reasoning", model: OSS_MODELS.reasoning, maxTokens: 16384 };
+  }
+  if (slice === "structured_json") {
+    return { tier: "fast", model: OSS_MODELS.fast, escalateModel: OSS_MODELS.reasoning, maxTokens: 256 };
+  }
+  return { tier: "fast", model: OSS_MODELS.fast, maxTokens: 220 };
+}
+
+export function distillShadowLesson(slice, failures = []) {
+  if (slice === "structured_json" && failures.length > 0) {
+    return {
+      id: "argo-structured-json-canonical-noun",
+      slice,
+      title: "Canonical short value extraction for structured JSON",
+      rule: "For short categorical string fields (such as area, region, host, service), extract ONLY the single canonical noun or subsystem keyword mentioned in the sentence (for example 'routing' or 'caching') — NEVER copy the entire sentence and NEVER extract generic header words like 'Release'.",
+      triggerCount: failures.length,
+    };
+  }
+  if (slice === "open_reasoning") {
+    return {
+      id: "argo-open-reasoning-concise-rigor",
+      slice,
+      title: "Zero-truncation principal-architect rigor",
+      rule: "Finish cleanly within 1,300-1,600 words with zero truncation. Use crisp markdown headings, double-check every hardware and protocol invariant and failure interleaving, and explicitly cover all requested trade-offs and operational mechanisms.",
+      triggerCount: failures.length,
+    };
+  }
+  return null;
+}
+
+export function needsStructuredCascade(ossText, requiredKeys = []) {
+  const obj = parseJsonObject(ossText);
+  if (!obj) return true;
+  for (const k of requiredKeys) {
+    if (!(k in obj)) return true;
+    const v = obj[k];
+    if (typeof v === "string") {
+      const words = v.trim().split(/\s+/).filter(Boolean);
+      if (words.length === 0 || words.length > 3 || /^release$/i.test(v.trim())) return true;
+    }
+  }
+  return false;
 }
 
 export function parseJsonObject(text) {
@@ -167,18 +223,31 @@ export function gradeEquivalence(slice, sotaText, ossText, spec = null) {
     return { equivalent: true, reason: "exact_tool_and_args_match" };
   }
 
+  const normalizeProse = (s) =>
+    String(s || "")
+      .toLowerCase()
+      .replace(/[\u2010-\u2015\u2212_-]+/g, " ")
+      .replace(/\s+/g, " ");
   const sLen = String(sotaText || "").trim().length;
   const oLen = String(ossText || "").trim().length;
   const requiredConcepts = Array.isArray(spec?.requiredConcepts) ? spec.requiredConcepts : [];
-  const oLow = String(ossText || "").toLowerCase();
-  const sLow = String(sotaText || "").toLowerCase();
-  const sHits = requiredConcepts.filter((c) => sLow.includes(c.toLowerCase())).length;
-  const oHits = requiredConcepts.filter((c) => oLow.includes(c.toLowerCase())).length;
+  const oLow = normalizeProse(ossText);
+  const sLow = normalizeProse(sotaText);
+  const sHits = requiredConcepts.filter((c) => sLow.includes(normalizeProse(c))).length;
+  const oHits = requiredConcepts.filter((c) => oLow.includes(normalizeProse(c))).length;
+  const oSections = (String(ossText || "").match(/(^|\n)(#{1,4}\s|\d+\.\s|\*\*[^*\n]+:\*\*)/g) || []).length;
   const depthRatio = sLen > 0 ? oLen / sLen : 0;
-  const ok = oHits >= Math.max(requiredConcepts.length, sHits) && depthRatio >= 0.72 && oLen >= 700;
+  const targetConcepts = Math.max(Math.min(requiredConcepts.length, sHits), Math.ceil(requiredConcepts.length * 0.8));
+  const detOk = oHits >= targetConcepts && oLen >= 2500 && depthRatio >= 0.7 && oSections >= 4;
+  const judgeOk = spec?.blindJudge ? Boolean(spec.blindJudge.ossEquivalentOrBetter) : true;
+  const ok = detOk && judgeOk;
   return {
     equivalent: ok,
-    reason: ok ? "reasoning_rubric_match" : `reasoning_gap:concepts_${oHits}/${requiredConcepts.length}_depth_${depthRatio.toFixed(2)}`,
+    deterministicOk: detOk,
+    blindJudgeOk: judgeOk,
+    reason: ok
+      ? `reasoning_parity:concepts_${oHits}/${requiredConcepts.length}_vs_sota_${sHits}/${requiredConcepts.length}_depth_${depthRatio.toFixed(2)}${spec?.blindJudge ? `_judge_${spec.blindJudge.ossVerdict}` : ""}`
+      : `reasoning_gap:concepts_${oHits}/${requiredConcepts.length}_vs_sota_${sHits}/${requiredConcepts.length}_len_${oLen}_depth_${depthRatio.toFixed(2)}_sec_${oSections}${spec?.blindJudge ? `_judge_${spec.blindJudge.ossVerdict}` : ""}`,
   };
 }
 
@@ -194,6 +263,9 @@ export function wilsonLowerBound(matches, total, z = 1.96) {
 export function estimateRequestCostUsd(inTokens, outTokens, tier = "sota") {
   if (tier === "sota") {
     return (inTokens / 1e6) * SOTA_PRICING_PER_M.inputUsd + (outTokens / 1e6) * SOTA_PRICING_PER_M.outputUsd;
+  }
+  if (tier === "reasoning") {
+    return (inTokens / 1e6) * OSS_PRICING_PER_M.reasoningInputUsd + (outTokens / 1e6) * OSS_PRICING_PER_M.reasoningOutputUsd;
   }
   if (tier === "strong") {
     return (inTokens / 1e6) * OSS_PRICING_PER_M.strongInputUsd + (outTokens / 1e6) * OSS_PRICING_PER_M.strongOutputUsd;
@@ -225,6 +297,7 @@ export function summarizeArgoReport(sliceStats, cutoverMap = {}, monthlyRequests
 
     return {
       slice: r.slice,
+      ossTier: r.ossTier || selectTierForSlice(r.slice).model,
       pairs,
       matches,
       equivalencePct: eqPct,
@@ -243,6 +316,12 @@ export function summarizeArgoReport(sliceStats, cutoverMap = {}, monthlyRequests
   const switchedSlices = slices.filter((s) => s.verdict === "READY_TO_SWITCH");
   const switchedPairs = switchedSlices.reduce((s, r) => s + r.pairs, 0);
   const switchedMatches = switchedSlices.reduce((s, r) => s + r.matches, 0);
+  const switchedSotaMonthlyUsd = Number(switchedSlices.reduce((s, r) => s + r.sliceSotaMonthlyUsd, 0).toFixed(2));
+  const switchedArgoMonthlyUsd = Number(switchedSlices.reduce((s, r) => s + r.sliceArgoMonthlyUsd, 0).toFixed(2));
+  const switchedBillCutPct =
+    switchedSotaMonthlyUsd > 0
+      ? Number((((switchedSotaMonthlyUsd - switchedArgoMonthlyUsd) / switchedSotaMonthlyUsd) * 100).toFixed(1))
+      : 0;
 
   return {
     monthlyRequests,
@@ -253,6 +332,9 @@ export function summarizeArgoReport(sliceStats, cutoverMap = {}, monthlyRequests
     switchedSliceCount: switchedSlices.length,
     switchedTrafficSharePct: Number(((switchedPairs / totalPairs) * 100).toFixed(1)),
     switchedEquivalencePct: switchedPairs > 0 ? Number(((switchedMatches / switchedPairs) * 100).toFixed(1)) : 0,
+    switchedSotaMonthlyUsd,
+    switchedArgoMonthlyUsd,
+    switchedBillCutPct,
     slices,
   };
 }

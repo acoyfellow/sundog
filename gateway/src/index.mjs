@@ -1,10 +1,18 @@
 import { LessonDO } from "./lesson-do.mjs";
-import { classifyTrafficSlice, estimateRequestCostUsd, gradeEquivalence } from "./argo.mjs";
+import {
+  classifyTrafficSlice,
+  estimateRequestCostUsd,
+  gradeEquivalence,
+  needsStructuredCascade,
+  OSS_MODELS,
+  selectTierForSlice,
+} from "./argo.mjs";
 
 export { LessonDO };
 
-const FAST_CORE = "@cf/ibm-granite/granite-4.0-h-micro";
-const STRONG_CORE = "@cf/openai/gpt-oss-20b";
+const FAST_CORE = OSS_MODELS.fast;
+const STRONG_CORE = OSS_MODELS.strong;
+const REASONING_CORE = OSS_MODELS.reasoning;
 
 function attachLessonsTail(messages, matched) {
   if (!matched.length) return messages;
@@ -54,10 +62,12 @@ export default {
       return Response.json({
         ok: true,
         service: "sundog-gateway",
-        version: "0.9.0",
+        version: "0.91.0",
         fastCore: FAST_CORE,
         strongCore: STRONG_CORE,
+        reasoningCore: REASONING_CORE,
         argoShadowRouter: true,
+        tieredRouting: true,
         prefixCacheSafe: true,
         authRequired: true,
       });
@@ -113,6 +123,7 @@ export default {
       const sotaOutTokens = Number(body?.sotaOutTokens || Math.ceil(sotaContent.length / 4));
       const cls = classifyTrafficSlice(prompt);
       const slice = body?.slice || cls.slice;
+      const plan = selectTierForSlice(slice);
       const matched = await stub.match(prompt, 3);
       const messages = attachLessonsTail(
         [
@@ -122,14 +133,21 @@ export default {
         matched,
       );
       const t0 = performance.now();
-      const ossOut = await runCore(env, FAST_CORE, messages, body?.max_tokens || 256, 0);
+      let usedModel = plan.model;
+      let usedTier = plan.tier;
+      let ossOut = await runCore(env, usedModel, messages, body?.max_tokens || plan.maxTokens, 0);
+      if (slice === "structured_json" && plan.escalateModel && needsStructuredCascade(ossOut.content, body?.spec?.requiredKeys || [])) {
+        usedModel = plan.escalateModel;
+        usedTier = "reasoning";
+        ossOut = await runCore(env, usedModel, messages, 512, 0);
+      }
       const ossMs = Math.round(performance.now() - t0);
       const grade = gradeEquivalence(slice, sotaContent, ossOut.content, body?.spec || null);
       const sotaCostUsd = estimateRequestCostUsd(sotaInTokens, sotaOutTokens, "sota");
       const ossCostUsd = estimateRequestCostUsd(
         Number(ossOut.usage?.prompt_tokens || sotaInTokens),
         Number(ossOut.usage?.completion_tokens || Math.ceil(ossOut.content.length / 4)),
-        "fast",
+        usedTier,
       );
       const report = await stub.recordShadowPair({
         slice,
@@ -142,7 +160,8 @@ export default {
       return Response.json({
         slice,
         classifier: cls,
-        ossModel: FAST_CORE,
+        ossModel: usedModel,
+        ossTier: usedTier,
         ossContent: ossOut.content,
         ossMs,
         grade,

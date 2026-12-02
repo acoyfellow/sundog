@@ -113,8 +113,9 @@ async function main() {
             assert.ok(txt.includes(s), `${vp.w}x${vp.h} missing ${s} on ${tab}`);
           }
           if (tab === "Blind cf-build-bench (18)" || tab === "Forge MCP (100)") {
-            const svgHtml = await page.locator("#benchmarks svg").first().innerHTML();
-            assert.ok(svgHtml.includes("Frontier Cloud · 100%"), `${vp.w}x${vp.h} WinnerPlot missing Frontier 100% on ${tab}`);
+            const imgSrc = await page.locator('#benchmarks img[src^="data:image/svg+xml"]').first().getAttribute("src");
+            const decodedSvg = decodeURIComponent(imgSrc || "");
+            assert.ok(decodedSvg.includes("Frontier Cloud · 100%"), `${vp.w}x${vp.h} WinnerPlot missing Frontier 100% on ${tab}`);
           }
         }
         await page.locator("#matrix").getByRole("button", { name: "Blind cf-build-bench (18)" }).click();

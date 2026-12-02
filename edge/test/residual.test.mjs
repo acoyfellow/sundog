@@ -94,16 +94,16 @@ test("ResidualAdapter maintains exact fixed-point bitwise Gate-0 parity, seriali
   assert.equal(attached.promoted, true);
   assert.equal(attached.bytes, 154);
 
-  assert.throws(() => do1.attachResidualAdapter(new Uint8Array([0, 1, 2, 3])), /bad residual adapter/i);
-  const wrongDim = createZeroInitResidualAdapter({ H: 32, R: 2, outDim: 4 });
+  assert.throws(() => do1.attachResidualAdapter(new Uint8Array([0, 1, 2, 3])), /buffer too small/i);
+  const wrongDim = createZeroInitResidualAdapter({ hiddenDim: 16, numClasses: 4, rank: 4 });
   assert.throws(() => do1.attachResidualAdapter(wrongDim), /shape mismatch/i);
 
-  const poisoned = createZeroInitResidualAdapter({ H: pack.H, R: 2, outDim: 4 });
+  const poisoned = createZeroInitResidualAdapter({ hiddenDim: pack.H, numClasses: 4, rank: 4 });
   poisoned.gQ = 127;
   poisoned.shift = 0;
   poisoned.qA.fill(127);
   poisoned.qB.fill(0);
-  for (let r = 0; r < poisoned.R; r++) {
+  for (let r = 0; r < poisoned.rank; r++) {
     poisoned.qB[r * 4 + 2] = 127;
     poisoned.qB[r * 4 + 0] = -127;
   }

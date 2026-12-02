@@ -82,9 +82,9 @@ export class EdgeModelDO {
     if (!adapter || typeof adapter !== "object") {
       throw new Error("attachResidualAdapter requires an adapter object or Uint8Array");
     }
-    if (adapter.H !== this.engine.pack.H || adapter.outDim !== 4) {
+    if (adapter.hiddenDim !== this.engine.pack.H || adapter.numClasses !== 4) {
       throw new Error(
-        `residual adapter shape mismatch: got H=${adapter.H}, outDim=${adapter.outDim}, expected H=${this.engine.pack.H}, outDim=4`,
+        `residual adapter shape mismatch: got hiddenDim=${adapter.hiddenDim}, numClasses=${adapter.numClasses}, expected hiddenDim=${this.engine.pack.H}, numClasses=4`,
       );
     }
     const raw = serializeResidualAdapter(adapter);

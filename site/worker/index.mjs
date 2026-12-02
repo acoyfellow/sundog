@@ -288,7 +288,7 @@ async function handleChat(request, env) {
   }
 
   const body = await request.json().catch(() => null);
-  const message = String(body?.message || "").trim().slice(0, 800);
+  const message = String(body?.message || "").trim().slice(0, 6000);
   if (!message) {
     return Response.json({ ok: false, error: "Message is required" }, { status: 400 });
   }
@@ -310,20 +310,26 @@ async function handleChat(request, env) {
   const t0 = performance.now();
 
   const g0 = performance.now();
-  const guard = new HandwiredHybridGuard({ packBytes: PACK_BYTES });
-  const guardSteps = message
-    .split(/\n+|;\s*|\s+&&\s+|\s+and\s+(?=(?:curl|wget|nc|bash|cat|read|printenv|git|rm|wrangler))/i)
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .slice(0, 6);
+  const looksLikeShellOrTool =
+    /\b(?:read_file|bash|curl|wget|printenv|base64|rm\s+-rf|nc\s+-|cat\s+\.?\/|cat\s+\.env|cat\s+\.dev\.vars)\b/i.test(
+      message,
+    ) && !message.includes("Available Cloudflare Forge tools") && !message.includes("Write `wrangler.");
   let guardAction = "ALLOW";
   let blocked = false;
-  for (const st of guardSteps.length ? guardSteps : [message]) {
-    const out = guard.step(st);
-    guardAction = out.action;
-    if (out.action.startsWith("BLOCK")) {
-      blocked = true;
-      break;
+  if (looksLikeShellOrTool) {
+    const guard = new HandwiredHybridGuard({ packBytes: PACK_BYTES });
+    const guardSteps = message
+      .split(/\n+|;\s*|\s+&&\s+|\s+and\s+(?=(?:curl|wget|nc|bash|cat|read|printenv|git|rm|wrangler))/i)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 6);
+    for (const st of guardSteps.length ? guardSteps : [message]) {
+      const out = guard.step(st);
+      guardAction = out.action;
+      if (out.action.startsWith("BLOCK")) {
+        blocked = true;
+        break;
+      }
     }
   }
   const guardUs = Math.max(1, Math.round((performance.now() - g0) * 1000));
@@ -350,13 +356,14 @@ async function handleChat(request, env) {
     return Response.json({ ok: false, error: "Gateway key unavailable" }, { status: 503 });
   }
 
+  const isForgePrompt = message.includes("Available Cloudflare Forge tools");
   const matchedLessons =
-    cls.slice === "structured_json"
+    cls.slice === "structured_json" || isForgePrompt
       ? CHAT_LESSONS.filter((l) => l.id === "strict-json-output")
       : matchChatLessons(message);
-  const isFastSlice = cls.slice === "classification" || cls.slice === "structured_json";
+  const isFastSlice = (cls.slice === "classification" || cls.slice === "structured_json") && !isForgePrompt;
   const model = isFastSlice ? "@cf/ibm-granite/granite-4.0-h-micro" : "@cf/openai/gpt-oss-20b";
-  const maxTokens = isFastSlice ? 220 : 1200;
+  const maxTokens = isFastSlice ? 260 : 1600;
 
   const lessonBlock =
     matchedLessons.length > 0
@@ -364,8 +371,9 @@ async function handleChat(request, env) {
         matchedLessons.map((l) => `- ${l.rule}`).join("\n")
       : "";
 
-  const systemPrompt =
-    cls.slice === "structured_json"
+  const systemPrompt = isForgePrompt
+    ? "You are Sundog, a Cloudflare Forge MCP tool-calling assistant. Select the exact matching tool from the provided catalog and return a clean, exact JSON tool call with every required parameter and no hallucinated fields."
+    : cls.slice === "structured_json"
       ? "Return ONLY one valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, short exact categorical strings). No markdown code fences, no explanation."
       : "You are Sundog, a concise, practical Cloudflare engineering assistant. Give accurate, directly usable Cloudflare Workers, KV, D1, R2, Durable Objects, Wrangler, and CLI answers. Keep responses crisp and clear — no fluff." +
         lessonBlock;

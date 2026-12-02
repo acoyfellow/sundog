@@ -137,20 +137,73 @@
   animation: hero-dot-pulse 1.8s ease-out infinite;
 }
 
-.hero-travel-0 {
-  animation: hero-travel-h-0 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, hero-dot-pulse 1.8s ease-out infinite;
+@keyframes bp-dash {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
 }
 
-.hero-travel-1 {
-  animation: hero-travel-h-1 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, hero-dot-pulse 1.8s ease-out infinite;
+@keyframes bp-packet-move {
+  0% { offset-distance: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0.95; }
 }
 
-.hero-travel-2 {
-  animation: hero-travel-h-2 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, hero-dot-pulse 1.8s ease-out infinite;
+@keyframes bp-lora-swap {
+  0% { transform: translateY(0px); }
+  28% { transform: translateY(-10px); }
+  58% { transform: translateY(-10px); }
+  85%, 100% { transform: translateY(0px); }
 }
 
-.hero-travel-3 {
-  animation: hero-travel-h-3 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, hero-dot-pulse 1.8s ease-out infinite;
+@keyframes bp-heal-ripple {
+  0% { r: 10; opacity: 0; }
+  45% { r: 14; opacity: 0; }
+  55% { r: 18; opacity: 0.7; }
+  92% { r: 40; opacity: 0; }
+  100% { r: 40; opacity: 0; }
+}
+
+.bp-wire-flow {
+  stroke-dasharray: 5 9;
+  animation: bp-dash 1.05s linear infinite;
+}
+
+.bp-packet {
+  offset-rotate: 0deg;
+  animation: bp-packet-move 3.7s cubic-bezier(0.28, 0.08, 0.25, 1) forwards;
+}
+
+.bp-packet-d-pass {
+  offset-path: path("M 38 222 L 1044 222");
+}
+
+.bp-packet-d-break {
+  offset-path: path("M 38 222 L 952 222");
+}
+
+.bp-packet-d-heal {
+  offset-path: path("M 839 286 C 839 368, 221 368, 221 290");
+}
+
+.bp-packet-m-pass {
+  offset-path: path("M 136 22 L 136 442");
+}
+
+.bp-packet-m-break {
+  offset-path: path("M 136 22 L 136 410");
+}
+
+.bp-packet-m-heal {
+  offset-path: path("M 248 356 C 344 356, 344 82, 250 82");
+}
+
+.bp-lora-active {
+  animation: bp-lora-swap 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bp-heal-ring {
+  animation: bp-heal-ripple 3.7s ease-out forwards;
 }
 
 .hero-paused,
@@ -162,10 +215,10 @@
   .peek .astronaut,
   .hero-bar-active,
   .hero-dot-live,
-  .hero-travel-0,
-  .hero-travel-1,
-  .hero-travel-2,
-  .hero-travel-3 {
+  .bp-wire-flow,
+  .bp-packet,
+  .bp-lora-active,
+  .bp-heal-ring {
     animation: none;
   }
 }

@@ -102,25 +102,89 @@ export function selectTierForSlice(slice) {
   return { tier: "fast", model: OSS_MODELS.fast, maxTokens: 220 };
 }
 
+export function buildWorkersAiPayload(model, messages, maxTokens = 512, temperature = 0) {
+  const name = String(model || "");
+  const isGlm5 = /glm-5/i.test(name);
+  const isOtherReasoning = !isGlm5 && /(gemma-4|glm-|gpt-oss|deepseek|qwen3)/i.test(name);
+  const resolvedMax = isGlm5 || isOtherReasoning ? Math.max(Number(maxTokens || 512), 1100) : Number(maxTokens || 512);
+  return {
+    messages,
+    temperature: temperature ?? 0,
+    max_tokens: resolvedMax,
+    ...(isGlm5 ? { reasoning_effort: "low" } : {}),
+    ...(isOtherReasoning ? { reasoning: { effort: "low" } } : {}),
+  };
+}
+
 export function distillShadowLesson(slice, failures = []) {
-  if (slice === "structured_json" && failures.length > 0) {
+  if (!Array.isArray(failures) || failures.length === 0) return null;
+
+  if (slice === "structured_json") {
+    const stringMismatchKeys = new Set();
+    const verboseKeys = new Set();
+    const missingKeys = new Set();
+    const typeMismatchKeys = new Set();
+    let invalidJsonCount = 0;
+
+    for (const f of failures) {
+      if (!f || typeof f !== "object") continue;
+      const sObj = parseJsonObject(f.sotaText);
+      const oObj = parseJsonObject(f.ossText);
+      if (!oObj) {
+        invalidJsonCount++;
+        continue;
+      }
+      if (!sObj) continue;
+      for (const [k, sVal] of Object.entries(sObj)) {
+        if (!(k in oObj)) {
+          missingKeys.add(k);
+          continue;
+        }
+        const oVal = oObj[k];
+        if (typeof sVal !== typeof oVal) {
+          typeMismatchKeys.add(k);
+          continue;
+        }
+        if (typeof sVal === "string" && typeof oVal === "string" && normalizeVal(sVal) !== normalizeVal(oVal)) {
+          stringMismatchKeys.add(k);
+          const sWords = sVal.trim().split(/\s+/).filter(Boolean).length;
+          const oWords = oVal.trim().split(/\s+/).filter(Boolean).length;
+          if (oWords > sWords || oVal.trim().length > sVal.trim().length) {
+            verboseKeys.add(k);
+          }
+        }
+      }
+    }
+
+    const parts = [];
+    if (invalidJsonCount > 0) {
+      parts.push("Output ONLY one raw valid JSON object with no markdown fences, prefix, or trailing text.");
+    }
+    if (missingKeys.size > 0) {
+      parts.push(`Include every required key (${[...missingKeys].join(", ")}) with no omissions.`);
+    }
+    if (typeMismatchKeys.size > 0) {
+      parts.push(`Match exact JSON primitive types (string, number, boolean) for keys like ${[...typeMismatchKeys].join(", ")}.`);
+    }
+    if (stringMismatchKeys.size > 0 || verboseKeys.size > 0) {
+      parts.push(
+        "For short categorical string fields (such as a subsystem, component, domain, or scope noun), extract ONLY the exact single target word referenced by the prepositional phrase (the specific subject being changed or affected) — never copy a multi-word clause and never substitute a leading sentence label or announcement word.",
+      );
+    }
+    if (parts.length === 0) return null;
+
+    const observedKeys = [...new Set([...stringMismatchKeys, ...missingKeys, ...typeMismatchKeys])];
     return {
-      id: "argo-structured-json-canonical-noun",
+      id: "argo-shadow-diff-structured-json",
       slice,
-      title: "Canonical short value extraction for structured JSON",
-      rule: "For short categorical string fields (such as area, region, host, service), extract ONLY the single canonical noun or subsystem keyword mentioned in the sentence (for example 'routing' or 'caching') — NEVER copy the entire sentence and NEVER extract generic header words like 'Release'.",
+      title: "Shadow-diff distilled JSON atomic field extraction",
+      rule: parts.join(" "),
+      keywords: ["json", "extract", "keys", "string", "boolean", "number", ...observedKeys].slice(0, 14),
+      observedKeys,
       triggerCount: failures.length,
     };
   }
-  if (slice === "open_reasoning") {
-    return {
-      id: "argo-open-reasoning-concise-rigor",
-      slice,
-      title: "Zero-truncation principal-architect rigor",
-      rule: "Finish cleanly within 1,300-1,600 words with zero truncation. Use crisp markdown headings, double-check every hardware and protocol invariant and failure interleaving, and explicitly cover all requested trade-offs and operational mechanisms.",
-      triggerCount: failures.length,
-    };
-  }
+
   return null;
 }
 
@@ -132,7 +196,7 @@ export function needsStructuredCascade(ossText, requiredKeys = []) {
     const v = obj[k];
     if (typeof v === "string") {
       const words = v.trim().split(/\s+/).filter(Boolean);
-      if (words.length === 0 || words.length > 3 || /^release$/i.test(v.trim())) return true;
+      if (words.length === 0 || words.length > 3) return true;
     }
   }
   return false;
@@ -239,15 +303,25 @@ export function gradeEquivalence(slice, sotaText, ossText, spec = null) {
   const depthRatio = sLen > 0 ? oLen / sLen : 0;
   const targetConcepts = Math.max(Math.min(requiredConcepts.length, sHits), Math.ceil(requiredConcepts.length * 0.8));
   const detOk = oHits >= targetConcepts && oLen >= 2500 && depthRatio >= 0.7 && oSections >= 4;
-  const judgeOk = spec?.blindJudge ? Boolean(spec.blindJudge.ossEquivalentOrBetter) : true;
+
+  if (!spec?.blindJudge) {
+    return {
+      equivalent: false,
+      deterministicOk: detOk,
+      blindJudgeOk: false,
+      reason: "open_reasoning_requires_blind_judge",
+    };
+  }
+
+  const judgeOk = Boolean(spec.blindJudge.ossEquivalentOrBetter);
   const ok = detOk && judgeOk;
   return {
     equivalent: ok,
     deterministicOk: detOk,
     blindJudgeOk: judgeOk,
     reason: ok
-      ? `reasoning_parity:concepts_${oHits}/${requiredConcepts.length}_vs_sota_${sHits}/${requiredConcepts.length}_depth_${depthRatio.toFixed(2)}${spec?.blindJudge ? `_judge_${spec.blindJudge.ossVerdict}` : ""}`
-      : `reasoning_gap:concepts_${oHits}/${requiredConcepts.length}_vs_sota_${sHits}/${requiredConcepts.length}_len_${oLen}_depth_${depthRatio.toFixed(2)}_sec_${oSections}${spec?.blindJudge ? `_judge_${spec.blindJudge.ossVerdict}` : ""}`,
+      ? `reasoning_parity:concepts_${oHits}/${requiredConcepts.length}_vs_sota_${sHits}/${requiredConcepts.length}_depth_${depthRatio.toFixed(2)}_judge_${spec.blindJudge.ossVerdict}`
+      : `reasoning_gap:concepts_${oHits}/${requiredConcepts.length}_vs_sota_${sHits}/${requiredConcepts.length}_len_${oLen}_depth_${depthRatio.toFixed(2)}_sec_${oSections}_judge_${spec.blindJudge.ossVerdict}`,
   };
 }
 
@@ -271,6 +345,20 @@ export function estimateRequestCostUsd(inTokens, outTokens, tier = "sota") {
     return (inTokens / 1e6) * OSS_PRICING_PER_M.strongInputUsd + (outTokens / 1e6) * OSS_PRICING_PER_M.strongOutputUsd;
   }
   return (inTokens / 1e6) * OSS_PRICING_PER_M.fastInputUsd + (outTokens / 1e6) * OSS_PRICING_PER_M.fastOutputUsd;
+}
+
+export function estimateWorkersAiCostUsd({ inTokens = 0, outTokens = 0, neurons = 0, tier = "fast" } = {}) {
+  if (tier === "reasoning" && Number(neurons) > 0) {
+    return (Number(neurons) / 1000) * NEURON_USD_PER_1K;
+  }
+  return estimateRequestCostUsd(Number(inTokens || 0), Number(outTokens || 0), tier);
+}
+
+export function median(values) {
+  const nums = values.map(Number).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+  if (!nums.length) return 0;
+  const mid = Math.floor(nums.length / 2);
+  return nums.length % 2 === 1 ? Math.round(nums[mid]) : Math.round((nums[mid - 1] + nums[mid]) / 2);
 }
 
 export function summarizeArgoReport(sliceStats, cutoverMap = {}, monthlyRequests = 1_000_000, minPairs = 10, thresholdPct = 90.0) {
@@ -307,6 +395,8 @@ export function summarizeArgoReport(sliceStats, cutoverMap = {}, monthlyRequests
       activeOssPct,
       sotaAvgMs: pairs > 0 ? Math.round(Number(r.sotaMs || 0) / pairs) : 0,
       ossAvgMs: pairs > 0 ? Math.round(Number(r.ossMs || 0) / pairs) : 0,
+      ...(r.sotaP50Ms != null ? { sotaP50Ms: Math.round(Number(r.sotaP50Ms)) } : {}),
+      ...(r.ossP50Ms != null ? { ossP50Ms: Math.round(Number(r.ossP50Ms)) } : {}),
       sliceSotaMonthlyUsd: Number(sliceSotaMonthly.toFixed(2)),
       sliceArgoMonthlyUsd: Number(sliceArgoMonthly.toFixed(2)),
     };

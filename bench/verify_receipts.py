@@ -148,17 +148,25 @@ def main() -> None:
     )
 
     argo = json.loads((R / "gateway/argo_shadow_cutover.json").read_text())
+    assert argo["version"] == "0.92"
     assert argo["edge_classifier"]["accuracy_pct"] == 100
     assert argo["argo_report"]["switchedSliceCount"] == 3
     assert argo["argo_report"]["switchedTrafficSharePct"] == 75
     assert argo["argo_report"]["switchedEquivalencePct"] == 100
     assert argo["argo_report"]["switchedBillCutPct"] >= 99.0
-    assert argo["open_reasoning_safety_audit"]["position_balanced"] is True
+    sh = argo["held_out_self_healing"]
+    assert sh["live_gateway_verified"] is True
+    assert sh["bare_pct"] < 90.0 and sh["healed_pct"] == 100.0
+    assert sh["held_out_lesson_hits"] == sh["held_out_total"]
+    audit = argo["open_reasoning_safety_audit"]
+    assert audit["position_balanced"] is True
+    assert audit["independent_judge_model"] != audit["frontier_judge_model"]
     reasoning_slice = [s for s in argo["argo_report"]["slices"] if s["slice"] == "open_reasoning"][0]
     assert reasoning_slice["verdict"] == "KEEP_ON_SOTA"
     print(
-        f"OK  {'Argo for AI Gateway (gemini-4-neon)':42s} "
-        f"2.0 KB clf 100% · {argo['argo_report']['switchedSliceCount']}/4 slices ({argo['argo_report']['switchedTrafficSharePct']}%) @ 100% eq (-{argo['argo_report']['switchedBillCutPct']}% on switched)"
+        f"OK  {'Argo for AI Gateway 0.92 (live gw)':42s} "
+        f"held-out {sh['bare_passed']}/{sh['held_out_total']}->{sh['healed_passed']}/{sh['held_out_total']} · "
+        f"{argo['argo_report']['switchedSliceCount']}/4 slices @ 100% (-{argo['argo_report']['switchedBillCutPct']}% on switched)"
     )
 
     total_receipts = len(CHECKS) + 12

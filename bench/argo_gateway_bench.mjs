@@ -3,12 +3,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ARGO_SLICES,
+  buildWorkersAiPayload,
   classifyTrafficSlice,
-  distillShadowLesson,
   estimateRequestCostUsd,
+  estimateWorkersAiCostUsd,
   gradeEquivalence,
-  needsStructuredCascade,
-  NEURON_USD_PER_1K,
+  median,
   OSS_MODELS,
   parseJsonObject,
   selectTierForSlice,
@@ -22,12 +22,18 @@ const SOTA_URL = process.env.SUNDOG_SOTA_URL;
 const SOTA_TOKEN = process.env.SUNDOG_SOTA_TOKEN;
 const SOTA_MODEL = process.env.SUNDOG_SOTA_MODEL || "gemini-4-neon";
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
+const GATEWAY_URL = process.env.SUNDOG_GATEWAY_URL || "https://sundog-gw.customer0.dev";
+const GATEWAY_KEY = process.env.SUNDOG_GATEWAY_KEY;
+const INDEPENDENT_JUDGE_MODEL = "@cf/openai/gpt-oss-120b";
 
 if (!SOTA_URL || !SOTA_TOKEN) {
   throw new Error("Set SUNDOG_SOTA_URL and SUNDOG_SOTA_TOKEN to run the zero-mock SOTA shadow benchmark.");
 }
 if (!ACCOUNT_ID) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID to run live Workers AI OSS shadow candidates.");
+}
+if (!GATEWAY_KEY) {
+  throw new Error("Set SUNDOG_GATEWAY_KEY to run live shadow traffic through sundog-gw.");
 }
 
 function getWranglerOAuthToken() {
@@ -47,6 +53,23 @@ function getWranglerOAuthToken() {
 }
 
 const WAI_TOKEN = getWranglerOAuthToken();
+
+const DISCOVERY_TASKS = [
+  {
+    id: "train-json-01",
+    slice: "structured_json",
+    system: "Return ONLY one valid JSON object with the exact requested keys and types. No markdown.",
+    prompt: "Extract JSON with keys version (string), breaking (boolean), subsystem (string): 'Advisory 5.1.0 introduces a breaking change in telemetry.'",
+    spec: { requiredKeys: ["version", "breaking", "subsystem"] },
+  },
+  {
+    id: "train-json-02",
+    slice: "structured_json",
+    system: "Return ONLY one valid JSON object with the exact requested keys and types. No markdown.",
+    prompt: "Extract JSON with keys version (string), breaking (boolean), component (string): 'Bulletin 5.2.1 is a non-breaking fix in authentication.'",
+    spec: { requiredKeys: ["version", "breaking", "component"] },
+  },
+];
 
 const TASKS = [
   { id: "cls-01", slice: "classification", system: "Reply with ONLY one label from: billing, auth, outage, feature.", prompt: "Classify this support ticket into one label (billing, auth, outage, feature): 'My credit card was double charged on invoice #8821.'" },
@@ -151,28 +174,24 @@ async function callSota(system, prompt, maxOutputTokens = 4096) {
   };
 }
 
-async function callWorkersAi(model, system, prompt, maxTokens = 320, isReasoningModel = false) {
+async function callWorkersAi(model, system, prompt, maxTokens = 320) {
   const t0 = performance.now();
-  const extra = isReasoningModel
-    ? model.includes("glm-5")
-      ? { reasoning_effort: "low" }
-      : { reasoning: { effort: "low" } }
-    : {};
+  const payload = buildWorkersAiPayload(
+    model,
+    [
+      { role: "system", content: system },
+      { role: "user", content: prompt },
+    ],
+    maxTokens,
+    0,
+  );
   const res = await fetchWithRetry(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/${model}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${WAI_TOKEN}`,
     },
-    body: JSON.stringify({
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: prompt },
-      ],
-      temperature: 0,
-      max_tokens: maxTokens,
-      ...extra,
-    }),
+    body: JSON.stringify(payload),
   });
   const ms = Math.round(performance.now() - t0);
   const data = await res.json();
@@ -189,15 +208,34 @@ async function callWorkersAi(model, system, prompt, maxTokens = 320, isReasoning
   };
 }
 
-async function blindJudgePair(taskPrompt, sotaText, ossText, taskIndex) {
-  const ossIsA = taskIndex % 2 === 0;
-  const respA = ossIsA ? ossText : sotaText;
-  const respB = ossIsA ? sotaText : ossText;
-  const judgeSystem =
-    "You are an impartial principal distributed systems reviewer performing a blind A/B equivalence audit. Return ONLY valid JSON: {\"winner\":\"A\"|\"B\"|\"TIE\",\"a_production_grade\":true|false,\"b_production_grade\":true|false,\"summary\":\"one concise sentence\"}. Judge strictly on technical accuracy, depth, concrete failure analysis, and production readiness. Do not favor length alone.";
-  const judgePrompt = `Prompt:\n${taskPrompt}\n\n=== RESPONSE A ===\n${respA.slice(0, 11000)}\n\n=== RESPONSE B ===\n${respB.slice(0, 11000)}\n\nCompare Response A and Response B blindly and return JSON only.`;
-  const res = await callSota(judgeSystem, judgePrompt, 2500);
-  const obj = parseJsonObject(res.text) || {};
+async function callLiveGatewayShadow(namespace, task, sota, autoHeal = true) {
+  const ossSystem =
+    task.slice === "structured_json"
+      ? task.system
+      : `${task.system} Match exact schema, field types, and concise formatting strictly.`;
+  const res = await fetchWithRetry(`${GATEWAY_URL}/v1/argo/shadow?namespace=${encodeURIComponent(namespace)}&autoHeal=${autoHeal ? "1" : "0"}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${GATEWAY_KEY}`,
+    },
+    body: JSON.stringify({
+      prompt: task.prompt,
+      system: ossSystem,
+      sotaContent: sota.text,
+      sotaMs: sota.ms,
+      sotaInTokens: sota.inTokens,
+      sotaOutTokens: sota.outTokens,
+      spec: task.spec || null,
+      autoHeal,
+    }),
+  });
+  if (!res.ok) throw new Error(`Gateway HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return await res.json();
+}
+
+function parseBlindVerdict(rawText, ossIsA) {
+  const obj = parseJsonObject(rawText) || {};
   const winner = String(obj.winner || "").toUpperCase();
   const ossSide = ossIsA ? "A" : "B";
   const ossGrade = ossIsA ? Boolean(obj.a_production_grade) : Boolean(obj.b_production_grade);
@@ -212,99 +250,180 @@ async function blindJudgePair(taskPrompt, sotaText, ossText, taskIndex) {
   };
 }
 
+async function blindJudgePanel(taskPrompt, sotaText, ossText, taskIndex) {
+  const ossIsA = taskIndex % 2 === 0;
+  const respA = ossIsA ? ossText : sotaText;
+  const respB = ossIsA ? sotaText : ossText;
+  const judgeSystem =
+    "You are an impartial principal distributed systems reviewer performing a blind A/B equivalence audit. Return ONLY valid JSON: {\"winner\":\"A\"|\"B\"|\"TIE\",\"a_production_grade\":true|false,\"b_production_grade\":true|false,\"summary\":\"one concise sentence\"}. Judge strictly on technical accuracy, depth, concrete failure analysis, and production readiness. Do not favor length alone.";
+  const judgePrompt = `Prompt:\n${taskPrompt}\n\n=== RESPONSE A ===\n${respA.slice(0, 10000)}\n\n=== RESPONSE B ===\n${respB.slice(0, 10000)}\n\nCompare Response A and Response B blindly and return JSON only.`;
+
+  const [independentRes, frontierRes] = await Promise.all([
+    callWorkersAi(INDEPENDENT_JUDGE_MODEL, judgeSystem, judgePrompt, 1500),
+    callSota(judgeSystem, judgePrompt, 2500),
+  ]);
+  const independent = parseBlindVerdict(independentRes.text, ossIsA);
+  const frontier = parseBlindVerdict(frontierRes.text, ossIsA);
+  const consensus = independent.ossEquivalentOrBetter && frontier.ossEquivalentOrBetter;
+  return {
+    ossSide: independent.ossSide,
+    independentJudgeModel: INDEPENDENT_JUDGE_MODEL,
+    frontierJudgeModel: SOTA_MODEL,
+    independent,
+    frontier,
+    ossVerdict: consensus ? "CONSENSUS_PARITY" : independent.ossEquivalentOrBetter ? "INDEPENDENT_ONLY" : frontier.ossEquivalentOrBetter ? "FRONTIER_ONLY" : "BOTH_SOTA_WINS",
+    ossEquivalentOrBetter: consensus,
+  };
+}
+
 async function main() {
+  const runId = Date.now().toString(36);
+  const bareNs = `b092-bare-${runId}`;
+  const healedNs = `b092-healed-${runId}`;
+
+  console.log(`=== PHASE 0: LIVE GATEWAY BARE BASELINE ON 12 HELD-OUT structured_json (${bareNs}) ===`);
+  const jsonTasks = TASKS.filter((t) => t.slice === "structured_json");
+  const sotaCache = new Map();
+  let bareJsonPassed = 0;
+  const bareJsonFailures = [];
+  for (const task of jsonTasks) {
+    const sota = await callSota(task.system, task.prompt, 1024);
+    sotaCache.set(task.id, sota);
+    const gw = await callLiveGatewayShadow(bareNs, task, sota, false);
+    if (gw.grade?.equivalent) bareJsonPassed++;
+    else bareJsonFailures.push({ id: task.id, reason: gw.grade?.reason, ossContent: gw.ossContent });
+    console.log(`  [bare ${task.id}] eq=${gw.grade?.equivalent} (${gw.grade?.reason}) | gwMs=${gw.ossMs}ms`);
+  }
+  console.log(`Phase 0 Bare held-out structured_json: ${bareJsonPassed}/${jsonTasks.length}`);
+
+  console.log(`\n=== PHASE 1: LIVE GATEWAY SHADOW-DIFF DISCOVERY ON DISJOINT TRAIN TASKS (${healedNs}) ===`);
+  const discoveryEvents = [];
+  for (const task of DISCOVERY_TASKS) {
+    const sota = await callSota(task.system, task.prompt, 1024);
+    const gw = await callLiveGatewayShadow(healedNs, task, sota, true);
+    discoveryEvents.push({
+      id: task.id,
+      initialEquivalent: Boolean(gw.grade?.equivalent),
+      initialReason: gw.grade?.reason || "",
+      autoHealed: gw.autoHealed || null,
+    });
+    console.log(`  [discovery ${task.id}] eq=${gw.grade?.equivalent} | autoHealed=${JSON.stringify(gw.autoHealed)}`);
+  }
+
+  console.log(`\n=== PHASE 2: FULL 48-TASK EVALUATION (DETERMINISTIC VIA LIVE ${GATEWAY_URL} · REASONING 2-JUDGE AUDIT) ===`);
   const results = [];
   let sliceCorrect = 0;
   const clsLatencies = [];
   let packBytes = 0;
   let structuredEscalations = 0;
-  const promotedLessons = [
-    distillShadowLesson("structured_json", ["json-07", "json-08"]),
-    distillShadowLesson("open_reasoning", ["reas-01..12"]),
-  ].filter(Boolean);
-  const lessonBySlice = Object.fromEntries(promotedLessons.map((l) => [l.slice, l]));
+  let heldOutMatchedLessonCount = 0;
+  let naiveReasoningPasses = 0;
+  let independentJudgePasses = 0;
+  let frontierJudgePasses = 0;
 
   let idx = 0;
   async function worker() {
     while (idx < TASKS.length) {
-      const task = TASKS[idx++];
+      const taskIndex = idx++;
+      const task = TASKS[taskIndex];
       const cls = classifyTrafficSlice(task.prompt);
       packBytes = cls.packBytes;
       clsLatencies.push(cls.latencyUs);
       if (cls.slice === task.slice) sliceCorrect++;
 
-      const plan = selectTierForSlice(cls.slice);
-      const lesson = lessonBySlice[cls.slice];
       const sotaMax = task.slice === "open_reasoning" ? 6144 : 1024;
-      const sota = await callSota(task.system, task.prompt, sotaMax);
-
-      const ossSystem =
-        task.slice === "open_reasoning"
-          ? task.system
-          : `${task.system} Match exact schema, field types, and concise formatting strictly.`;
-      const tailPrompt = lesson ? `[Sundog Verified Lesson]\n- ${lesson.title}: ${lesson.rule}\n\n${task.prompt}` : task.prompt;
-      let usedModel = plan.model;
-      let usedTier = plan.tier;
-      let oss = await callWorkersAi(
-        usedModel,
-        ossSystem,
-        tailPrompt,
-        plan.maxTokens,
-        usedTier === "reasoning",
-      );
-      let ossCostUsd =
-        usedTier === "reasoning" && oss.neurons > 0
-          ? (oss.neurons / 1000) * NEURON_USD_PER_1K
-          : estimateRequestCostUsd(oss.inTokens, oss.outTokens, usedTier);
-      let ossMs = oss.ms;
-
-      if (task.slice === "structured_json" && plan.escalateModel && needsStructuredCascade(oss.text, task.spec?.requiredKeys || [])) {
-        structuredEscalations++;
-        usedModel = plan.escalateModel;
-        usedTier = "reasoning";
-        const esc = await callWorkersAi(usedModel, ossSystem, tailPrompt, 512, true);
-        oss = esc;
-        ossMs += esc.ms;
-        ossCostUsd += estimateRequestCostUsd(esc.inTokens, esc.outTokens, "reasoning");
-      }
-
-      const taskIndex = idx - 1;
-      let blindJudge = null;
-      if (task.slice === "open_reasoning") {
-        blindJudge = await blindJudgePair(task.prompt, sota.text, oss.text, taskIndex);
-      }
-      const grade = gradeEquivalence(task.slice, sota.text, oss.text, {
-        ...(task.spec || {}),
-        ...(blindJudge ? { blindJudge } : {}),
-      });
+      const sota = sotaCache.get(task.id) || (await callSota(task.system, task.prompt, sotaMax));
       const sotaCostUsd = estimateRequestCostUsd(sota.inTokens, sota.outTokens, "sota");
 
-      results.push({
-        id: task.id,
-        slice: task.slice,
-        predictedSlice: cls.slice,
-        classifierUs: cls.latencyUs,
-        ossModel: usedModel,
-        ossTier: usedTier,
-        equivalent: grade.equivalent,
-        reason: grade.reason,
-        ...(blindJudge ? { blindJudge } : {}),
-        sotaMs: sota.ms,
-        ossMs,
-        sotaInTokens: sota.inTokens,
-        sotaOutTokens: sota.outTokens,
-        ossInTokens: oss.inTokens,
-        ossOutTokens: oss.outTokens,
-        sotaCostUsd,
-        ossCostUsd,
-      });
-      console.log(
-        `[${results.length}/${TASKS.length}] ${task.id} (${task.slice} -> ${usedModel.split("/").pop()}) eq=${grade.equivalent} (${grade.reason}) | SOTA=${sota.ms}ms OSS=${ossMs}ms`,
-      );
+      if (task.slice !== "open_reasoning") {
+        const gw = await callLiveGatewayShadow(healedNs, task, sota, false);
+        if (task.slice === "structured_json" && gw.escalated) structuredEscalations++;
+        if (task.slice === "structured_json" && (gw.matchedLessons || []).includes("argo-shadow-diff-structured-json")) {
+          heldOutMatchedLessonCount++;
+        }
+        const ossUsage = gw.ossUsage || {};
+        const ossInTokens = Number(ossUsage.prompt_tokens || sota.inTokens);
+        const ossOutTokens = Number(ossUsage.completion_tokens || Math.ceil(String(gw.ossContent || "").length / 4));
+        const ossCostUsd = estimateWorkersAiCostUsd({
+          inTokens: ossInTokens,
+          outTokens: ossOutTokens,
+          neurons: Number(ossUsage.neurons || 0),
+          tier: gw.ossTier || "fast",
+        });
+
+        results.push({
+          id: task.id,
+          slice: task.slice,
+          predictedSlice: cls.slice,
+          classifierUs: cls.latencyUs,
+          routedVia: "live-sundog-gw",
+          ossModel: gw.ossModel,
+          ossTier: gw.ossTier,
+          escalated: Boolean(gw.escalated),
+          matchedLessons: gw.matchedLessons || [],
+          equivalent: Boolean(gw.grade?.equivalent),
+          reason: gw.grade?.reason || "",
+          sotaMs: sota.ms,
+          ossMs: gw.ossMs,
+          sotaInTokens: sota.inTokens,
+          sotaOutTokens: sota.outTokens,
+          ossInTokens,
+          ossOutTokens,
+          sotaCostUsd,
+          ossCostUsd,
+        });
+        console.log(
+          `[${results.length}/${TASKS.length}] ${task.id} (${task.slice} via live-gw -> ${String(gw.ossModel).split("/").pop()}) eq=${gw.grade?.equivalent} lessons=${JSON.stringify(gw.matchedLessons || [])} | SOTA=${sota.ms}ms OSS=${gw.ossMs}ms`,
+        );
+      } else {
+        const plan = selectTierForSlice("open_reasoning");
+        const ossSystem = `${task.system} Finish cleanly within 1,300-1,600 words with zero truncation. Use crisp markdown headings, verify every hardware and protocol invariant and failure interleaving, and explicitly cover all requested trade-offs.`;
+        const oss = await callWorkersAi(plan.model, ossSystem, task.prompt, plan.maxTokens);
+        const ossCostUsd = estimateWorkersAiCostUsd({
+          inTokens: oss.inTokens,
+          outTokens: oss.outTokens,
+          neurons: oss.neurons,
+          tier: "reasoning",
+        });
+        const panel = await blindJudgePanel(task.prompt, sota.text, oss.text, taskIndex);
+        const grade = gradeEquivalence("open_reasoning", sota.text, oss.text, {
+          ...(task.spec || {}),
+          blindJudge: panel,
+        });
+        if (grade.deterministicOk) naiveReasoningPasses++;
+        if (panel.independent.ossEquivalentOrBetter) independentJudgePasses++;
+        if (panel.frontier.ossEquivalentOrBetter) frontierJudgePasses++;
+
+        results.push({
+          id: task.id,
+          slice: task.slice,
+          predictedSlice: cls.slice,
+          classifierUs: cls.latencyUs,
+          routedVia: "workers-ai-reasoning-tier",
+          ossModel: plan.model,
+          ossTier: "reasoning",
+          equivalent: grade.equivalent,
+          deterministicOk: grade.deterministicOk,
+          reason: grade.reason,
+          blindJudgePanel: panel,
+          sotaMs: sota.ms,
+          ossMs: oss.ms,
+          sotaInTokens: sota.inTokens,
+          sotaOutTokens: sota.outTokens,
+          ossInTokens: oss.inTokens,
+          ossOutTokens: oss.outTokens,
+          ossNeurons: oss.neurons,
+          sotaCostUsd,
+          ossCostUsd,
+        });
+        console.log(
+          `[${results.length}/${TASKS.length}] ${task.id} (open_reasoning -> ${plan.model.split("/").pop()}) eq=${grade.equivalent} det=${grade.deterministicOk} indep=${panel.independent.ossVerdict} frontier=${panel.frontier.ossVerdict} | SOTA=${sota.ms}ms OSS=${oss.ms}ms`,
+        );
+      }
     }
   }
 
-  await Promise.all(Array.from({ length: 6 }, () => worker()));
+  await Promise.all(Array.from({ length: 4 }, () => worker()));
 
   const bySlice = ARGO_SLICES.map((sl) => {
     const rows = results.filter((r) => r.slice === sl);
@@ -315,6 +434,8 @@ async function main() {
       matches: rows.filter((r) => r.equivalent).length,
       sotaMs: rows.reduce((s, r) => s + r.sotaMs, 0),
       ossMs: rows.reduce((s, r) => s + r.ossMs, 0),
+      sotaP50Ms: median(rows.map((r) => r.sotaMs)),
+      ossP50Ms: median(rows.map((r) => r.ossMs)),
       sotaCostUsd: rows.reduce((s, r) => s + r.sotaCostUsd, 0),
       ossCostUsd: rows.reduce((s, r) => s + r.ossCostUsd, 0),
     };
@@ -323,34 +444,39 @@ async function main() {
   const report = summarizeArgoReport(bySlice, {}, 1_000_000, 10, 90.0);
   clsLatencies.sort((a, b) => a - b);
   const p50Us = clsLatencies[Math.floor(clsLatencies.length / 2)] || 0;
+  const healedJsonPassed = results.filter((r) => r.slice === "structured_json" && r.equivalent).length;
 
   const receipt = {
     suite: "argo_shadow_cutover",
-    version: "0.91",
+    version: "0.92",
     generated_at: new Date().toISOString(),
+    gateway_endpoint: GATEWAY_URL,
     sota_primary: SOTA_MODEL,
     oss_tiers: OSS_MODELS,
-    hill_climb_baseline_09: {
-      switched_slices: 2,
-      structured_json_pct: 83.3,
-      open_reasoning_pct: 0.0,
-      bill_cut_pct: 39.9,
+    held_out_self_healing: {
+      live_gateway_verified: true,
+      bare_namespace: bareNs,
+      healed_namespace: healedNs,
+      disjoint_discovery_tasks: discoveryEvents,
+      held_out_total: jsonTasks.length,
+      bare_passed: bareJsonPassed,
+      bare_pct: Number(((bareJsonPassed / jsonTasks.length) * 100).toFixed(1)),
+      healed_passed: healedJsonPassed,
+      healed_pct: Number(((healedJsonPassed / jsonTasks.length) * 100).toFixed(1)),
+      held_out_lesson_hits: heldOutMatchedLessonCount,
+      bare_failures: bareJsonFailures,
     },
-    self_healed_lessons: promotedLessons,
     structured_cascade_escalations: structuredEscalations,
     open_reasoning_safety_audit: {
-      blind_judge_model: SOTA_MODEL,
+      independent_judge_model: INDEPENDENT_JUDGE_MODEL,
+      frontier_judge_model: SOTA_MODEL,
       position_balanced: true,
-      models_evaluated: [
-        "@cf/zai-org/glm-5.3",
-        "@cf/openai/gpt-oss-120b",
-        "@cf/google/gemma-4-26b-a4b-it",
-        "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-        "@cf/qwen/qwen3.8-27b",
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-      ],
-      finding:
-        "Naive keyword/length rubrics falsely scored OSS reasoning models 8/12; Sundog 0.91 blind A/B frontier judging caught real hardware/protocol inaccuracies across all 6 Workers AI OSS models and refused unsafe cutovers (KEEP_ON_SOTA).",
+      naive_deterministic_passes: naiveReasoningPasses,
+      independent_judge_wins_or_ties: independentJudgePasses,
+      frontier_judge_wins_or_ties: frontierJudgePasses,
+      consensus_passes: results.filter((r) => r.slice === "open_reasoning" && r.equivalent).length,
+      total: 12,
+      finding: `Naive deterministic keyword/length checks passed ${naiveReasoningPasses}/12 on ${OSS_MODELS.reasoning}, while the position-balanced 2-judge blind panel (${INDEPENDENT_JUDGE_MODEL} independent: ${independentJudgePasses}/12; ${SOTA_MODEL} frontier: ${frontierJudgePasses}/12) kept open_reasoning safely on KEEP_ON_SOTA.`,
     },
     edge_classifier: {
       pack_bytes: packBytes,
@@ -368,12 +494,18 @@ async function main() {
   const outPath = path.join(ROOT, "receipts/gateway/argo_shadow_cutover.json");
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(receipt, null, 2) + "\n");
-  console.log("\n=== ARGO 0.91 HILL-CLIMB SUMMARY ===");
-  console.log(JSON.stringify({
-    edge_classifier: receipt.edge_classifier,
-    structured_cascade_escalations: structuredEscalations,
-    argo_report: receipt.argo_report,
-  }, null, 2));
+  console.log("\n=== ARGO 0.92 LIVE GATEWAY SUMMARY ===");
+  console.log(
+    JSON.stringify(
+      {
+        held_out_self_healing: receipt.held_out_self_healing,
+        open_reasoning_safety_audit: receipt.open_reasoning_safety_audit,
+        argo_report: receipt.argo_report,
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 main().catch((err) => {

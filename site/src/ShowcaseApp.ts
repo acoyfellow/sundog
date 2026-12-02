@@ -711,7 +711,7 @@ const SiteHeader = ShowcaseDef.fragment((h, active: "home" | "lab" | "brand") =>
       h.a.attr("href", "/").class("flex items-center gap-2 shrink-0 hover:opacity-85 transition").children(
         h.img.attr("src", "/brand/sundog-mark-animated.svg").attr("alt", "Sundog mark").class("h-5 w-auto shrink-0"),
         h.span.class("font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]").children("SUNDOG"),
-        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children("v0.91")
+        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children("v0.92")
       ),
       h.nav.class("flex items-center gap-4 sm:gap-5 font-mono text-xs text-[#52585e] shrink-0").children(
         h.a
@@ -1240,20 +1240,20 @@ const ShowcaseAppBase = ShowcaseDef.make({
         h.section.attr("id", "argo-gateway").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
             h.div.children(
-              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.91 · Small Models Outside the Kernel"),
-              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Argo for AI Gateway: self-healing shadow cutover")
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.92 · Small Models Outside the Kernel"),
+              h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Argo for AI Gateway: live LessonDO self-healing")
             ),
-            h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("gemini-4-neon → tiered Workers AI")
+            h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("live sundog-gw · 2-judge blind panel")
           ),
           h.p.class("text-[15px] text-[#454b52] max-w-[66ch] leading-[1.6] mb-6").children(
-            "A 2.0 KB INT8 EdgeClassifier buckets live gateway traffic in 25 µs (48/48 = 100%, 0 GPUs). Shadow-diff LessonStore self-healing lifted structured_json from 10/12 → 12/12 (3/4 slices = 75% traffic switched at 100% exact parity, -99.8% bill on switched). A position-balanced blind A/B judge caught naive 11/12 keyword false-positives on open_reasoning across 6 OSS models and safely held it on SOTA."
+            "A 2.0 KB INT8 EdgeClassifier buckets traffic in microseconds (48/48 = 100%, 0 GPUs). Live sundog-gw LessonDO distilled a zero-leak structural rule from a disjoint failure (verify-before-promote replay) and lifted 12 unseen held-out structured_json tasks from 10/12 → 12/12 (3/4 slices = 75% traffic switched at 36/36 = 100% exact parity, -99.8% bill). A 2-judge blind panel (independent gpt-oss-120b 6/12 + frontier gemini-4-neon 2/12) held open_reasoning safely on SOTA."
           ),
           h.div.class("grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#cfd2c9] p-px mb-6").children(
             [
-              { num: "3 / 4", label: "Slices READY_TO_SWITCH", sub: "75% traffic · 36/36 exact" },
-              { num: "100%", label: "Switched equivalence", sub: "structured_json 83% → 100%" },
-              { num: "-99.8%", label: "Bill on switched slices", sub: "$1,303.57 → $2.70 / 750k" },
-              { num: "0", label: "Unsafe cutovers", sub: "Blind A/B caught 11/12 naive" }
+              { num: "3 / 4", label: "Slices READY_TO_SWITCH", sub: "75% traffic · 36/36 live gw" },
+              { num: "10→12", label: "Held-out JSON lift", sub: "83.3% bare → 100% LessonDO" },
+              { num: "-99.8%", label: "Bill on switched slices", sub: "$1,332.12 → $2.70 / 750k" },
+              { num: "6 / 12", label: "Indep. blind judge", sub: "gpt-oss-120b · KEEP_ON_SOTA" }
             ].map((k) =>
               h.div.key(k.label).class("bg-[#f6f6f2] p-3.5 sm:p-4").children(
                 h.div.class("font-mono text-xl sm:text-2xl font-semibold text-[#171a1c]").children(k.num),
@@ -1264,10 +1264,10 @@ const ShowcaseAppBase = ShowcaseDef.make({
           ),
           h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] divide-y divide-[#dde0d8]").children(
             [
-              { slice: "classification", tier: "granite-4.0-h-micro", eq: "12/12 (100%)", speed: "4,193 ms → 1,048 ms (4.0×)", cost: "$322.08 → $0.38/mo", verdict: "READY_TO_SWITCH", ready: true },
-              { slice: "structured_json", tier: "granite-3B + LessonStore", eq: "10/12 → 12/12 (100%)", speed: "3.5–24s → 1,677 ms", cost: "$601.59 → $1.35/mo", verdict: "READY_TO_SWITCH", ready: true },
-              { slice: "tool_call", tier: "granite-4.0-h-micro", eq: "12/12 (100%)", speed: "3,836 ms → 1,273 ms (3.0×)", cost: "$379.90 → $0.97/mo", verdict: "READY_TO_SWITCH", ready: true },
-              { slice: "open_reasoning", tier: "glm-5.3 (6 OSS audited)", eq: "1/12 blind A/B (11/12 naive)", speed: "49.0s → held on SOTA", cost: "$11,046 → held on SOTA", verdict: "KEEP_ON_SOTA", ready: false }
+              { slice: "classification", tier: "live sundog-gw · granite-3B", eq: "12/12 (100%)", speed: "3,466 ms → 1,016 ms p50 (3.4×)", cost: "$297.92 → $0.38/mo", verdict: "READY_TO_SWITCH", ready: true },
+              { slice: "structured_json", tier: "live LessonDO self-healed", eq: "10/12 bare → 12/12 (100%)", speed: "4,672 ms → 1,507 ms p50 (3.1×)", cost: "$624.30 → $1.35/mo", verdict: "READY_TO_SWITCH", ready: true },
+              { slice: "tool_call", tier: "live sundog-gw · granite-3B", eq: "12/12 (100%)", speed: "4,223 ms → 1,332 ms p50 (3.2×)", cost: "$409.90 → $0.97/mo", verdict: "READY_TO_SWITCH", ready: true },
+              { slice: "open_reasoning", tier: "glm-5.3 · 2-judge blind panel", eq: "6/12 indep · 2/12 frontier (1/12 cons.)", speed: "52.0s → 32.4s p50 (held SOTA)", cost: "$10,991 → held on SOTA", verdict: "KEEP_ON_SOTA", ready: false }
             ].map((row) =>
               h.div.key(row.slice).class("px-4 py-3.5", row.ready ? "bg-[#f8efe7] border-l-2 border-l-[#f38020]" : "bg-[#f6f6f2]").children(
                 h.div.class("flex flex-wrap items-center justify-between gap-2").children(
@@ -1286,7 +1286,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
                 ),
                 h.div.class("mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-[#52585e]").children(
                   h.span.children(`Equiv: ${row.eq}`),
-                  h.span.children(`Latency: ${row.speed}`),
+                  h.span.children(`p50: ${row.speed}`),
                   h.span.children(`250k req/mo: ${row.cost}`)
                 )
               )
@@ -1296,10 +1296,11 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
         h.section.attr("id", "releases").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
           h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("Release History"),
-          h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c] mb-5").children("Sundog 0.1 → 0.91"),
+          h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c] mb-5").children("Sundog 0.1 → 0.92"),
           h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] divide-y divide-[#dde0d8]").children(
             [
-              { ver: "v0.91", tag: "Latest", note: "Argo for AI Gateway self-healing & blind frontier judge: shadow-diff LessonStore lifted structured_json 10/12 → 12/12 (3/4 slices = 75% traffic switched at 100% bit-for-bit parity, -99.8% bill on switched); fixed gemini-4-neon 6,144-token budget; 6-model Workers AI reasoning audit proved blind A/B catches naive 11/12 keyword false-positives on glm-5.3 (1/12 blind win/tie → KEEP_ON_SOTA)." },
+              { ver: "v0.92", tag: "Latest", note: "True live sundog-gw LessonDO self-healing with zero test-word leaks (disjoint discovery lifted held-out structured_json 10/12 bare → 12/12 healed, 3/4 slices switched at 36/36 = 100% eq & -99.8% bill, 3.1×–3.4× faster p50), Worker-benchmark parity (glm-5.3 reasoning_effort, neuron billing, fail-closed open_reasoning, 4/4 Worker tests), independent 2-judge blind panel (gpt-oss-120b 6/12 + gemini-4-neon 2/12 → KEEP_ON_SOTA), and non-mutating warden --check." },
+              { ver: "v0.91", tag: "Argo Tiered", note: "Fixed gemini-4-neon 6,144-token budget, audited 6 Workers AI OSS reasoning models, and introduced blind A/B frontier safety judging on open_reasoning." },
               { ver: "v0.9", tag: "Argo + Hybrid", note: "Initial Argo for AI Gateway (2.0 KB router + live gemini-4-neon shadow cutover), HandwiredHybridGuard (45 branchless cells, 91.4% Mutant Court), First-Divergence Replay Grounding (8/10 git tasks), Workers Micro 80 live WAI eval, 40/40 receipts." },
               { ver: "v0.8", tag: "Primitives", note: "7 drop-in zero-dependency primitives (EdgeClassifier, SequenceGuard, EdgeModelDO, LessonStore, PatchLoop, CascadeRouter, SundogGateway), 5/5 Workers AI cores lifted (+22.5 to +67.5 pts), cross-model transfer (0/5 → 3/5), 7/10 brownfield git-time-machine." },
               { ver: "v0.7", tag: "100% Blind", note: "18/18 (100%) official Docker blind cf-build-bench on a single 19 MB local LoRA ($0/task), 36/40 cf-field-bench, live workerd TriageDO (60.5 KB, -90% cloud LLM), Workers AI PEFT export, PASS_ZERO_LEAK auditor." },
@@ -1307,10 +1308,10 @@ const ShowcaseAppBase = ShowcaseDef.make({
               { ver: "v0.5", tag: "Runtime", note: "11/12 live cf CLI (0% hallucinations, 0 leftovers), 71/80 (88.8%) Workers Micro Turn-2, and 16.6 KB INT8 in-Durable-Object self-training Warden." },
               { ver: "v0.1–0.4", tag: "Adapters", note: "Dense-keys MoE LoRAs (19 MB Qwen3.5-35B, 28 MB Gemma-4-26B), LoRA soups, 99/100 Forge MCP schema accuracy, and 4B compact baseline." }
             ].map((r) =>
-              h.div.key(r.ver).class("px-4 py-3.5", r.ver === "v0.91" ? "bg-[#f8efe7] border-l-2 border-l-[#f38020]" : "bg-[#f6f6f2]").children(
+              h.div.key(r.ver).class("px-4 py-3.5", r.ver === "v0.92" ? "bg-[#f8efe7] border-l-2 border-l-[#f38020]" : "bg-[#f6f6f2]").children(
                 h.div.class("flex flex-wrap items-center gap-2 mb-1").children(
                   h.span.class("font-mono text-xs font-semibold text-[#171a1c]").children(r.ver),
-                  h.span.class("font-mono text-[10px] px-1.5 py-0.5 border", r.ver === "v0.91" ? TIER_TAG.ours : TIER_TAG.local_base).children(r.tag)
+                  h.span.class("font-mono text-[10px] px-1.5 py-0.5 border", r.ver === "v0.92" ? TIER_TAG.ours : TIER_TAG.local_base).children(r.tag)
                 ),
                 h.p.class("text-xs text-[#454b52] leading-relaxed").children(r.note)
               )
@@ -1826,8 +1827,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
                   h.dd.class("text-xs text-[#52585e] mt-0.5").children("Local runtime with preflight guards (11/12 live cf CLI, 0% hallucination) plus self-training INT8 Warden inside workerd.")
                 ),
                 h.div.children(
-                  h.dt.class("font-medium text-[#171a1c]").children("Sundog 0.8–0.91 · Outer Ring, Hybrid Guard & Argo Gateway"),
-                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("7 drop-in primitives, 45-cell branchless HandwiredHybridGuard, 8/10 git replay grounding, and Argo for AI Gateway (3/4 slices switched at 100% exact parity, -99.8% bill on switched, blind A/B judge protecting open_reasoning).")
+                  h.dt.class("font-medium text-[#171a1c]").children("Sundog 0.8–0.92 · Outer Ring, Hybrid Guard & Live Argo Gateway"),
+                  h.dd.class("text-xs text-[#52585e] mt-0.5").children("7 drop-in primitives, 45-cell branchless HandwiredHybridGuard, 8/10 git replay grounding, and Argo for AI Gateway (live LessonDO self-healing 10/12 → 12/12 on unseen held-out JSON, 3/4 slices switched at -99.8% bill, 2-judge blind panel protecting open_reasoning).")
                 )
               )
             )

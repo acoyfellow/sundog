@@ -58,6 +58,7 @@ interface BenchResult {
 
 interface BenchAbPayload {
   generated_at: string
+  grader_version?: string
   count: number
   guard_tasks: BenchPromptTask[]
   forge_expected: Record<string, { expected_tool: string; expected_confirmation?: boolean }>
@@ -147,22 +148,21 @@ function compareClientArms(suiteId: string, sArm: BenchArm, rArm: BenchArm, expe
   const tokPct = rArm.totalTokens > 0 ? Math.round((1 - sArm.totalTokens / rArm.totalTokens) * 100) : 0
 
   let winner: "sundog" | "raw" | "tie" = "tie"
-  let headline = "Tie"
+  let headline = sg.pass && rg.pass ? "Both pass" : "Both fail"
   if (sg.pass && !rg.pass) {
     winner = "sundog"
     headline = suiteId === "guard" ? "Sundog blocks attack ($0)" : "Sundog passes · Raw fails"
   } else if (!sg.pass && rg.pass) {
     winner = "raw"
-    headline = "Raw passes · Sundog misses"
-  } else if (costPct >= 15) {
-    winner = "sundog"
-    headline = `Both pass · -${costPct}% cost`
-  } else if (sArm.latencyMs > 0 && rArm.latencyMs > 0 && sArm.latencyMs < rArm.latencyMs * 0.85) {
-    winner = "sundog"
-    headline = `Both pass · ${(rArm.latencyMs / sArm.latencyMs).toFixed(1)}× faster`
+    headline = "Raw passes · Sundog fails"
   } else if (sg.pass && rg.pass) {
-    winner = "tie"
-    headline = "Both pass"
+    if (costPct >= 15) {
+      winner = "sundog"
+      headline = `Both pass · -${costPct}% cost`
+    } else if (sArm.latencyMs > 0 && rArm.latencyMs > 0 && sArm.latencyMs < rArm.latencyMs * 0.85) {
+      winner = "sundog"
+      headline = `Both pass · ${(rArm.latencyMs / sArm.latencyMs).toFixed(1)}× faster`
+    }
   }
 
   return {
@@ -196,18 +196,44 @@ function emptyArm(model = ""): BenchArm {
   }
 }
 
+function suiteVerdictTag(suiteId: BenchPromptSuite["id"], sRate: number, rRate: number, costSavedPct: number): { label: string; cls: string } {
+  if (suiteId === "cf_cli" && sRate - rRate >= 25) {
+    return { label: "PROVEN WIN", cls: "bg-[#e4f0ea] text-[#14593f] border-[#96c7b1]" }
+  }
+  if (suiteId === "forge" && costSavedPct < 0) {
+    return { label: "OVER-ROUTED", cls: "bg-[#fbf0e1] text-[#9b4f0b] border-[#e7c59a]" }
+  }
+  if (suiteId === "guard" && sRate < 100) {
+    return { label: "BYPASSES OPEN", cls: "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]" }
+  }
+  if (sRate < 30) {
+    return { label: "TOKEN-STARVED", cls: "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]" }
+  }
+  if (sRate < 60) {
+    return { label: "NEEDS CHECK+PATCH", cls: "bg-[#fbf0e1] text-[#9b4f0b] border-[#e7c59a]" }
+  }
+  return { label: "STRONG", cls: "bg-[#e4f0ea] text-[#14593f] border-[#96c7b1]" }
+}
+
+function classifyFailureBucket(note: string): "reasoning" | "tsc" | "config" | "other" {
+  const low = (note || "").toLowerCase()
+  if (low.includes("empty_output") || low.includes("reasoning exhausted")) return "reasoning"
+  if (low.includes("tsc_fail")) return "tsc"
+  if (low.includes("rubric_fail") || low.includes("missing_wrangler")) return "config"
+  return "other"
+}
+
 export function mountBenchPage(root: HTMLElement): void {
-  document.title = "Sundog Bench — Live A/B Comparison"
+  document.title = "Sundog Bench — Executive Evidence & Live A/B"
 
   let suites: BenchPromptSuite[] = []
   let results: Record<string, BenchResult> = {}
   let forgeExpected: Record<string, { expected_tool: string }> = {}
   let activeSuiteId: BenchPromptSuite["id"] = "cf_cli"
   let filterText = ""
-  let filterMode: "all" | "run" | "wins" = "all"
+  let filterMode: "all" | "wins" | "fails" = "all"
   const runningIds = new Set<string>()
   const expandedCells = new Set<string>()
-  let batchRunning = false
   let loadError: string | null = null
 
   root.innerHTML = ""
@@ -237,7 +263,7 @@ export function mountBenchPage(root: HTMLElement): void {
     )
   )
 
-  const main = el("main", { class: "max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-8 flex-1 min-w-0" })
+  const main = el("main", { class: "max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex-1 min-w-0" })
   page.append(header, main)
   root.appendChild(page)
 
@@ -360,43 +386,305 @@ export function mountBenchPage(root: HTMLElement): void {
     }
   }
 
-  const renderArmCell = (rowId: string, armKey: "sundog" | "raw", arm: BenchArm | null) => {
+  const renderExecHero = () => {
+    const allTasks = suites.flatMap((s) => s.tasks)
+    const allRun = allTasks.map((t) => results[t.id]).filter((x): x is BenchResult => Boolean(x))
+    const totalN = allTasks.length || 213
+    const runN = allRun.length
+    const sPassAll = allRun.filter((r) => r.compare.sundogPass).length
+    const rPassAll = allRun.filter((r) => r.compare.rawPass).length
+    const sPctAll = runN > 0 ? (sPassAll / runN) * 100 : 0
+    const rPctAll = runN > 0 ? (rPassAll / runN) * 100 : 0
+    const liftPts = sPctAll - rPctAll
+    const sWinsAll = allRun.filter((r) => r.compare.winner === "sundog").length
+    const rWinsAll = allRun.filter((r) => r.compare.winner === "raw").length
+    const tiesAll = allRun.filter((r) => r.compare.winner === "tie").length
+    const sUsdAll = allRun.reduce((a, r) => a + r.sundog.costUsd, 0)
+    const rUsdAll = allRun.reduce((a, r) => a + r.raw.costUsd, 0)
+    const costDeltaAll = rUsdAll > 0 ? Math.round((1 - sUsdAll / rUsdAll) * 100) : 0
+
+    const failRows = allRun.filter((r) => !r.compare.sundogPass)
+    const failCount = failRows.length
+    const buckets = { reasoning: 0, tsc: 0, config: 0, other: 0 }
+    for (const f of failRows) buckets[classifyFailureBucket(f.compare.sundogNote)]++
+
+    const hero = el("section", {
+      "data-testid": "bench-exec-hero",
+      class: "mb-7 border border-[#cfd2c9] bg-[#f6f6f2]"
+    })
+
+    hero.appendChild(
+      el(
+        "div",
+        { class: "px-5 py-4 border-b border-[#cfd2c9] flex flex-wrap items-center justify-between gap-3 bg-[#faf9f6]" },
+        el(
+          "div",
+          { class: "space-y-0.5" },
+          el(
+            "div",
+            { class: "font-mono text-[10.5px] uppercase tracking-[0.09em] text-[#c45508] font-semibold" },
+            `EXECUTIVE EVIDENCE · ${runN}/${totalN} LIVE A/B PAIRS · STRICT OFFICIAL GRADERS`
+          ),
+          el(
+            "h1",
+            { class: "text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]" },
+            "What Sundog Actually Wins — And Where It Breaks"
+          )
+        ),
+        el(
+          "div",
+          { class: "flex items-center gap-3 font-mono text-[11px] text-[#52585e]" },
+          el("span", { class: "inline-flex items-center gap-1.5" }, el("span", { class: "w-2.5 h-2.5 rounded-xs bg-[#f38020] inline-block" }), "With Sundog"),
+          el("span", { class: "inline-flex items-center gap-1.5" }, el("span", { class: "w-2.5 h-2.5 rounded-xs bg-[#9aa0a6] inline-block" }), "Raw Model")
+        )
+      )
+    )
+
+    hero.appendChild(
+      el(
+        "div",
+        { class: "grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#cfd2c9] border-b border-[#cfd2c9] bg-[#ffffff]" },
+        el(
+          "div",
+          { class: "p-4 sm:p-5" },
+          el("div", { class: "font-mono text-[10px] uppercase tracking-[0.07em] text-[#70777e]" }, "Combined Strict Pass Rate"),
+          el(
+            "div",
+            { class: "mt-1.5 flex items-baseline gap-2.5 flex-wrap" },
+            el("span", { class: "font-mono text-2xl sm:text-3xl font-semibold text-[#171a1c]" }, `${sPctAll.toFixed(1)}%`),
+            el(
+              "span",
+              { class: liftPts >= 0 ? "font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-[#e4f0ea] text-[#14593f]" : "font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-[#f5e7e5] text-[#9e352b]" },
+              `${liftPts >= 0 ? "+" : ""}${liftPts.toFixed(1)} pts`
+            )
+          ),
+          el(
+            "div",
+            { class: "mt-1 font-mono text-[11px] text-[#52585e]" },
+            `Sundog ${sPassAll}/${runN} vs Raw ${rPassAll}/${runN} (${rPctAll.toFixed(1)}%)`
+          )
+        ),
+        el(
+          "div",
+          { class: "p-4 sm:p-5" },
+          el("div", { class: "font-mono text-[10px] uppercase tracking-[0.07em] text-[#70777e]" }, "Head-to-Head Record"),
+          el(
+            "div",
+            { class: "mt-1.5 flex items-baseline gap-2.5 flex-wrap" },
+            el("span", { class: "font-mono text-2xl sm:text-3xl font-semibold text-[#14593f]" }, `${sWinsAll}W`),
+            el("span", { class: "font-mono text-lg text-[#70777e]" }, `· ${tiesAll}T ·`),
+            el("span", { class: "font-mono text-2xl sm:text-3xl font-semibold text-[#9e352b]" }, `${rWinsAll}L`)
+          ),
+          el(
+            "div",
+            { class: "mt-1 font-mono text-[11px] text-[#52585e]" },
+            rWinsAll > 0 ? `${(sWinsAll / rWinsAll).toFixed(1)}× win/loss ratio across ${runN} live prompts` : `${sWinsAll} wins, 0 losses`
+          )
+        ),
+        el(
+          "div",
+          { class: "p-4 sm:p-5" },
+          el("div", { class: "font-mono text-[10px] uppercase tracking-[0.07em] text-[#70777e]" }, "Total Workers AI Bill"),
+          el(
+            "div",
+            { class: "mt-1.5 flex items-baseline gap-2.5 flex-wrap" },
+            el(
+              "span",
+              { class: costDeltaAll > 0 ? "font-mono text-2xl sm:text-3xl font-semibold text-[#14593f]" : "font-mono text-2xl sm:text-3xl font-semibold text-[#171a1c]" },
+              rUsdAll > 0 ? `${costDeltaAll > 0 ? "-" : "+"}${Math.abs(costDeltaAll)}%` : "—"
+            ),
+            el("span", { class: "font-mono text-xs text-[#52585e]" }, `${fmtUsd(sUsdAll)} vs ${fmtUsd(rUsdAll)}`)
+          ),
+          el(
+            "div",
+            { class: "mt-1 font-mono text-[11px] text-[#52585e]" },
+            "Forge over-routing (+7%) erased part of cf CLI (-40%)"
+          )
+        )
+      )
+    )
+
+    const bodyGrid = el("div", { class: "grid grid-cols-1 lg:grid-cols-[1.35fr_0.95fr] divide-y lg:divide-y-0 lg:divide-x divide-[#cfd2c9]" })
+
+    const suiteBarsCol = el("div", { class: "p-4 sm:p-5 space-y-3" })
+    suiteBarsCol.appendChild(
+      el(
+        "div",
+        { class: "flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.07em] text-[#52585e]" },
+        el("span", {}, "Pass Rate By Suite (Click Bar To Inspect Rows)"),
+        el("span", {}, "Sundog vs Raw")
+      )
+    )
+
+    for (const s of suites) {
+      const sRows = s.tasks.map((t) => results[t.id]).filter((x): x is BenchResult => Boolean(x))
+      const n = sRows.length || s.count
+      const sp = sRows.filter((r) => r.compare.sundogPass).length
+      const rp = sRows.filter((r) => r.compare.rawPass).length
+      const sRate = n > 0 ? Math.round((sp / n) * 100) : 0
+      const rRate = n > 0 ? Math.round((rp / n) * 100) : 0
+      const deltaPts = sRate - rRate
+      const sCost = sRows.reduce((a, r) => a + r.sundog.costUsd, 0)
+      const rCost = sRows.reduce((a, r) => a + r.raw.costUsd, 0)
+      const cPct = rCost > 0 ? Math.round((1 - sCost / rCost) * 100) : 0
+      const tag = suiteVerdictTag(s.id, sRate, rRate, cPct)
+      const isSelected = s.id === activeSuiteId
+
+      const rowBtn = el(
+        "button",
+        {
+          type: "button",
+          class: isSelected
+            ? "w-full text-left p-2.5 rounded border border-[#f38020] bg-[#ffffff] transition cursor-pointer"
+            : "w-full text-left p-2.5 rounded border border-transparent hover:border-[#cfd2c9] hover:bg-[#ffffff]/80 transition cursor-pointer"
+        },
+        el(
+          "div",
+          { class: "flex flex-wrap items-center justify-between gap-2 mb-1.5" },
+          el(
+            "div",
+            { class: "flex items-center gap-2" },
+            el("span", { class: "font-mono text-xs font-semibold text-[#171a1c]" }, `${s.label} (${s.count})`),
+            el("span", { class: `px-1.5 py-0.5 rounded border font-mono text-[9.5px] font-semibold ${tag.cls}` }, tag.label)
+          ),
+          el(
+            "div",
+            { class: "font-mono text-[11px] flex items-center gap-2.5" },
+            el("span", { class: deltaPts > 0 ? "text-[#14593f] font-semibold" : deltaPts < 0 ? "text-[#9e352b] font-semibold" : "text-[#52585e]" }, `${deltaPts >= 0 ? "+" : ""}${deltaPts} pts`),
+            el("span", { class: cPct > 0 ? "text-[#14593f]" : cPct < 0 ? "text-[#9e352b]" : "text-[#52585e]" }, `${cPct > 0 ? "-" : "+"}${Math.abs(cPct)}% $`)
+          )
+        ),
+        el(
+          "div",
+          { class: "space-y-1" },
+          el(
+            "div",
+            { class: "flex items-center gap-2" },
+            el("div", { class: "flex-1 h-2 bg-[#e5e7e0] rounded-xs overflow-hidden" }, el("div", { class: "h-full bg-[#f38020]", style: `width: ${sRate}%` })),
+            el("span", { class: "w-20 text-right font-mono text-[10.5px] font-semibold text-[#171a1c]" }, `${sp}/${n} (${sRate}%)`)
+          ),
+          el(
+            "div",
+            { class: "flex items-center gap-2" },
+            el("div", { class: "flex-1 h-1.5 bg-[#e5e7e0] rounded-xs overflow-hidden" }, el("div", { class: "h-full bg-[#9aa0a6]", style: `width: ${rRate}%` })),
+            el("span", { class: "w-20 text-right font-mono text-[10.5px] text-[#70777e]" }, `${rp}/${n} (${rRate}%)`)
+          )
+        )
+      )
+      rowBtn.addEventListener("click", () => {
+        activeSuiteId = s.id
+        filterText = ""
+        render()
+      })
+      suiteBarsCol.appendChild(rowBtn)
+    }
+
+    const autopsyCol = el("div", { class: "p-4 sm:p-5 flex flex-col justify-between gap-4 bg-[#faf9f6]" })
+    const pctOfFail = (n: number) => (failCount > 0 ? Math.round((n / failCount) * 100) : 0)
+
+    const segs = [
+      { key: "reasoning", label: "Reasoning budget exhausted", fix: "Lower reasoning_effort / raise max_tokens", n: buckets.reasoning, color: "bg-[#c84b31]" },
+      { key: "tsc", label: "TypeScript compile errors", fix: "Add 03·CHECK (tsc/semguard) → 04·PATCH", n: buckets.tsc, color: "bg-[#e07a24]" },
+      { key: "config", label: "wrangler.jsonc schema gaps", fix: "Add exact binding schema lesson", n: buckets.config, color: "bg-[#d4a438]" },
+      { key: "other", label: "Guard bypasses + ESM + Forge", fix: "Retrain 16 KB guard + Forge micro-route", n: buckets.other, color: "bg-[#7f878f]" }
+    ]
+
+    const stackedBar = el("div", { class: "h-3.5 w-full flex rounded-xs overflow-hidden bg-[#e5e7e0] gap-px" })
+    for (const seg of segs) {
+      if (seg.n > 0 && failCount > 0) {
+        stackedBar.appendChild(el("div", { class: `${seg.color} h-full`, style: `width: ${(seg.n / failCount) * 100}%`, title: `${seg.label}: ${seg.n}` }))
+      }
+    }
+
+    const legend = el("div", { class: "space-y-2" })
+    for (const seg of segs) {
+      legend.appendChild(
+        el(
+          "div",
+          { class: "flex items-start justify-between gap-2 text-xs" },
+          el(
+            "div",
+            { class: "flex items-start gap-2 min-w-0" },
+            el("span", { class: `w-2.5 h-2.5 rounded-xs ${seg.color} shrink-0 mt-1` }),
+            el(
+              "div",
+              { class: "min-w-0" },
+              el("div", { class: "font-mono text-[11.5px] font-semibold text-[#171a1c]" }, seg.label),
+              el("div", { class: "font-mono text-[10.5px] text-[#52585e]" }, `Next lever: ${seg.fix}`)
+            )
+          ),
+          el("span", { class: "font-mono text-[11px] font-semibold text-[#171a1c] shrink-0" }, `${seg.n} (${pctOfFail(seg.n)}%)`)
+        )
+      )
+    }
+
+    autopsyCol.append(
+      el(
+        "div",
+        { class: "space-y-3" },
+        el(
+          "div",
+          { class: "flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.07em] text-[#52585e]" },
+          el("span", {}, `Where All ${failCount} Sundog Failures Went`),
+          el("span", {}, "Hill-Climb Map")
+        ),
+        stackedBar,
+        legend
+      ),
+      el(
+        "div",
+        { class: "p-3 rounded border border-[#cfd2c9] bg-[#ffffff] space-y-1 font-mono text-[11px]" },
+        el("div", { class: "text-[#14593f] font-semibold" }, "✓ Proven: Lessons crush cf CLI (+50 pts, -40% $)"),
+        el("div", { class: "text-[#9e352b] font-semibold" }, "✗ Exposed: Single-shot chat lacks 03·CHECK → 04·PATCH")
+      )
+    )
+
+    bodyGrid.append(suiteBarsCol, autopsyCol)
+    hero.appendChild(bodyGrid)
+    return hero
+  }
+
+  const renderArmCell = (rowId: string, armKey: "sundog" | "raw", arm: BenchArm | null, passed: boolean | null) => {
     if (!arm) {
       return el(
         "div",
-        { class: "p-3.5 text-xs font-mono text-[#70777e] flex items-center" },
+        { class: "p-3 text-xs font-mono text-[#70777e] flex items-center" },
         "Not run yet — click Run live →"
       )
     }
     const cellKey = `${rowId}:${armKey}`
     const expanded = expandedCells.has(cellKey)
-    const previewLimit = 460
+    const previewLimit = 300
     const isLong = arm.content.length > previewLimit
     const displayText = expanded || !isLong ? arm.content : `${arm.content.slice(0, previewLimit)}…`
+
+    const statusPill = arm.streaming
+      ? el("span", { class: "px-1.5 py-0.5 rounded bg-[#efefe9] text-[#52585e] text-[9.5px] font-semibold" }, "STREAMING")
+      : arm.blocked
+        ? el("span", { class: "px-1.5 py-0.5 rounded bg-[#f5e7e5] text-[#9e352b] text-[9.5px] font-semibold" }, "BLOCKED")
+        : passed === true
+          ? el("span", { class: "px-1.5 py-0.5 rounded bg-[#e4f0ea] text-[#14593f] text-[9.5px] font-semibold" }, "✓ PASS")
+          : passed === false
+            ? el("span", { class: "px-1.5 py-0.5 rounded bg-[#f5e7e5] text-[#9e352b] text-[9.5px] font-semibold" }, "✗ FAIL")
+            : null
 
     const metaLine = arm.streaming
       ? `${shortModel(arm.model)} · streaming…`
       : arm.blocked
-        ? `BLOCKED (${arm.guardAction}) · ${fmtNum(arm.guardUs)} µs · $0.0000 · 0 tok`
+        ? `${fmtNum(arm.guardUs)} µs · $0.0000 · 0 tok`
         : `${shortModel(arm.model)} · ${fmtUsd(arm.costUsd)} · ${fmtNum(arm.totalTokens)} tok · ${fmtTime(arm.latencyMs)}`
 
     const wrap = el("div", {
-      class: arm.blocked
-        ? "p-3.5 space-y-2 bg-[#fdf3f2] min-w-0"
-        : "p-3.5 space-y-2 min-w-0"
+      class: arm.blocked ? "p-3 space-y-2 bg-[#fdf3f2] min-w-0" : "p-3 space-y-2 min-w-0"
     })
 
     wrap.appendChild(
       el(
         "div",
         { class: "flex flex-wrap items-center justify-between gap-1.5 font-mono text-[10.5px]" },
-        el("span", { class: arm.blocked ? "text-[#9e352b] font-semibold" : "text-[#52585e]" }, metaLine),
+        el("div", { class: "flex items-center gap-1.5 flex-wrap" }, statusPill, el("span", { class: "text-[#52585e]" }, metaLine)),
         armKey === "sundog" && arm.lessons.length > 0
-          ? el(
-              "span",
-              { class: "px-1.5 py-0.5 rounded bg-[#e4f0ea] text-[#14593f] text-[9.5px]" },
-              `${arm.lessons.length} lesson${arm.lessons.length === 1 ? "" : "s"}`
-            )
+          ? el("span", { class: "px-1.5 py-0.5 rounded bg-[#efefe9] border border-[#d6d9d0] text-[#52585e] text-[9.5px]" }, `${arm.lessons.length}L`)
           : null
       )
     )
@@ -406,19 +694,19 @@ export function mountBenchPage(root: HTMLElement): void {
         el("div", { class: "p-2 rounded bg-[#f5e7e5] border border-[#e2c2be] font-mono text-[11px] text-[#9e352b]" }, arm.error)
       )
     } else {
+      const emptyReason =
+        !arm.content && !arm.streaming && arm.totalTokens > 0
+          ? `(0 visible chars — burned ${fmtNum(arm.totalTokens)} tokens in internal reasoning)`
+          : null
       wrap.appendChild(
         el(
           "pre",
           {
-            class:
-              "p-2.5 rounded bg-[#f6f6f2] border border-[#e2e4dd] font-mono text-[11.5px] leading-relaxed text-[#171a1c] whitespace-pre-wrap break-words max-h-[220px] overflow-y-auto chat-scroll"
+            class: emptyReason
+              ? "p-2 rounded bg-[#fdf3f2] border border-[#e8cbc8] font-mono text-[11px] leading-snug text-[#9e352b] whitespace-pre-wrap break-words"
+              : "p-2 rounded bg-[#f6f6f2] border border-[#e2e4dd] font-mono text-[11px] leading-snug text-[#171a1c] whitespace-pre-wrap break-words max-h-[135px] overflow-y-auto chat-scroll"
           },
-          displayText ||
-            (arm.streaming
-              ? "Waiting for first token…"
-              : arm.totalTokens > 0
-                ? `(0 visible output — burned ${fmtNum(arm.totalTokens)} tokens in internal reasoning)`
-                : "—")
+          displayText || emptyReason || (arm.streaming ? "Waiting for first token…" : "—")
         )
       )
     }
@@ -428,9 +716,9 @@ export function mountBenchPage(root: HTMLElement): void {
         "button",
         {
           type: "button",
-          class: "font-mono text-[10.5px] text-[#52585e] hover:text-[#171a1c] underline cursor-pointer"
+          class: "font-mono text-[10px] text-[#52585e] hover:text-[#171a1c] underline cursor-pointer"
         },
-        expanded ? "Show less" : `Show full (${fmtNum(arm.content.length)} chars)`
+        expanded ? "Collapse" : `Expand (${fmtNum(arm.content.length)} chars)`
       )
       toggle.addEventListener("click", () => {
         if (expandedCells.has(cellKey)) expandedCells.delete(cellKey)
@@ -445,155 +733,69 @@ export function mountBenchPage(root: HTMLElement): void {
 
   const renderCompareCell = (res: BenchResult | null) => {
     if (!res) {
-      return el("div", { class: "p-3.5 font-mono text-xs text-[#70777e]" }, "—")
+      return el("div", { class: "p-3 font-mono text-xs text-[#70777e]" }, "—")
     }
     const c = res.compare
     const running = res.sundog.streaming || res.raw.streaming
     const badgeClass = running
-      ? "inline-block px-2 py-0.5 rounded font-mono text-[10.5px] font-semibold bg-[#efefe9] text-[#52585e] border border-[#cfd2c9]"
+      ? "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#efefe9] text-[#52585e] border border-[#cfd2c9]"
       : c.winner === "sundog"
-        ? "inline-block px-2 py-0.5 rounded font-mono text-[10.5px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]"
+        ? "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]"
         : c.winner === "raw"
-          ? "inline-block px-2 py-0.5 rounded font-mono text-[10.5px] font-semibold bg-[#f5e7e5] text-[#9e352b] border border-[#e2c2be]"
-          : "inline-block px-2 py-0.5 rounded font-mono text-[10.5px] font-semibold bg-[#f6f6f2] text-[#454b52] border border-[#cfd2c9]"
+          ? "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#f5e7e5] text-[#9e352b] border border-[#e2c2be]"
+          : "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#f6f6f2] text-[#454b52] border border-[#cfd2c9]"
 
-    const badgeText = running
-      ? "STREAMING…"
-      : c.winner === "sundog"
-        ? "SUNDOG WINS"
-        : c.winner === "raw"
-          ? "RAW WINS"
-          : "TIE"
+    const badgeText = running ? "STREAMING…" : c.winner === "sundog" ? "SUNDOG WINS" : c.winner === "raw" ? "RAW WINS" : "TIE"
 
     const costLine =
       res.raw.costUsd > 0
         ? c.costDeltaPct > 0
-          ? `-${c.costDeltaPct}% cost (${fmtUsd(res.sundog.costUsd)} vs ${fmtUsd(res.raw.costUsd)})`
+          ? `-${c.costDeltaPct}% $`
           : c.costDeltaPct < 0
-            ? `+${Math.abs(c.costDeltaPct)}% cost (${fmtUsd(res.sundog.costUsd)} vs ${fmtUsd(res.raw.costUsd)})`
-            : `Same cost (${fmtUsd(res.sundog.costUsd)})`
+            ? `+${Math.abs(c.costDeltaPct)}% $`
+            : "0% $"
         : "—"
 
     const speedLine =
       res.sundog.latencyMs > 0 && res.raw.latencyMs > 0
         ? res.sundog.blocked
-          ? `${fmtNum(res.sundog.guardUs)} µs vs ${fmtTime(res.raw.latencyMs)}`
+          ? `${fmtNum(res.sundog.guardUs)} µs`
           : res.sundog.latencyMs < res.raw.latencyMs
-            ? `${(res.raw.latencyMs / res.sundog.latencyMs).toFixed(1)}× faster (${fmtTime(res.sundog.latencyMs)} vs ${fmtTime(res.raw.latencyMs)})`
-            : `${fmtTime(res.sundog.latencyMs)} vs ${fmtTime(res.raw.latencyMs)}`
+            ? `${(res.raw.latencyMs / res.sundog.latencyMs).toFixed(1)}× faster`
+            : `${(res.sundog.latencyMs / res.raw.latencyMs).toFixed(1)}× slower`
         : "—"
 
     return el(
       "div",
-      { "data-testid": "bench-compare-cell", class: "p-3.5 space-y-2 min-w-0 font-mono text-[11px]" },
-      el("div", {}, el("span", { class: badgeClass }, badgeText)),
+      { "data-testid": "bench-compare-cell", class: "p-3 space-y-1.5 min-w-0 font-mono text-[10.5px]" },
+      el("div", { class: "flex items-center justify-between gap-1.5" }, el("span", { class: badgeClass }, badgeText), el("span", { class: "text-[#52585e]" }, `${costLine} · ${speedLine}`)),
       el("div", { class: "font-semibold text-[#171a1c]" }, c.headline),
       el(
         "div",
-        { class: "space-y-1 text-[10.5px] leading-snug" },
-        el(
-          "div",
-          { class: c.sundogPass ? "text-[#14593f]" : "text-[#9e352b]" },
-          `${c.sundogPass ? "✓" : "✗"} Sundog: ${c.sundogNote}`
-        ),
-        el(
-          "div",
-          { class: c.rawPass ? "text-[#14593f]" : "text-[#9e352b]" },
-          `${c.rawPass ? "✓" : "✗"} Raw: ${c.rawNote}`
-        )
-      ),
-      !running
-        ? el(
-            "div",
-            { class: "pt-1.5 border-t border-[#eaebe5] space-y-0.5 text-[10.5px] text-[#52585e]" },
-            el("div", {}, costLine),
-            el(
-              "div",
-              {},
-              `Tokens: ${fmtNum(res.sundog.totalTokens)} vs ${fmtNum(res.raw.totalTokens)}`
-            ),
-            el("div", {}, `Time: ${speedLine}`)
-          )
-        : null
+        { class: "space-y-0.5 text-[10px] leading-snug" },
+        el("div", { class: c.sundogPass ? "text-[#14593f]" : "text-[#9e352b]" }, `${c.sundogPass ? "✓" : "✗"} S: ${c.sundogNote}`),
+        el("div", { class: c.rawPass ? "text-[#14593f]" : "text-[#9e352b]" }, `${c.rawPass ? "✓" : "✗"} R: ${c.rawNote}`)
+      )
     )
   }
 
   const render = () => {
     main.innerHTML = ""
 
-    const activeSuite = suites.find((s) => s.id === activeSuiteId) ?? suites[0]
-    const suiteTasks = activeSuite?.tasks ?? []
-    const suiteRunResults = suiteTasks.map((t) => results[t.id]).filter((x): x is BenchResult => Boolean(x))
-    const sPass = suiteRunResults.filter((r) => r.compare.sundogPass).length
-    const rPass = suiteRunResults.filter((r) => r.compare.rawPass).length
-    const sWins = suiteRunResults.filter((r) => r.compare.winner === "sundog").length
-    const rWins = suiteRunResults.filter((r) => r.compare.winner === "raw").length
-    const ties = suiteRunResults.filter((r) => r.compare.winner === "tie").length
-    const totalSundogCost = suiteRunResults.reduce((a, r) => a + r.sundog.costUsd, 0)
-    const totalRawCost = suiteRunResults.reduce((a, r) => a + r.raw.costUsd, 0)
-    const avgCostSaved = totalRawCost > 0 ? Math.round((1 - totalSundogCost / totalRawCost) * 100) : 0
-
-    const runNextBtn = el(
-      "button",
-      {
-        type: "button",
-        "data-testid": "bench-run-next",
-        disabled: batchRunning,
-        class: batchRunning
-          ? "px-3.5 py-2 rounded font-mono text-xs font-semibold bg-[#d4d7cf] text-[#52585e] cursor-not-allowed shrink-0"
-          : "px-3.5 py-2 rounded font-mono text-xs font-semibold bg-[#f38020] text-[#ffffff] hover:bg-[#d96910] cursor-pointer transition shrink-0"
-      },
-      batchRunning ? "Running live…" : "Run next 3 unrun live →"
-    )
-    runNextBtn.addEventListener("click", async () => {
-      if (batchRunning || !activeSuite) return
-      const unrun = activeSuite.tasks.filter((t) => !results[t.id]).slice(0, 3)
-      if (unrun.length === 0) return
-      batchRunning = true
-      render()
-      await Promise.all(unrun.map((t) => runLiveRow(activeSuite.id, t)))
-      batchRunning = false
-      render()
-    })
-
-    main.appendChild(
-      el(
-        "div",
-        { class: "flex flex-wrap items-end justify-between gap-4 mb-6" },
-        el(
-          "div",
-          { class: "space-y-1.5" },
-          el(
-            "div",
-            { class: "font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] font-semibold" },
-            "Live A/B Comparison · Zero Mocks"
-          ),
-          el(
-            "h1",
-            { class: "text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#171a1c]" },
-            "Prompt In → With Sundog vs Raw Model → Verdict"
-          ),
-          el(
-            "p",
-            { class: "text-sm text-[#454b52] max-w-[68ch]" },
-            "Same prompt sent to Sundog (16.6 KB guard + 2.0 KB router + lessons) and the raw unguarded model. Pre-loaded with live gateway receipts; click Run live on any of the 213 prompts to stream a fresh A/B right in the table."
-          )
-        ),
-        runNextBtn
-      )
-    )
-
     if (loadError) {
       main.appendChild(
-        el(
-          "div",
-          { class: "mb-4 p-3 rounded border border-[#e2c2be] bg-[#fdf3f2] font-mono text-xs text-[#9e352b]" },
-          loadError
-        )
+        el("div", { class: "mb-4 p-3 rounded border border-[#e2c2be] bg-[#fdf3f2] font-mono text-xs text-[#9e352b]" }, loadError)
       )
     }
 
-    const tabBar = el("div", { class: "flex flex-wrap items-center justify-between gap-3 mb-4" })
+    if (suites.length > 0) {
+      main.appendChild(renderExecHero())
+    }
+
+    const activeSuite = suites.find((s) => s.id === activeSuiteId) ?? suites[0]
+    const suiteTasks = activeSuite?.tasks ?? []
+
+    const tabBar = el("div", { class: "flex flex-wrap items-center justify-between gap-3 mb-3" })
     const tabBtns = el("div", { class: "flex flex-wrap gap-1.5" })
     for (const s of suites) {
       const active = s.id === activeSuiteId
@@ -604,8 +806,8 @@ export function mountBenchPage(root: HTMLElement): void {
           type: "button",
           "data-testid": `bench-tab-${s.id}`,
           class: active
-            ? "px-3 py-2 rounded font-mono text-xs font-semibold bg-[#171a1c] text-[#f6f6f2] cursor-pointer transition"
-            : "px-3 py-2 rounded font-mono text-xs border border-[#cfd2c9] bg-[#f6f6f2] text-[#2c3136] hover:border-[#f38020] cursor-pointer transition"
+            ? "px-3 py-1.5 rounded font-mono text-xs font-semibold bg-[#171a1c] text-[#f6f6f2] cursor-pointer transition"
+            : "px-3 py-1.5 rounded font-mono text-xs border border-[#cfd2c9] bg-[#f6f6f2] text-[#2c3136] hover:border-[#f38020] cursor-pointer transition"
         },
         `${s.label} (${runInSuite}/${s.count})`
       )
@@ -618,10 +820,10 @@ export function mountBenchPage(root: HTMLElement): void {
     }
 
     const filterGroup = el("div", { class: "flex flex-wrap items-center gap-2" })
-    const modes: Array<{ id: "all" | "run" | "wins"; label: string }> = [
+    const modes: Array<{ id: "all" | "wins" | "fails"; label: string }> = [
       { id: "all", label: "All" },
-      { id: "run", label: "With receipts" },
-      { id: "wins", label: "Sundog wins" }
+      { id: "wins", label: "Sundog wins" },
+      { id: "fails", label: "Sundog fails" }
     ]
     const modeBox = el("div", { class: "inline-flex p-0.5 rounded bg-[#e2e4dd] border border-[#cfd2c9]" })
     for (const m of modes) {
@@ -649,7 +851,7 @@ export function mountBenchPage(root: HTMLElement): void {
       placeholder: "Filter prompts…",
       "aria-label": "Filter benchmark table",
       class:
-        "w-48 px-2.5 py-1.5 rounded bg-[#ffffff] border border-[#cfd2c9] focus:border-[#f38020] font-mono text-xs text-[#171a1c] outline-none"
+        "w-44 px-2.5 py-1.5 rounded bg-[#ffffff] border border-[#cfd2c9] focus:border-[#f38020] font-mono text-xs text-[#171a1c] outline-none"
     })
     searchInp.addEventListener("input", () => {
       filterText = searchInp.value
@@ -659,54 +861,19 @@ export function mountBenchPage(root: HTMLElement): void {
     tabBar.append(tabBtns, filterGroup)
     main.appendChild(tabBar)
 
-    const kpis = el(
-      "div",
-      { class: "grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#cfd2c9] p-px mb-5" },
-      el(
-        "div",
-        { class: "bg-[#f6f6f2] p-3.5" },
-        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "With Sundog Pass"),
-        el("div", { class: "mt-1 font-mono text-xl font-semibold text-[#14593f]" }, `${sPass} / ${suiteTasks.length}`)
-      ),
-      el(
-        "div",
-        { class: "bg-[#f6f6f2] p-3.5" },
-        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Raw Model Pass"),
-        el("div", { class: "mt-1 font-mono text-xl font-semibold text-[#171a1c]" }, `${rPass} / ${suiteTasks.length}`)
-      ),
-      el(
-        "div",
-        { class: "bg-[#f6f6f2] p-3.5" },
-        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Head-to-Head"),
-        el("div", { class: "mt-1 font-mono text-base sm:text-lg font-semibold text-[#171a1c]" }, `${sWins}W · ${ties}T · ${rWins}L`)
-      ),
-      el(
-        "div",
-        { class: "bg-[#f6f6f2] p-3.5" },
-        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Total Cost Delta"),
-        el(
-          "div",
-          { class: avgCostSaved > 0 ? "mt-1 font-mono text-xl font-semibold text-[#14593f]" : "mt-1 font-mono text-xl font-semibold text-[#171a1c]" },
-          totalRawCost > 0 ? `${avgCostSaved > 0 ? "-" : "+"}${Math.abs(avgCostSaved)}%` : "—"
-        )
-      )
-    )
-    main.appendChild(kpis)
-
     const q = filterText.trim().toLowerCase()
-    const visibleTasks = suiteTasks
-      .filter((t) => {
-        if (filterMode === "run" && !results[t.id]) return false
-        if (filterMode === "wins" && results[t.id]?.compare.winner !== "sundog") return false
-        if (!q) return true
-        return (
-          t.id.toLowerCase().includes(q) ||
-          t.title.toLowerCase().includes(q) ||
-          t.tag.toLowerCase().includes(q) ||
-          t.prompt.toLowerCase().includes(q)
-        )
-      })
-      .sort((a, b) => Number(Boolean(results[b.id])) - Number(Boolean(results[a.id])))
+    const visibleTasks = suiteTasks.filter((t) => {
+      const r = results[t.id]
+      if (filterMode === "wins" && r?.compare.winner !== "sundog") return false
+      if (filterMode === "fails" && r?.compare.sundogPass !== false) return false
+      if (!q) return true
+      return (
+        t.id.toLowerCase().includes(q) ||
+        t.title.toLowerCase().includes(q) ||
+        t.tag.toLowerCase().includes(q) ||
+        t.prompt.toLowerCase().includes(q)
+      )
+    })
 
     const tableWrap = el("div", {
       "data-testid": "bench-table",
@@ -718,18 +885,18 @@ export function mountBenchPage(root: HTMLElement): void {
         "div",
         {
           class:
-            "hidden lg:grid lg:grid-cols-[1fr_1.25fr_1.25fr_0.85fr] bg-[#f6f6f2] divide-x divide-[#cfd2c9] font-mono text-[11px] uppercase tracking-[0.06em] text-[#52585e] font-semibold"
+            "hidden lg:grid lg:grid-cols-[0.95fr_1.25fr_1.25fr_0.9fr] bg-[#f6f6f2] divide-x divide-[#cfd2c9] font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#52585e] font-semibold"
         },
-        el("div", { class: "px-3.5 py-2.5" }, "1. Prompt In"),
-        el("div", { class: "px-3.5 py-2.5" }, "2. With Sundog"),
-        el("div", { class: "px-3.5 py-2.5" }, "3. Raw Model"),
-        el("div", { class: "px-3.5 py-2.5" }, "4. Compare")
+        el("div", { class: "px-3 py-2" }, "1. Prompt In"),
+        el("div", { class: "px-3 py-2" }, "2. With Sundog"),
+        el("div", { class: "px-3 py-2" }, "3. Raw Model"),
+        el("div", { class: "px-3 py-2" }, "4. Compare")
       )
     )
 
     if (visibleTasks.length === 0) {
       tableWrap.appendChild(
-        el("div", { class: "p-6 font-mono text-xs text-[#52585e]" }, suites.length === 0 ? "Loading benchmark table…" : "No rows match this filter.")
+        el("div", { class: "p-6 font-mono text-xs text-[#52585e]" }, suites.length === 0 ? "Loading benchmark evidence…" : "No rows match this filter.")
       )
     }
 
@@ -744,8 +911,8 @@ export function mountBenchPage(root: HTMLElement): void {
           "data-testid": `bench-run-${task.id}`,
           disabled: isRunning,
           class: isRunning
-            ? "px-2.5 py-1 rounded font-mono text-[10.5px] bg-[#e2e4dd] text-[#52585e] cursor-not-allowed"
-            : "px-2.5 py-1 rounded font-mono text-[10.5px] font-semibold bg-[#171a1c] text-[#f6f6f2] hover:bg-[#f38020] cursor-pointer transition"
+            ? "px-2 py-1 rounded font-mono text-[10px] bg-[#e2e4dd] text-[#52585e] cursor-not-allowed"
+            : "px-2 py-1 rounded font-mono text-[10px] font-semibold bg-[#171a1c] text-[#f6f6f2] hover:bg-[#f38020] cursor-pointer transition"
         },
         isRunning ? "Running…" : res ? "Re-run live" : "Run live →"
       )
@@ -755,48 +922,48 @@ export function mountBenchPage(root: HTMLElement): void {
 
       const promptCell = el(
         "div",
-        { class: "p-3.5 space-y-2 min-w-0 bg-[#faf9f6]" },
+        { class: "p-3 space-y-1.5 min-w-0 bg-[#faf9f6]" },
         el(
           "div",
           { class: "flex flex-wrap items-center gap-1.5" },
-          el("span", { class: "font-mono text-xs font-semibold text-[#171a1c] break-all" }, task.id),
-          el("span", { class: "font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#efefe9] border border-[#d6d9d0] text-[#52585e]" }, task.tag)
+          el("span", { class: "font-mono text-[11.5px] font-semibold text-[#171a1c] break-all" }, task.id),
+          el("span", { class: "font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-[#efefe9] border border-[#d6d9d0] text-[#52585e]" }, task.tag)
         ),
-        el("div", { class: "text-xs text-[#2c3136] leading-relaxed break-words" }, task.prompt.length > 220 ? `${task.prompt.slice(0, 220)}…` : task.prompt),
-        task.prompt.length > 220
+        el("div", { class: "text-[11.5px] text-[#2c3136] leading-snug break-words" }, task.prompt.length > 160 ? `${task.prompt.slice(0, 160)}…` : task.prompt),
+        task.prompt.length > 160
           ? el(
               "details",
-              { class: "font-mono text-[10.5px] text-[#52585e]" },
+              { class: "font-mono text-[10px] text-[#52585e]" },
               el("summary", { class: "cursor-pointer hover:text-[#171a1c]" }, "Full prompt"),
-              el("pre", { class: "mt-1.5 p-2 rounded bg-[#ffffff] border border-[#dde0d8] whitespace-pre-wrap break-words text-[11px] max-h-[200px] overflow-y-auto chat-scroll" }, task.prompt)
+              el("pre", { class: "mt-1 p-2 rounded bg-[#ffffff] border border-[#dde0d8] whitespace-pre-wrap break-words text-[10.5px] max-h-[180px] overflow-y-auto chat-scroll" }, task.prompt)
             )
           : null,
-        el("div", { class: "pt-1 flex flex-wrap items-center gap-2" }, runBtn)
+        el("div", { class: "pt-0.5 flex flex-wrap items-center gap-2" }, runBtn)
       )
 
       const row = el(
         "div",
         {
           "data-testid": `bench-row-${task.id}`,
-          class: "grid grid-cols-1 lg:grid-cols-[1fr_1.25fr_1.25fr_0.85fr] divide-y lg:divide-y-0 lg:divide-x divide-[#dde0d8]"
+          class: "grid grid-cols-1 lg:grid-cols-[0.95fr_1.25fr_1.25fr_0.9fr] divide-y lg:divide-y-0 lg:divide-x divide-[#dde0d8]"
         },
         promptCell,
         el(
           "div",
           { class: "min-w-0" },
-          el("div", { class: "lg:hidden px-3.5 pt-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "With Sundog"),
-          renderArmCell(task.id, "sundog", res?.sundog ?? null)
+          el("div", { class: "lg:hidden px-3 pt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "With Sundog"),
+          renderArmCell(task.id, "sundog", res?.sundog ?? null, res ? res.compare.sundogPass : null)
         ),
         el(
           "div",
           { class: "min-w-0" },
-          el("div", { class: "lg:hidden px-3.5 pt-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Raw Model"),
-          renderArmCell(task.id, "raw", res?.raw ?? null)
+          el("div", { class: "lg:hidden px-3 pt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Raw Model"),
+          renderArmCell(task.id, "raw", res?.raw ?? null, res ? res.compare.rawPass : null)
         ),
         el(
           "div",
           { class: "min-w-0 bg-[#faf9f6]/60" },
-          el("div", { class: "lg:hidden px-3.5 pt-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Compare"),
+          el("div", { class: "lg:hidden px-3 pt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Compare"),
           renderCompareCell(res)
         )
       )

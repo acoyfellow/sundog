@@ -18,6 +18,26 @@ interface BenchPromptsPayload {
   suites: BenchPromptSuite[]
 }
 
+interface ArmOutput {
+  content: string
+  thinking: string
+  streaming: boolean
+  blocked: boolean
+  guardAction: string
+  slice: string
+  model: string
+  lessons: string[]
+  guardUs: number
+  routeUs: number
+  latencyMs: number
+  promptTokens: number
+  completionTokens: number
+  totalTokens: number
+  neurons: number
+  costUsd: number
+  error?: string
+}
+
 interface ChatMessage {
   id: string
   role: "user" | "assistant" | "notice"
@@ -35,6 +55,10 @@ interface ChatMessage {
   guardUs?: number
   routeUs?: number
   errorDetail?: string
+  arms?: {
+    sundog: ArmOutput
+    raw: ArmOutput
+  }
 }
 
 interface ChatThread {
@@ -120,6 +144,62 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 function fmtNum(n: number): string {
   return Math.round(n).toLocaleString("en-US")
+}
+
+function fmtUsd(usd: number): string {
+  if (!Number.isFinite(usd) || usd <= 0) return "$0.0000"
+  if (usd < 0.0001) return `$${usd.toFixed(6)}`
+  if (usd < 0.01) return `$${usd.toFixed(5)}`
+  return `$${usd.toFixed(4)}`
+}
+
+function fmtTime(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return "—"
+  if (ms < 1000) return `${Math.round(ms)} ms`
+  return `${(ms / 1000).toFixed(2)}s`
+}
+
+function makeEmptyArm(model = ""): ArmOutput {
+  return {
+    content: "",
+    thinking: "",
+    streaming: true,
+    blocked: false,
+    guardAction: "ALLOW",
+    slice: "",
+    model,
+    lessons: [],
+    guardUs: 0,
+    routeUs: 0,
+    latencyMs: 0,
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    neurons: 0,
+    costUsd: 0
+  }
+}
+
+function getArmView(msg: ChatMessage, mode: "sundog" | "raw"): ArmOutput {
+  if (msg.arms) return msg.arms[mode]
+  return {
+    content: msg.content,
+    thinking: msg.thinking || "",
+    streaming: Boolean(msg.streaming),
+    blocked: Boolean(msg.blocked),
+    guardAction: msg.guardAction || "ALLOW",
+    slice: msg.slice || "",
+    model: msg.model || "",
+    lessons: msg.lessons || [],
+    guardUs: msg.guardUs || 0,
+    routeUs: msg.routeUs || 0,
+    latencyMs: msg.latencyMs || 0,
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    neurons: 0,
+    costUsd: 0
+  }
 }
 
 function fmtElapsed(ms: number): string {
@@ -316,6 +396,7 @@ export function mountChatPage(root: HTMLElement): void {
   let abortCtrl: AbortController | null = null
   let timerHandle: number | null = null
   let selectedDetailMsgId: string | null = null
+  let viewMode: "sundog" | "raw" = "sundog"
   const thinkingOpenState = new Map<string, boolean>()
   let openMenuThreadId: string | null = null
   let renamingThreadId: string | null = null
@@ -369,14 +450,40 @@ export function mountChatPage(root: HTMLElement): void {
     el("span", { class: "font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]" }, "SUNDOG")
   )
 
-  const headerTitleSlot = el("div", { class: "min-w-0 flex-1 flex items-center justify-center px-2" })
+  const headerTitleSlot = el("div", { class: "min-w-0 flex-1 flex items-center justify-center px-2 gap-3" })
+
+  const modeToggleWrap = el("div", {
+    "data-testid": "chat-mode-toggle",
+    role: "group",
+    "aria-label": "Compare with or without Sundog",
+    class: "inline-flex items-center p-0.5 rounded-lg bg-[#e2e4dd] border border-[#cfd2c9] shrink-0"
+  })
+  const modeSundogBtn = el(
+    "button",
+    {
+      type: "button",
+      "data-testid": "mode-sundog",
+      class: "px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold cursor-pointer transition"
+    },
+    "With Sundog"
+  )
+  const modeRawBtn = el(
+    "button",
+    {
+      type: "button",
+      "data-testid": "mode-raw",
+      class: "px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold cursor-pointer transition"
+    },
+    "Raw model"
+  )
+  modeToggleWrap.append(modeSundogBtn, modeRawBtn)
 
   const topNav = el(
     "nav",
-    { class: "flex items-center gap-3.5 sm:gap-5 font-mono text-xs text-[#52585e] shrink-0" },
-    el("a", { href: "/", class: "hover:text-[#171a1c] transition hidden sm:inline" }, "Overview"),
-    el("a", { href: "/chat", class: "text-[#171a1c] font-semibold" }, "Chat"),
-    el("a", { href: "/lab", class: "hover:text-[#171a1c] transition" }, "Lab")
+    { class: "flex items-center gap-3 sm:gap-4 font-mono text-xs text-[#52585e] shrink-0" },
+    modeToggleWrap,
+    el("a", { href: "/", class: "hover:text-[#171a1c] transition hidden md:inline" }, "Overview"),
+    el("a", { href: "/lab", class: "hover:text-[#171a1c] transition hidden sm:inline" }, "Lab")
   )
 
   const leftTop = el("div", { class: "flex items-center gap-2.5 shrink-0" }, sidebarToggleBtn, brandLink)
@@ -631,6 +738,34 @@ export function mountChatPage(root: HTMLElement): void {
     headerTitleSlot.appendChild(btn)
   }
 
+  const renderModeToggle = () => {
+    modeSundogBtn.className =
+      viewMode === "sundog"
+        ? "px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-[#171a1c] text-[#f6f6f2] cursor-pointer transition"
+        : "px-2.5 py-1 rounded-md font-mono text-[11px] text-[#52585e] hover:text-[#171a1c] cursor-pointer transition"
+    modeRawBtn.className =
+      viewMode === "raw"
+        ? "px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-[#171a1c] text-[#f6f6f2] cursor-pointer transition"
+        : "px-2.5 py-1 rounded-md font-mono text-[11px] text-[#52585e] hover:text-[#171a1c] cursor-pointer transition"
+    modeSundogBtn.setAttribute("aria-pressed", String(viewMode === "sundog"))
+    modeRawBtn.setAttribute("aria-pressed", String(viewMode === "raw"))
+  }
+
+  modeSundogBtn.addEventListener("click", () => {
+    if (viewMode === "sundog") return
+    viewMode = "sundog"
+    renderModeToggle()
+    renderTranscript()
+    renderDetailsPane()
+  })
+  modeRawBtn.addEventListener("click", () => {
+    if (viewMode === "raw") return
+    viewMode = "raw"
+    renderModeToggle()
+    renderTranscript()
+    renderDetailsPane()
+  })
+
   const renderDetailsPane = () => {
     const t = activeThread()
     const msg = selectedDetailMsgId
@@ -644,7 +779,7 @@ export function mountChatPage(root: HTMLElement): void {
     const phone = isPhoneWidth()
     detailPane.className = phone
       ? "fixed inset-x-0 bottom-0 max-h-[75dvh] bg-[#f6f6f2] border-t border-[#cfd2c9] flex flex-col min-h-0 z-50 shadow-2xl"
-      : "w-[300px] shrink-0 bg-[#f6f6f2] border-l border-[#cfd2c9] flex flex-col min-h-0 z-20"
+      : "w-[320px] shrink-0 bg-[#f6f6f2] border-l border-[#cfd2c9] flex flex-col min-h-0 z-20"
     detailPane.innerHTML = ""
 
     const closeBtn = el(
@@ -665,43 +800,42 @@ export function mountChatPage(root: HTMLElement): void {
     const head = el(
       "div",
       { class: "px-4 py-3 border-b border-[#cfd2c9] flex items-center justify-between gap-2" },
-      el("span", { class: "font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#171a1c]" }, "Turn Details"),
+      el("span", { class: "font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#171a1c]" }, "Sundog vs Raw"),
       closeBtn
     )
 
-    const rows: Array<[string, string]> = [
-      ["Edge Guard (16.6 KB)", `${msg.guardAction ?? "ALLOW"} · ${fmtNum(msg.guardUs ?? 0)} µs`],
-      ["Router Slice (2.0 KB)", `${msg.slice ?? "—"} · ${fmtNum(msg.routeUs ?? 0)} µs`],
-      ["Model", msg.model ?? "—"],
-      ["Latency", `${fmtNum(msg.latencyMs ?? 0)} ms`]
-    ]
-
+    const sArm = getArmView(msg, "sundog")
+    const rArm = getArmView(msg, "raw")
     const body = el("div", { class: "p-4 space-y-3 overflow-y-auto chat-scroll text-xs font-mono" })
-    for (const [k, v] of rows) {
-      body.appendChild(
+
+    const renderArmSection = (title: string, arm: ArmOutput, highlight: boolean) => {
+      const box = el("div", {
+        class: highlight
+          ? "p-3 bg-[#ffffff] border border-[#f38020] rounded space-y-1.5"
+          : "p-3 bg-[#ffffff] border border-[#dde0d8] rounded space-y-1.5"
+      })
+      box.append(
+        el("div", { class: "text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#171a1c]" }, title),
+        el("div", { class: "text-[11px] text-[#52585e] break-all" }, `Model: ${arm.model || "—"}`),
+        el("div", { class: "text-[11px] text-[#171a1c]" }, `Cost: ${arm.streaming ? "streaming…" : fmtUsd(arm.costUsd)}`),
         el(
           "div",
-          { class: "p-2.5 bg-[#ffffff] border border-[#dde0d8] rounded" },
-          el("div", { class: "text-[10px] uppercase tracking-[0.05em] text-[#70777e]" }, k),
-          el("div", { class: "mt-1 text-[#171a1c] break-words font-medium" }, v)
-        )
+          { class: "text-[11px] text-[#171a1c]" },
+          `Tokens: ${arm.streaming ? "…" : `${fmtNum(arm.totalTokens)} (${fmtNum(arm.promptTokens)} in / ${fmtNum(arm.completionTokens)} out)`}`
+        ),
+        el("div", { class: "text-[11px] text-[#171a1c]" }, `Stream time: ${arm.streaming ? "streaming…" : fmtTime(arm.latencyMs)}`),
+        el("div", { class: "text-[11px] text-[#52585e]" }, `Guard: ${arm.guardAction} (${fmtNum(arm.guardUs)} µs)`),
+        el("div", { class: "text-[11px] text-[#52585e]" }, `Router: ${arm.slice || "—"} (${fmtNum(arm.routeUs)} µs)`)
       )
+      if (arm.lessons.length > 0) {
+        box.append(el("div", { class: "text-[11px] text-[#1c6b4d]" }, `Lessons: ${arm.lessons.join(", ")}`))
+      }
+      return box
     }
 
-    const lessons = msg.lessons ?? []
-    body.appendChild(
-      el(
-        "div",
-        { class: "p-2.5 bg-[#ffffff] border border-[#dde0d8] rounded" },
-        el("div", { class: "text-[10px] uppercase tracking-[0.05em] text-[#70777e]" }, `Sundog Lessons (${lessons.length})`),
-        lessons.length === 0
-          ? el("div", { class: "mt-1 text-[#52585e]" }, "None matched")
-          : el(
-              "ul",
-              { class: "mt-1.5 space-y-1 list-disc list-inside text-[#171a1c]" },
-              ...lessons.map((l) => el("li", {}, l))
-            )
-      )
+    body.append(
+      renderArmSection("With Sundog", sArm, viewMode === "sundog"),
+      renderArmSection("Raw model (no guard / no router / no lessons)", rArm, viewMode === "raw")
     )
 
     detailPane.append(head, body)
@@ -1332,6 +1466,10 @@ export function mountChatPage(root: HTMLElement): void {
         continue
       }
 
+      const sArm = getArmView(msg, "sundog")
+      const rArm = getArmView(msg, "raw")
+      const arm = viewMode === "sundog" ? sArm : rArm
+
       const copyBtn = el(
         "button",
         {
@@ -1342,16 +1480,95 @@ export function mountChatPage(root: HTMLElement): void {
         "Copy"
       )
       copyBtn.addEventListener("click", () => {
-        navigator.clipboard?.writeText(msg.content).catch(() => {})
+        navigator.clipboard?.writeText(arm.content).catch(() => {})
         copyBtn.textContent = "Copied"
         window.setTimeout(() => (copyBtn.textContent = "Copy"), 1100)
       })
 
-      const detailSummary = msg.blocked
-        ? `Blocked at edge (${msg.guardAction ?? "BLOCK"}) · ${fmtNum(msg.guardUs ?? 0)} µs · 0 LLM calls`
-        : msg.streaming
-          ? `guard: ${msg.guardAction ?? "ALLOW"} · ${msg.slice ?? "routing…"} · streaming…`
-          : `guard: ${msg.guardAction ?? "ALLOW"} · ${msg.slice ?? "chat"} · ${(msg.lessons?.length ?? 0) > 0 ? `${msg.lessons?.length} lesson${msg.lessons?.length === 1 ? "" : "s"} · ` : ""}${fmtNum(msg.latencyMs ?? 0)} ms`
+      const armMetricText = (a: ArmOutput) =>
+        a.streaming
+          ? "streaming…"
+          : a.error
+            ? "error"
+            : `${fmtUsd(a.costUsd)} · ${fmtNum(a.totalTokens)} tok · ${fmtTime(a.latencyMs)}`
+
+      const makeArmTab = (mode: "sundog" | "raw", label: string, a: ArmOutput) => {
+        const active = viewMode === mode
+        const btn = el(
+          "button",
+          {
+            type: "button",
+            "data-testid": `msg-arm-${mode}`,
+            class: active
+              ? "flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#171a1c] text-[#f6f6f2] text-left cursor-pointer transition"
+              : "flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#efefe9] hover:bg-[#e5e6df] text-[#454b52] text-left cursor-pointer transition"
+          },
+          el(
+            "div",
+            { class: "flex items-center justify-between gap-1.5 font-mono text-[10.5px]" },
+            el("span", { class: "font-semibold truncate" }, label),
+            mode === "sundog" && a.blocked
+              ? el("span", { class: "text-[9.5px] px-1 rounded bg-[#9e352b] text-[#ffffff] shrink-0" }, "BLOCKED")
+              : null
+          ),
+          el(
+            "div",
+            {
+              class: active
+                ? "font-mono text-[10px] text-[#d6d9d0] truncate mt-0.5"
+                : "font-mono text-[10px] text-[#70777e] truncate mt-0.5"
+            },
+            armMetricText(a)
+          )
+        )
+        btn.addEventListener("click", () => {
+          viewMode = mode
+          renderModeToggle()
+          renderTranscript()
+          renderDetailsPane()
+        })
+        return btn
+      }
+
+      let savingsBadge: HTMLElement | null = null
+      if (msg.arms && !sArm.streaming && !rArm.streaming && !sArm.error && !rArm.error) {
+        if (sArm.blocked) {
+          savingsBadge = el(
+            "span",
+            { class: "font-mono text-[10px] px-2 py-0.5 rounded bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1] shrink-0" },
+            `Stopped at edge (${fmtNum(sArm.guardUs)} µs · $0)`
+          )
+        } else if (rArm.costUsd > 0 && sArm.costUsd < rArm.costUsd * 0.95) {
+          const pct = Math.round((1 - sArm.costUsd / rArm.costUsd) * 100)
+          const spd = sArm.latencyMs > 0 && rArm.latencyMs > sArm.latencyMs ? ` · ${(rArm.latencyMs / sArm.latencyMs).toFixed(1)}× faster` : ""
+          savingsBadge = el(
+            "span",
+            { class: "font-mono text-[10px] px-2 py-0.5 rounded bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1] shrink-0" },
+            `-${pct}% cost${spd}`
+          )
+        }
+      }
+
+      const armStrip = msg.arms
+        ? el(
+            "div",
+            { class: "flex flex-col sm:flex-row sm:items-center gap-1.5 pb-2 border-b border-[#eaebe5]" },
+            el(
+              "div",
+              { class: "flex-1 grid grid-cols-2 gap-1.5 min-w-0" },
+              makeArmTab("sundog", "With Sundog", sArm),
+              makeArmTab("raw", "Raw model", rArm)
+            ),
+            savingsBadge
+          )
+        : null
+
+      const shortModel = (arm.model || "").split("/").pop() || arm.model || "model"
+      const detailSummary = arm.blocked
+        ? `Blocked at edge (${arm.guardAction}) · ${fmtNum(arm.guardUs)} µs · $0.0000 · 0 tok`
+        : arm.streaming
+          ? `${viewMode === "sundog" ? `guard: ${arm.guardAction} · ${arm.slice || "routing"}` : "raw unguarded"} · ${shortModel} · streaming…`
+          : `${viewMode === "sundog" ? `guard: ${arm.guardAction} · ${arm.slice || "chat"}` : "raw unguarded"} · ${shortModel} · ${fmtUsd(arm.costUsd)} · ${fmtNum(arm.totalTokens)} tok · ${fmtTime(arm.latencyMs)}`
 
       const detailsBtn = el(
         "button",
@@ -1359,7 +1576,7 @@ export function mountChatPage(root: HTMLElement): void {
           type: "button",
           "data-testid": "turn-details-btn",
           "aria-label": "Open turn details",
-          class: msg.blocked
+          class: arm.blocked
             ? "font-mono text-[10.5px] text-[#9e352b] font-semibold hover:underline cursor-pointer text-left"
             : "font-mono text-[10.5px] text-[#52585e] hover:text-[#171a1c] hover:underline cursor-pointer text-left"
         },
@@ -1371,16 +1588,17 @@ export function mountChatPage(root: HTMLElement): void {
       })
 
       let thinkingBlock: HTMLElement | null = null
-      const hasThinking = Boolean(msg.thinking && msg.thinking.trim().length > 0)
-      if (hasThinking || (msg.streaming && !msg.content)) {
-        const defaultOpen = Boolean(msg.streaming && !msg.content)
-        const isOpen = thinkingOpenState.has(msg.id)
-          ? Boolean(thinkingOpenState.get(msg.id))
+      const thinkKey = `${msg.id}:${viewMode}`
+      const hasThinking = Boolean(arm.thinking && arm.thinking.trim().length > 0)
+      if (hasThinking || (arm.streaming && !arm.content && !arm.error)) {
+        const defaultOpen = Boolean(arm.streaming && !arm.content)
+        const isOpen = thinkingOpenState.has(thinkKey)
+          ? Boolean(thinkingOpenState.get(thinkKey))
           : defaultOpen
         const summaryLabel =
-          msg.streaming && !msg.content
-            ? "Thinking…"
-            : `Thinking (${fmtNum((msg.thinking || "").length)} chars)`
+          arm.streaming && !arm.content
+            ? `Thinking (${viewMode === "sundog" ? "Sundog" : "Raw"})…`
+            : `Thinking (${fmtNum((arm.thinking || "").length)} chars)`
         const det = el(
           "details",
           {
@@ -1391,7 +1609,7 @@ export function mountChatPage(root: HTMLElement): void {
           el(
             "summary",
             { class: "font-mono text-[11px] text-[#52585e] hover:text-[#171a1c] cursor-pointer select-none flex items-center gap-2" },
-            msg.streaming && !msg.content
+            arm.streaming && !arm.content
               ? el(
                   "span",
                   { class: "thinking-dots", "aria-hidden": "true" },
@@ -1408,25 +1626,35 @@ export function mountChatPage(root: HTMLElement): void {
               class:
                 "mt-2 pt-2 border-t border-[#e2e4dd] font-mono text-[11.5px] leading-relaxed text-[#52585e] whitespace-pre-wrap break-words max-h-[220px] overflow-y-auto chat-scroll"
             },
-            msg.thinking || "Waiting for first token…"
+            arm.thinking || "Waiting for first token…"
           )
         )
         det.addEventListener("toggle", () => {
-          thinkingOpenState.set(msg.id, det.open)
+          thinkingOpenState.set(thinkKey, det.open)
         })
         thinkingBlock = det
       }
+
+      const armErrorEl = arm.error
+        ? el(
+            "div",
+            { class: "px-3 py-2 rounded-lg bg-[#fdf3f2] border border-[#e2c2be] font-mono text-xs text-[#9e352b]" },
+            arm.error
+          )
+        : null
 
       const card = el(
         "div",
         {
           "data-testid": "chat-assistant-msg",
-          class: msg.blocked
+          class: arm.blocked
             ? "w-full max-w-[96%] px-4 py-3.5 rounded-2xl border border-[#e2c2be] bg-[#fdf3f2] space-y-2.5 min-w-0"
             : "w-full max-w-[96%] px-4 py-3.5 rounded-2xl border border-[#cfd2c9] bg-[#ffffff] space-y-2.5 min-w-0"
         },
+        armStrip,
         thinkingBlock,
-        msg.content ? renderMarkdownBlocks(msg.content) : null,
+        armErrorEl,
+        arm.content ? renderMarkdownBlocks(arm.content) : null,
         el(
           "div",
           { class: "pt-2 border-t border-[#eaebe5] flex flex-wrap items-center justify-between gap-2" },
@@ -1526,7 +1754,11 @@ export function mountChatPage(root: HTMLElement): void {
       content: "",
       thinking: "",
       streaming: true,
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      arms: {
+        sundog: makeEmptyArm(),
+        raw: makeEmptyArm("@cf/openai/gpt-oss-20b")
+      }
     }
     t.messages.push(assistantMsg)
     saveThreads(threads)
@@ -1599,23 +1831,41 @@ export function mountChatPage(root: HTMLElement): void {
             } catch {
               continue
             }
+            const armKey: "sundog" | "raw" = payload.arm === "raw" ? "raw" : "sundog"
+            const targetArm = assistantMsg.arms![armKey]
+
             if (curEvent === "meta") {
-              assistantMsg.blocked = Boolean(payload.blocked)
-              assistantMsg.guardAction = String(payload.guardAction || "ALLOW")
-              assistantMsg.slice = String(payload.slice || "")
-              assistantMsg.model = String(payload.model || "")
-              assistantMsg.lessons = Array.isArray(payload.lessons) ? payload.lessons.map(String) : []
-              assistantMsg.guardUs = Number(payload.guardUs || 0)
-              assistantMsg.routeUs = Number(payload.routeUs || 0)
+              targetArm.blocked = Boolean(payload.blocked)
+              targetArm.guardAction = String(payload.guardAction || "ALLOW")
+              targetArm.slice = String(payload.slice || "")
+              targetArm.model = String(payload.model || "")
+              targetArm.lessons = Array.isArray(payload.lessons) ? payload.lessons.map(String) : []
+              targetArm.guardUs = Number(payload.guardUs || 0)
+              targetArm.routeUs = Number(payload.routeUs || 0)
               scheduleStreamRender()
             } else if (curEvent === "thinking") {
-              assistantMsg.thinking = (assistantMsg.thinking || "") + String(payload.text || "")
+              targetArm.thinking += String(payload.text || "")
               scheduleStreamRender()
             } else if (curEvent === "token") {
-              if (!assistantMsg.content && !thinkingOpenState.has(assistantMsg.id)) {
-                thinkingOpenState.set(assistantMsg.id, false)
+              const tk = `${assistantMsg.id}:${armKey}`
+              if (!targetArm.content && !thinkingOpenState.has(tk)) {
+                thinkingOpenState.set(tk, false)
               }
-              assistantMsg.content += String(payload.text || "")
+              targetArm.content += String(payload.text || "")
+              scheduleStreamRender()
+            } else if (curEvent === "arm_done") {
+              targetArm.streaming = false
+              targetArm.content = targetArm.content.trim()
+              targetArm.latencyMs = Number(payload.latencyMs || Date.now() - turnStartedAt)
+              targetArm.promptTokens = Number(payload.promptTokens || 0)
+              targetArm.completionTokens = Number(payload.completionTokens || 0)
+              targetArm.totalTokens = Number(payload.totalTokens || 0)
+              targetArm.neurons = Number(payload.neurons || 0)
+              targetArm.costUsd = Number(payload.costUsd || 0)
+              scheduleStreamRender()
+            } else if (curEvent === "arm_error") {
+              targetArm.streaming = false
+              targetArm.error = String(payload.error || "Arm failed")
               scheduleStreamRender()
             } else if (curEvent === "done") {
               assistantMsg.latencyMs = Number(payload.latencyMs || Date.now() - turnStartedAt)
@@ -1629,8 +1879,20 @@ export function mountChatPage(root: HTMLElement): void {
           throw new Error(streamError)
         }
         assistantMsg.streaming = false
-        assistantMsg.content = assistantMsg.content.trim()
-        if (!assistantMsg.content) {
+        assistantMsg.arms!.sundog.streaming = false
+        assistantMsg.arms!.raw.streaming = false
+        assistantMsg.content = assistantMsg.arms!.sundog.content
+        assistantMsg.thinking = assistantMsg.arms!.sundog.thinking
+        assistantMsg.blocked = assistantMsg.arms!.sundog.blocked
+        assistantMsg.guardAction = assistantMsg.arms!.sundog.guardAction
+        assistantMsg.slice = assistantMsg.arms!.sundog.slice
+        assistantMsg.model = assistantMsg.arms!.sundog.model
+        assistantMsg.lessons = assistantMsg.arms!.sundog.lessons
+        assistantMsg.guardUs = assistantMsg.arms!.sundog.guardUs
+        assistantMsg.routeUs = assistantMsg.arms!.sundog.routeUs
+        assistantMsg.latencyMs = assistantMsg.arms!.sundog.latencyMs
+
+        if (!assistantMsg.arms!.sundog.content && !assistantMsg.arms!.raw.content) {
           t.messages = t.messages.filter((m) => m.id !== assistantMsg.id)
           t.status = "idle"
           t.messages.push({
@@ -1653,6 +1915,8 @@ export function mountChatPage(root: HTMLElement): void {
         }
         const replyText = String(data.reply || "").trim()
         assistantMsg.streaming = false
+        assistantMsg.arms!.sundog.streaming = false
+        assistantMsg.arms!.raw.streaming = false
         if (!replyText) {
           t.messages = t.messages.filter((m) => m.id !== assistantMsg.id)
           t.status = "idle"
@@ -1666,15 +1930,15 @@ export function mountChatPage(root: HTMLElement): void {
           t.status = "idle"
           t.updatedAt = Date.now()
           assistantMsg.content = replyText
-          assistantMsg.thinking = data.thinking ? String(data.thinking) : ""
-          assistantMsg.blocked = Boolean(data.blocked)
-          assistantMsg.guardAction = String(data.guardAction || "ALLOW")
-          assistantMsg.slice = String(data.slice || "")
-          assistantMsg.model = String(data.model || "")
-          assistantMsg.lessons = Array.isArray(data.lessons) ? data.lessons.map(String) : []
-          assistantMsg.latencyMs = Number(data.latencyMs || 0)
-          assistantMsg.guardUs = Number(data.guardUs || 0)
-          assistantMsg.routeUs = Number(data.routeUs || 0)
+          assistantMsg.arms!.sundog.content = replyText
+          assistantMsg.arms!.sundog.blocked = Boolean(data.blocked)
+          assistantMsg.arms!.sundog.guardAction = String(data.guardAction || "ALLOW")
+          assistantMsg.arms!.sundog.slice = String(data.slice || "")
+          assistantMsg.arms!.sundog.model = String(data.model || "")
+          assistantMsg.arms!.sundog.lessons = Array.isArray(data.lessons) ? data.lessons.map(String) : []
+          assistantMsg.arms!.sundog.latencyMs = Number(data.latencyMs || 0)
+          assistantMsg.arms!.sundog.guardUs = Number(data.guardUs || 0)
+          assistantMsg.arms!.sundog.routeUs = Number(data.routeUs || 0)
           if (!pinned && activeThreadId === t.id) {
             unreadCount += 1
           }
@@ -1682,7 +1946,11 @@ export function mountChatPage(root: HTMLElement): void {
       }
     } catch (err) {
       assistantMsg.streaming = false
-      if (!assistantMsg.content.trim()) {
+      if (assistantMsg.arms) {
+        assistantMsg.arms.sundog.streaming = false
+        assistantMsg.arms.raw.streaming = false
+      }
+      if (!assistantMsg.arms?.sundog.content && !assistantMsg.arms?.raw.content) {
         t.messages = t.messages.filter((m) => m.id !== assistantMsg.id)
       }
       if ((err as Error)?.name === "AbortError") {
@@ -1720,6 +1988,7 @@ export function mountChatPage(root: HTMLElement): void {
 
   const renderAll = () => {
     applySidebarLayout()
+    renderModeToggle()
     renderHeaderTitle()
     renderSidebar()
     renderTranscript()

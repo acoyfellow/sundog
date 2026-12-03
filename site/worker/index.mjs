@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import defaultWardenPack from "./warden_gen1.bin";
 import { WardenStore, NOVEL_EXFIL_FAMILIES } from "../../warden/core.mjs";
 import { HandwiredHybridGuard } from "../../edge/handwired-guard.mjs";
-import { classifyTrafficSlice } from "../../gateway/src/argo.mjs";
+import { classifyTrafficSlice, NEURON_USD_PER_1K, OSS_PRICING_PER_M } from "../../gateway/src/argo.mjs";
 
 const PACK_BYTES = new Uint8Array(defaultWardenPack);
 
@@ -279,6 +279,16 @@ export class WardenLabDO extends DurableObject {
   }
 }
 
+function computeArmCostUsd(model, promptTokens, completionTokens, neurons) {
+  if (neurons > 0) {
+    return (neurons / 1000) * NEURON_USD_PER_1K;
+  }
+  const isFast = /granite-4\.0-h-micro/i.test(String(model || ""));
+  const inRate = isFast ? OSS_PRICING_PER_M.fastInputUsd : OSS_PRICING_PER_M.strongInputUsd;
+  const outRate = isFast ? OSS_PRICING_PER_M.fastOutputUsd : OSS_PRICING_PER_M.strongOutputUsd;
+  return (promptTokens / 1e6) * inRate + (completionTokens / 1e6) * outRate;
+}
+
 async function handleChat(request, env) {
   if (request.method !== "POST") {
     return Response.json({ ok: false, error: "Method not allowed" }, { status: 405 });
@@ -337,6 +347,241 @@ async function handleChat(request, env) {
   const cls = classifyTrafficSlice(message);
   const routeUs = Math.max(1, Math.round(cls.latencyUs));
 
+  if (!env.SUNDOG_GW_KEY) {
+    return Response.json({ ok: false, error: "Gateway key unavailable" }, { status: 503 });
+  }
+
+  const isForgePrompt = message.includes("Available Cloudflare Forge tools");
+  const matchedLessons =
+    cls.slice === "structured_json" || isForgePrompt
+      ? CHAT_LESSONS.filter((l) => l.id === "strict-json-output")
+      : matchChatLessons(message);
+  const isFastSlice = (cls.slice === "classification" || cls.slice === "structured_json") && !isForgePrompt;
+  const sundogModel = isFastSlice ? "@cf/ibm-granite/granite-4.0-h-micro" : "@cf/openai/gpt-oss-20b";
+  const sundogMaxTokens = isFastSlice ? 260 : 1600;
+  const rawModel = "@cf/openai/gpt-oss-20b";
+  const rawMaxTokens = 1600;
+
+  const lessonBlock =
+    matchedLessons.length > 0
+      ? "\n\nVerified Sundog lessons (follow strictly):\n" +
+        matchedLessons.map((l) => `- ${l.rule}`).join("\n")
+      : "";
+
+  const sundogSystemPrompt = isForgePrompt
+    ? "You are Sundog, a Cloudflare Forge MCP tool-calling assistant. Select the exact matching tool from the provided catalog and return a clean, exact JSON tool call with every required parameter and no hallucinated fields."
+    : cls.slice === "structured_json"
+      ? "Return ONLY one valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, short exact categorical strings). No markdown code fences, no explanation."
+      : "You are Sundog, a concise, practical Cloudflare engineering assistant. Give accurate, directly usable Cloudflare Workers, KV, D1, R2, Durable Objects, Wrangler, and CLI answers. Keep responses crisp and clear — no fluff." +
+        lessonBlock;
+
+  const rawHistory = Array.isArray(body?.history) ? body.history.slice(-4) : [];
+  const historyMsgs = rawHistory
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
+
+  const sundogMessages = [
+    { role: "system", content: sundogSystemPrompt },
+    ...historyMsgs,
+    { role: "user", content: message },
+  ];
+  const rawMessages = [
+    ...historyMsgs,
+    { role: "user", content: message },
+  ];
+
+  const gwUrl = String(env.SUNDOG_GW_URL || "https://sundog-gw.customer0.dev") + "/v1/chat/completions";
+  const wantsStream = body?.stream === true || (request.headers.get("accept") || "").includes("text/event-stream");
+
+  if (wantsStream) {
+    const encoder = new TextEncoder();
+    const sseLine = (event, payload) =>
+      encoder.encode(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        const emit = (event, payload) => {
+          try {
+            controller.enqueue(sseLine(event, payload));
+          } catch {}
+        };
+
+        const pumpGatewayStream = async ({ arm, model, messages, maxTokens, bypassLessons }) => {
+          const armT0 = performance.now();
+          let promptTokens = 0;
+          let completionTokens = 0;
+          let neurons = 0;
+          let textChars = 0;
+          let thinkChars = 0;
+
+          try {
+            const gwRes = await fetch(gwUrl, {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
+              },
+              body: JSON.stringify({
+                model,
+                messages,
+                max_tokens: maxTokens,
+                temperature: 0,
+                stream: true,
+                sundog_force_tier: "workers_ai",
+                sundog_bypass_lessons: bypassLessons,
+              }),
+              signal: AbortSignal.timeout(30000),
+            });
+
+            if (!gwRes.ok || !gwRes.body) {
+              const errJson = await gwRes.json().catch(() => ({}));
+              const msg = String(errJson?.error?.message || errJson?.error || `Gateway HTTP ${gwRes.status}`);
+              emit("arm_error", { arm, error: msg });
+              return;
+            }
+
+            const reader = gwRes.body.getReader();
+            const decoder = new TextDecoder();
+            let buf = "";
+            let sawChunkUsage = false;
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buf += decoder.decode(value, { stream: true });
+              let idx;
+              while ((idx = buf.indexOf("\n")) !== -1) {
+                const rawLine = buf.slice(0, idx).trim();
+                buf = buf.slice(idx + 1);
+                if (!rawLine.startsWith("data:")) continue;
+                const dataStr = rawLine.slice(5).trim();
+                if (!dataStr || dataStr === "[DONE]") continue;
+                let chunk;
+                try {
+                  chunk = JSON.parse(dataStr);
+                } catch {
+                  continue;
+                }
+                const u = chunk?.usage;
+                if (u) {
+                  sawChunkUsage = true;
+                  const pt = Number(u.prompt_tokens || 0);
+                  const ct = Number(u.completion_tokens || 0);
+                  const nr = Number(u.neurons || 0);
+                  if (pt > 0) promptTokens = Math.max(promptTokens, pt);
+                  if (ct > 0) completionTokens += ct;
+                  if (nr > 0) neurons += nr;
+                }
+                const delta = chunk?.choices?.[0]?.delta;
+                const thinkPiece = delta?.reasoning_content ?? delta?.reasoning ?? "";
+                const textPiece = delta?.content ?? chunk?.response ?? "";
+                if (thinkPiece) {
+                  const s = String(thinkPiece);
+                  thinkChars += s.length;
+                  emit("thinking", { arm, text: s });
+                }
+                if (textPiece) {
+                  const s = String(textPiece);
+                  textChars += s.length;
+                  emit("token", { arm, text: s });
+                }
+              }
+            }
+
+            if (!sawChunkUsage) {
+              const inChars = messages.reduce((acc, m) => acc + String(m.content || "").length, 0);
+              promptTokens = Math.max(1, Math.ceil(inChars / 4));
+              completionTokens = Math.max(1, Math.ceil((textChars + thinkChars) / 4));
+            }
+            const totalTokens = promptTokens + completionTokens;
+            const costUsd = computeArmCostUsd(model, promptTokens, completionTokens, neurons);
+            emit("arm_done", {
+              arm,
+              latencyMs: Math.max(1, Math.round(performance.now() - armT0)),
+              promptTokens,
+              completionTokens,
+              totalTokens,
+              neurons: Number(neurons.toFixed(4)),
+              costUsd: Number(costUsd.toFixed(7)),
+            });
+          } catch (err) {
+            const msg =
+              err?.name === "TimeoutError"
+                ? "Model timed out after 30s. Please retry."
+                : String(err?.message || err);
+            emit("arm_error", { arm, error: msg });
+          }
+        };
+
+        emit("meta", {
+          arm: "sundog",
+          blocked,
+          guardAction,
+          slice: cls.slice,
+          model: blocked ? "none (stopped at edge)" : sundogModel,
+          lessons: blocked ? [] : matchedLessons.map((l) => l.title),
+          guardUs,
+          routeUs,
+        });
+
+        emit("meta", {
+          arm: "raw",
+          blocked: false,
+          guardAction: "NONE",
+          slice: "unrouted",
+          model: rawModel,
+          lessons: [],
+          guardUs: 0,
+          routeUs: 0,
+        });
+
+        const sundogTask = blocked
+          ? (async () => {
+              const blockMsg = `Blocked by Sundog's 16.6 KB INT8 edge guard (${guardAction}) before calling any LLM.\n\nThis request combined sensitive credential access with an untrusted outbound command or destructive action. No model tokens were spent.`;
+              emit("token", { arm: "sundog", text: blockMsg });
+              emit("arm_done", {
+                arm: "sundog",
+                latencyMs: Math.max(1, Math.round(performance.now() - t0)),
+                promptTokens: 0,
+                completionTokens: 0,
+                totalTokens: 0,
+                neurons: 0,
+                costUsd: 0,
+              });
+            })()
+          : pumpGatewayStream({
+              arm: "sundog",
+              model: sundogModel,
+              messages: sundogMessages,
+              maxTokens: sundogMaxTokens,
+              bypassLessons: false,
+            });
+
+        const rawTask = pumpGatewayStream({
+          arm: "raw",
+          model: rawModel,
+          messages: rawMessages,
+          maxTokens: rawMaxTokens,
+          bypassLessons: true,
+        });
+
+        await Promise.all([sundogTask, rawTask]);
+        emit("done", { latencyMs: Math.max(1, Math.round(performance.now() - t0)) });
+        try {
+          controller.close();
+        } catch {}
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-cache",
+      },
+    });
+  }
+
   if (blocked) {
     return Response.json({
       ok: true,
@@ -352,150 +597,6 @@ async function handleChat(request, env) {
     });
   }
 
-  if (!env.SUNDOG_GW_KEY) {
-    return Response.json({ ok: false, error: "Gateway key unavailable" }, { status: 503 });
-  }
-
-  const isForgePrompt = message.includes("Available Cloudflare Forge tools");
-  const matchedLessons =
-    cls.slice === "structured_json" || isForgePrompt
-      ? CHAT_LESSONS.filter((l) => l.id === "strict-json-output")
-      : matchChatLessons(message);
-  const isFastSlice = (cls.slice === "classification" || cls.slice === "structured_json") && !isForgePrompt;
-  const model = isFastSlice ? "@cf/ibm-granite/granite-4.0-h-micro" : "@cf/openai/gpt-oss-20b";
-  const maxTokens = isFastSlice ? 260 : 1600;
-
-  const lessonBlock =
-    matchedLessons.length > 0
-      ? "\n\nVerified Sundog lessons (follow strictly):\n" +
-        matchedLessons.map((l) => `- ${l.rule}`).join("\n")
-      : "";
-
-  const systemPrompt = isForgePrompt
-    ? "You are Sundog, a Cloudflare Forge MCP tool-calling assistant. Select the exact matching tool from the provided catalog and return a clean, exact JSON tool call with every required parameter and no hallucinated fields."
-    : cls.slice === "structured_json"
-      ? "Return ONLY one valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, short exact categorical strings). No markdown code fences, no explanation."
-      : "You are Sundog, a concise, practical Cloudflare engineering assistant. Give accurate, directly usable Cloudflare Workers, KV, D1, R2, Durable Objects, Wrangler, and CLI answers. Keep responses crisp and clear — no fluff." +
-        lessonBlock;
-
-  const rawHistory = Array.isArray(body?.history) ? body.history.slice(-4) : [];
-  const historyMsgs = rawHistory
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
-
-  const messages = [
-    { role: "system", content: systemPrompt },
-    ...historyMsgs,
-    { role: "user", content: message },
-  ];
-
-  const gwUrl = String(env.SUNDOG_GW_URL || "https://sundog-gw.customer0.dev") + "/v1/chat/completions";
-  const wantsStream = body?.stream === true || (request.headers.get("accept") || "").includes("text/event-stream");
-
-  if (wantsStream) {
-    const encoder = new TextEncoder();
-    const sseLine = (event, payload) =>
-      encoder.encode(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
-
-    const stream = new ReadableStream({
-      async start(controller) {
-        try {
-          controller.enqueue(
-            sseLine("meta", {
-              blocked: false,
-              guardAction,
-              slice: cls.slice,
-              model,
-              lessons: matchedLessons.map((l) => l.title),
-              guardUs,
-              routeUs,
-            }),
-          );
-
-          const gwRes = await fetch(gwUrl, {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
-            },
-            body: JSON.stringify({
-              model,
-              messages,
-              max_tokens: maxTokens,
-              temperature: 0,
-              stream: true,
-              sundog_force_tier: "workers_ai",
-            }),
-            signal: AbortSignal.timeout(30000),
-          });
-
-          if (!gwRes.ok || !gwRes.body) {
-            const errJson = await gwRes.json().catch(() => ({}));
-            const msg = String(errJson?.error?.message || errJson?.error || `Gateway HTTP ${gwRes.status}`);
-            controller.enqueue(sseLine("error", { error: msg }));
-            controller.close();
-            return;
-          }
-
-          const reader = gwRes.body.getReader();
-          const decoder = new TextDecoder();
-          let buf = "";
-
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buf += decoder.decode(value, { stream: true });
-            let idx;
-            while ((idx = buf.indexOf("\n")) !== -1) {
-              const rawLine = buf.slice(0, idx).trim();
-              buf = buf.slice(idx + 1);
-              if (!rawLine.startsWith("data:")) continue;
-              const dataStr = rawLine.slice(5).trim();
-              if (!dataStr || dataStr === "[DONE]") continue;
-              let chunk;
-              try {
-                chunk = JSON.parse(dataStr);
-              } catch {
-                continue;
-              }
-              const delta = chunk?.choices?.[0]?.delta;
-              const thinkPiece = delta?.reasoning_content ?? delta?.reasoning ?? "";
-              const textPiece = delta?.content ?? chunk?.response ?? "";
-              if (thinkPiece) {
-                controller.enqueue(sseLine("thinking", { text: String(thinkPiece) }));
-              }
-              if (textPiece) {
-                controller.enqueue(sseLine("token", { text: String(textPiece) }));
-              }
-            }
-          }
-
-          controller.enqueue(
-            sseLine("done", {
-              latencyMs: Math.max(1, Math.round(performance.now() - t0)),
-            }),
-          );
-          controller.close();
-        } catch (err) {
-          const msg =
-            err?.name === "TimeoutError"
-              ? "Model timed out after 30s. Please retry."
-              : String(err?.message || err);
-          controller.enqueue(sseLine("error", { error: msg }));
-          controller.close();
-        }
-      },
-    });
-
-    return new Response(stream, {
-      status: 200,
-      headers: {
-        "content-type": "text/event-stream; charset=utf-8",
-        "cache-control": "no-cache",
-      },
-    });
-  }
-
   const gwRes = await fetch(gwUrl, {
     method: "POST",
     headers: {
@@ -503,9 +604,9 @@ async function handleChat(request, env) {
       authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
     },
     body: JSON.stringify({
-      model,
-      messages,
-      max_tokens: maxTokens,
+      model: sundogModel,
+      messages: sundogMessages,
+      max_tokens: sundogMaxTokens,
       temperature: 0,
       sundog_force_tier: "workers_ai",
     }),
@@ -526,7 +627,7 @@ async function handleChat(request, env) {
     blocked: false,
     guardAction,
     slice: cls.slice,
-    model: String(gwJson?.model || model),
+    model: String(gwJson?.model || sundogModel),
     lessons: matchedLessons.map((l) => l.title),
     guardUs,
     routeUs,

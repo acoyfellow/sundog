@@ -213,8 +213,9 @@ export async function handleGatewayFetch(request, env) {
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     const query = lastUser ? (typeof lastUser.content === "string" ? lastUser.content : JSON.stringify(lastUser.content)) : "";
 
-    const matched = await stub.match(query, 3);
-    const enriched = attachLessonsTail(messages, matched);
+    const bypassLessons = body.sundog_bypass_lessons === true;
+    const matched = bypassLessons ? [] : await stub.match(query, 3);
+    const enriched = matched.length > 0 ? attachLessonsTail(messages, matched) : messages;
 
     if (body.stream === true) {
       const streamModel =

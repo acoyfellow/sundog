@@ -1,3 +1,4 @@
+import { EXTERNAL_LINKS, HEADER_CLASS, HEADER_INNER_CLASS, NAV_CLASS, NAV_LINKS, PAGE_WIDTH, SITE_VERSION, navLinkClass } from "./siteNav"
 import { Component, Head } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Layer, Schema } from "effect"
@@ -771,49 +772,26 @@ const TaskMatrixTable = ShowcaseDef.fragment((h, model: ShowcaseModel) => {
   )
 })
 
-const PAGE_WIDTH = "max-w-[960px]"
-
 const SiteHeader = ShowcaseDef.fragment((h, active: "home" | "lab" | "brand") =>
-  h.header.class("sticky top-0 z-20 bg-[#efefe9]/95 backdrop-blur-sm border-b border-[#cfd2c9]").children(
-    h.div.class(`${PAGE_WIDTH} mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4`).children(
+  h.header.class(HEADER_CLASS).children(
+    h.div.class(HEADER_INNER_CLASS).children(
       h.a.attr("href", "/").class("flex items-center gap-2 shrink-0 hover:opacity-85 transition").children(
         h.img.attr("src", "/brand/sundog-mark-animated.svg").attr("alt", "Sundog mark").class("h-5 w-auto shrink-0"),
         h.span.class("font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]").children("SUNDOG"),
-        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children("v0.94")
+        h.span.class("hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]").children(SITE_VERSION)
       ),
-      h.nav.class("flex items-center gap-4 sm:gap-5 font-mono text-xs text-[#52585e] shrink-0").children(
-        h.a
-          .attr("href", "/")
-          .class(active === "home" ? "text-[#171a1c] font-semibold" : "hover:text-[#171a1c] transition")
-          .children("Overview"),
-        h.a
-          .attr("href", "/chat")
-          .class("hover:text-[#171a1c] transition")
-          .children("Chat"),
-        h.a
-          .attr("href", "/bench")
-          .class("hover:text-[#171a1c] transition")
-          .children("Bench"),
-        h.a
-          .attr("href", "/lab")
-          .class(active === "lab" ? "text-[#171a1c] font-semibold" : "hover:text-[#171a1c] transition")
-          .children("Lab"),
-        h.a
-          .attr("href", "https://github.com/acoyfellow/sundog")
-          .attr("target", "_blank")
-          .attr("rel", "noreferrer")
-          .attr("aria-label", "GitHub")
-          .attr("title", "GitHub")
-          .class("p-0.5 opacity-75 hover:opacity-100 transition shrink-0")
-          .children(h.img.attr("src", "/brand/github.svg").attr("alt", "GitHub").class("w-[17px] h-[17px] block")),
-        h.a
-          .attr("href", "https://huggingface.co/acoyfellow/sundog")
-          .attr("target", "_blank")
-          .attr("rel", "noreferrer")
-          .attr("aria-label", "Hugging Face")
-          .attr("title", "Hugging Face")
-          .class("p-0.5 opacity-85 hover:opacity-100 transition shrink-0")
-          .children(h.img.attr("src", "/brand/huggingface.svg").attr("alt", "Hugging Face").class("w-[19px] h-[19px] block"))
+      h.nav.class(NAV_CLASS).children(
+        ...NAV_LINKS.map((link) => h.a.attr("href", link.href).class(navLinkClass(link.key, active)).children(link.label)),
+        ...EXTERNAL_LINKS.map((ext) =>
+          h.a
+            .attr("href", ext.href)
+            .attr("target", "_blank")
+            .attr("rel", "noreferrer")
+            .attr("aria-label", ext.label)
+            .attr("title", ext.label)
+            .class("p-0.5 opacity-80 hover:opacity-100 transition shrink-0")
+            .children(h.img.attr("src", ext.icon).attr("alt", ext.label).class(`${ext.size} block`))
+        )
       )
     )
   )

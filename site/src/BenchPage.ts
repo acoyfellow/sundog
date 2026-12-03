@@ -1,3 +1,4 @@
+import { buildSiteHeader } from "./siteNav"
 interface BenchPromptTask {
   id: string
   title: string
@@ -370,31 +371,9 @@ export function mountBenchPage(root: HTMLElement): void {
   root.innerHTML = ""
   const page = el("div", { class: "min-h-screen w-full bg-[#efefe9] text-[#171a1c] overflow-x-clip flex flex-col" })
 
-  const header = el(
-    "header",
-    { class: "sticky top-0 z-20 bg-[#efefe9]/95 backdrop-blur-sm border-b border-[#cfd2c9]" },
-    el(
-      "div",
-      { class: "max-w-[1280px] mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4" },
-      el(
-        "a",
-        { href: "/", class: "flex items-center gap-2 shrink-0 hover:opacity-85 transition" },
-        el("img", { src: "/brand/sundog-mark-animated.svg", alt: "Sundog mark", class: "h-5 w-auto shrink-0" }),
-        el("span", { class: "font-semibold tracking-[-0.01em] text-[15px] text-[#171a1c]" }, "SUNDOG"),
-        el("span", { class: "hidden sm:inline font-mono text-[11px] text-[#52585e] pl-2.5 border-l border-[#cfd2c9]" }, "v0.94")
-      ),
-      el(
-        "nav",
-        { class: "flex items-center gap-4 sm:gap-5 font-mono text-xs text-[#52585e] shrink-0" },
-        el("a", { href: "/", class: "hover:text-[#171a1c] transition" }, "Overview"),
-        el("a", { href: "/chat", class: "hover:text-[#171a1c] transition" }, "Chat"),
-        el("a", { href: "/bench", class: "text-[#171a1c] font-semibold" }, "Bench"),
-        el("a", { href: "/lab", class: "hover:text-[#171a1c] transition" }, "Lab")
-      )
-    )
-  )
+  const header = buildSiteHeader("bench")
 
-  const main = el("main", { class: "max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex-1 min-w-0" })
+  const main = el("main", { class: "max-w-[1200px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex-1 min-w-0" })
   page.append(header, main)
   root.appendChild(page)
 

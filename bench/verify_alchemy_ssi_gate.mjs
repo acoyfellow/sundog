@@ -98,7 +98,7 @@ async function main() {
     { encoding: "utf8" },
   );
   const imac = JSON.parse(imacRaw);
-  const imacStatus = imac?.latest?.status || imac?.status;
+  const imacStatus = imac?.status?.state || imac?.latest?.status || imac?.status;
   assert.equal(imacStatus, "green", `iMac observer status not green: ${imacStatus}`);
 
   console.log(

@@ -36,11 +36,16 @@ function attachLessonsTail(messages, matched) {
 async function runCore(env, model, messages, maxTokens, temperature) {
   const payload = buildWorkersAiPayload(model, messages, maxTokens, temperature);
   const res = await env.AI.run(model, payload);
-  if (typeof res === "string") return { content: res, usage: {} };
-  if (res?.choices?.[0]?.message?.content) {
-    return { content: String(res.choices[0].message.content), usage: res.usage || {} };
+  if (typeof res === "string") return { content: res, reasoning: "", usage: {} };
+  if (res?.choices?.[0]?.message) {
+    const msg = res.choices[0].message;
+    return {
+      content: String(msg.content ?? ""),
+      reasoning: String(msg.reasoning_content ?? msg.reasoning ?? ""),
+      usage: res.usage || {},
+    };
   }
-  return { content: String(res?.response || JSON.stringify(res || {})), usage: res?.usage || {} };
+  return { content: String(res?.response || JSON.stringify(res || {})), reasoning: "", usage: res?.usage || {} };
 }
 
 function isAuthorized(request, env) {
@@ -211,6 +216,54 @@ export async function handleGatewayFetch(request, env) {
     const matched = await stub.match(query, 3);
     const enriched = attachLessonsTail(messages, matched);
 
+    if (body.stream === true) {
+      const streamModel =
+        requestedModel === "sundog-strong"
+          ? STRONG_CORE
+          : requestedModel.startsWith("@cf/")
+            ? requestedModel
+            : FAST_CORE;
+      const streamTier =
+        requestedModel === "sundog-strong"
+          ? "strong"
+          : requestedModel.startsWith("@cf/")
+            ? "direct"
+            : "fast";
+      const payload = {
+        ...buildWorkersAiPayload(streamModel, enriched, body.max_tokens, body.temperature),
+        stream: true,
+      };
+      const aiStream = await env.AI.run(streamModel, payload);
+      await stub.record(false, matched.length);
+      if (aiStream instanceof ReadableStream) {
+        return new Response(aiStream, {
+          status: 200,
+          headers: {
+            "content-type": "text/event-stream; charset=utf-8",
+            "cache-control": "no-cache",
+            "x-sundog-tier": streamTier,
+            "x-sundog-core": streamModel,
+            "x-sundog-lessons": String(matched.length),
+          },
+        });
+      }
+      const fallbackText =
+        typeof aiStream === "string"
+          ? aiStream
+          : String(aiStream?.choices?.[0]?.message?.content ?? aiStream?.response ?? "");
+      const fallbackSse = `data: ${JSON.stringify({ choices: [{ delta: { content: fallbackText } }] })}\n\ndata: [DONE]\n\n`;
+      return new Response(fallbackSse, {
+        status: 200,
+        headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+          "x-sundog-tier": streamTier,
+          "x-sundog-core": streamModel,
+          "x-sundog-lessons": String(matched.length),
+        },
+      });
+    }
+
     let tier = "fast";
     let usedModel = FAST_CORE;
     let escalated = false;
@@ -247,7 +300,11 @@ export async function handleGatewayFetch(request, env) {
         choices: [
           {
             index: 0,
-            message: { role: "assistant", content: out.content },
+            message: {
+              role: "assistant",
+              content: out.content,
+              ...(out.reasoning ? { reasoning_content: out.reasoning } : {}),
+            },
             finish_reason: "stop",
           },
         ],

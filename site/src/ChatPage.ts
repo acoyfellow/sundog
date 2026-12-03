@@ -22,6 +22,8 @@ interface ChatMessage {
   id: string
   role: "user" | "assistant" | "notice"
   content: string
+  thinking?: string
+  streaming?: boolean
   label?: string
   createdAt: number
   blocked?: boolean
@@ -314,6 +316,7 @@ export function mountChatPage(root: HTMLElement): void {
   let abortCtrl: AbortController | null = null
   let timerHandle: number | null = null
   let selectedDetailMsgId: string | null = null
+  const thinkingOpenState = new Map<string, boolean>()
   let openMenuThreadId: string | null = null
   let renamingThreadId: string | null = null
   let renamingHeader = false
@@ -1346,7 +1349,9 @@ export function mountChatPage(root: HTMLElement): void {
 
       const detailSummary = msg.blocked
         ? `Blocked at edge (${msg.guardAction ?? "BLOCK"}) · ${fmtNum(msg.guardUs ?? 0)} µs · 0 LLM calls`
-        : `guard: ${msg.guardAction ?? "ALLOW"} · ${msg.slice ?? "chat"} · ${(msg.lessons?.length ?? 0) > 0 ? `${msg.lessons?.length} lesson${msg.lessons?.length === 1 ? "" : "s"} · ` : ""}${fmtNum(msg.latencyMs ?? 0)} ms`
+        : msg.streaming
+          ? `guard: ${msg.guardAction ?? "ALLOW"} · ${msg.slice ?? "routing…"} · streaming…`
+          : `guard: ${msg.guardAction ?? "ALLOW"} · ${msg.slice ?? "chat"} · ${(msg.lessons?.length ?? 0) > 0 ? `${msg.lessons?.length} lesson${msg.lessons?.length === 1 ? "" : "s"} · ` : ""}${fmtNum(msg.latencyMs ?? 0)} ms`
 
       const detailsBtn = el(
         "button",
@@ -1365,6 +1370,53 @@ export function mountChatPage(root: HTMLElement): void {
         renderDetailsPane()
       })
 
+      let thinkingBlock: HTMLElement | null = null
+      const hasThinking = Boolean(msg.thinking && msg.thinking.trim().length > 0)
+      if (hasThinking || (msg.streaming && !msg.content)) {
+        const defaultOpen = Boolean(msg.streaming && !msg.content)
+        const isOpen = thinkingOpenState.has(msg.id)
+          ? Boolean(thinkingOpenState.get(msg.id))
+          : defaultOpen
+        const summaryLabel =
+          msg.streaming && !msg.content
+            ? "Thinking…"
+            : `Thinking (${fmtNum((msg.thinking || "").length)} chars)`
+        const det = el(
+          "details",
+          {
+            open: isOpen,
+            "data-testid": "chat-thinking-disclosure",
+            class: "rounded-lg border border-[#e2e4dd] bg-[#f6f6f2] px-3 py-2"
+          },
+          el(
+            "summary",
+            { class: "font-mono text-[11px] text-[#52585e] hover:text-[#171a1c] cursor-pointer select-none flex items-center gap-2" },
+            msg.streaming && !msg.content
+              ? el(
+                  "span",
+                  { class: "thinking-dots", "aria-hidden": "true" },
+                  el("span"),
+                  el("span"),
+                  el("span")
+                )
+              : null,
+            summaryLabel
+          ),
+          el(
+            "div",
+            {
+              class:
+                "mt-2 pt-2 border-t border-[#e2e4dd] font-mono text-[11.5px] leading-relaxed text-[#52585e] whitespace-pre-wrap break-words max-h-[220px] overflow-y-auto chat-scroll"
+            },
+            msg.thinking || "Waiting for first token…"
+          )
+        )
+        det.addEventListener("toggle", () => {
+          thinkingOpenState.set(msg.id, det.open)
+        })
+        thinkingBlock = det
+      }
+
       const card = el(
         "div",
         {
@@ -1373,7 +1425,8 @@ export function mountChatPage(root: HTMLElement): void {
             ? "w-full max-w-[96%] px-4 py-3.5 rounded-2xl border border-[#e2c2be] bg-[#fdf3f2] space-y-2.5 min-w-0"
             : "w-full max-w-[96%] px-4 py-3.5 rounded-2xl border border-[#cfd2c9] bg-[#ffffff] space-y-2.5 min-w-0"
         },
-        renderMarkdownBlocks(msg.content),
+        thinkingBlock,
+        msg.content ? renderMarkdownBlocks(msg.content) : null,
         el(
           "div",
           { class: "pt-2 border-t border-[#eaebe5] flex flex-wrap items-center justify-between gap-2" },
@@ -1467,6 +1520,15 @@ export function mountChatPage(root: HTMLElement): void {
       label,
       createdAt: Date.now()
     })
+    const assistantMsg: ChatMessage = {
+      id: `a-${Date.now()}`,
+      role: "assistant",
+      content: "",
+      thinking: "",
+      streaming: true,
+      createdAt: Date.now()
+    }
+    t.messages.push(assistantMsg)
     saveThreads(threads)
 
     running = true
@@ -1484,48 +1546,145 @@ export function mountChatPage(root: HTMLElement): void {
     renderActivity()
     updateSendButton()
 
+    let renderScheduled = false
+    const scheduleStreamRender = () => {
+      if (renderScheduled) return
+      renderScheduled = true
+      window.requestAnimationFrame(() => {
+        renderScheduled = false
+        renderTranscript()
+        if (selectedDetailMsgId === assistantMsg.id) renderDetailsPane()
+      })
+    }
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: text, history }),
+        headers: {
+          "content-type": "application/json",
+          accept: "text/event-stream"
+        },
+        body: JSON.stringify({ message: text, history, stream: true }),
         signal: abortCtrl.signal
       })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data?.ok) {
-        throw new Error(String(data?.error || `Request failed (HTTP ${res.status})`))
-      }
-      const replyText = String(data.reply || "").trim()
-      if (!replyText) {
-        t.status = "idle"
-        t.messages.push({
-          id: `n-${Date.now()}`,
-          role: "notice",
-          content: "Agent completed without a visible response. Please retry.",
-          createdAt: Date.now()
-        })
+
+      const ctype = res.headers.get("content-type") || ""
+      if (ctype.includes("text/event-stream") && res.body) {
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let buf = ""
+        let curEvent = "message"
+        let streamError: string | null = null
+
+        while (true) {
+          const { value, done } = await reader.read()
+          if (done) break
+          buf += decoder.decode(value, { stream: true })
+          let nl: number
+          while ((nl = buf.indexOf("\n")) !== -1) {
+            const line = buf.slice(0, nl).trimEnd()
+            buf = buf.slice(nl + 1)
+            if (!line) {
+              curEvent = "message"
+              continue
+            }
+            if (line.startsWith("event:")) {
+              curEvent = line.slice(6).trim()
+              continue
+            }
+            if (!line.startsWith("data:")) continue
+            let payload: Record<string, unknown>
+            try {
+              payload = JSON.parse(line.slice(5).trim())
+            } catch {
+              continue
+            }
+            if (curEvent === "meta") {
+              assistantMsg.blocked = Boolean(payload.blocked)
+              assistantMsg.guardAction = String(payload.guardAction || "ALLOW")
+              assistantMsg.slice = String(payload.slice || "")
+              assistantMsg.model = String(payload.model || "")
+              assistantMsg.lessons = Array.isArray(payload.lessons) ? payload.lessons.map(String) : []
+              assistantMsg.guardUs = Number(payload.guardUs || 0)
+              assistantMsg.routeUs = Number(payload.routeUs || 0)
+              scheduleStreamRender()
+            } else if (curEvent === "thinking") {
+              assistantMsg.thinking = (assistantMsg.thinking || "") + String(payload.text || "")
+              scheduleStreamRender()
+            } else if (curEvent === "token") {
+              if (!assistantMsg.content && !thinkingOpenState.has(assistantMsg.id)) {
+                thinkingOpenState.set(assistantMsg.id, false)
+              }
+              assistantMsg.content += String(payload.text || "")
+              scheduleStreamRender()
+            } else if (curEvent === "done") {
+              assistantMsg.latencyMs = Number(payload.latencyMs || Date.now() - turnStartedAt)
+            } else if (curEvent === "error") {
+              streamError = String(payload.error || "Stream failed")
+            }
+          }
+        }
+
+        if (streamError) {
+          throw new Error(streamError)
+        }
+        assistantMsg.streaming = false
+        assistantMsg.content = assistantMsg.content.trim()
+        if (!assistantMsg.content) {
+          t.messages = t.messages.filter((m) => m.id !== assistantMsg.id)
+          t.status = "idle"
+          t.messages.push({
+            id: `n-${Date.now()}`,
+            role: "notice",
+            content: "Agent completed without a visible response. Please retry.",
+            createdAt: Date.now()
+          })
+        } else {
+          t.status = "idle"
+          t.updatedAt = Date.now()
+          if (!pinned && activeThreadId === t.id) {
+            unreadCount += 1
+          }
+        }
       } else {
-        t.status = "idle"
-        t.updatedAt = Date.now()
-        t.messages.push({
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          content: replyText,
-          createdAt: Date.now(),
-          blocked: Boolean(data.blocked),
-          guardAction: String(data.guardAction || "ALLOW"),
-          slice: String(data.slice || ""),
-          model: String(data.model || ""),
-          lessons: Array.isArray(data.lessons) ? data.lessons.map(String) : [],
-          latencyMs: Number(data.latencyMs || 0),
-          guardUs: Number(data.guardUs || 0),
-          routeUs: Number(data.routeUs || 0)
-        })
-      }
-      if (!pinned && activeThreadId === t.id) {
-        unreadCount += 1
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data?.ok) {
+          throw new Error(String(data?.error || `Request failed (HTTP ${res.status})`))
+        }
+        const replyText = String(data.reply || "").trim()
+        assistantMsg.streaming = false
+        if (!replyText) {
+          t.messages = t.messages.filter((m) => m.id !== assistantMsg.id)
+          t.status = "idle"
+          t.messages.push({
+            id: `n-${Date.now()}`,
+            role: "notice",
+            content: "Agent completed without a visible response. Please retry.",
+            createdAt: Date.now()
+          })
+        } else {
+          t.status = "idle"
+          t.updatedAt = Date.now()
+          assistantMsg.content = replyText
+          assistantMsg.thinking = data.thinking ? String(data.thinking) : ""
+          assistantMsg.blocked = Boolean(data.blocked)
+          assistantMsg.guardAction = String(data.guardAction || "ALLOW")
+          assistantMsg.slice = String(data.slice || "")
+          assistantMsg.model = String(data.model || "")
+          assistantMsg.lessons = Array.isArray(data.lessons) ? data.lessons.map(String) : []
+          assistantMsg.latencyMs = Number(data.latencyMs || 0)
+          assistantMsg.guardUs = Number(data.guardUs || 0)
+          assistantMsg.routeUs = Number(data.routeUs || 0)
+          if (!pinned && activeThreadId === t.id) {
+            unreadCount += 1
+          }
+        }
       }
     } catch (err) {
+      assistantMsg.streaming = false
+      if (!assistantMsg.content.trim()) {
+        t.messages = t.messages.filter((m) => m.id !== assistantMsg.id)
+      }
       if ((err as Error)?.name === "AbortError") {
         t.status = "idle"
         t.messages.push({
@@ -1553,6 +1712,7 @@ export function mountChatPage(root: HTMLElement): void {
       saveThreads(threads)
       renderSidebar()
       renderTranscript()
+      renderDetailsPane()
       renderActivity()
       updateSendButton()
     }

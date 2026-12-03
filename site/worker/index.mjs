@@ -8,6 +8,12 @@ const PACK_BYTES = new Uint8Array(defaultWardenPack);
 
 const CHAT_LESSONS = [
   {
+    id: "cf-cli-safety",
+    title: "Real cf CLI syntax & safety",
+    triggers: ["`cf`", "cf cli", "cf ", "cli", "purge", "cache", "dns", "zone", "route"],
+    rule: "Use real `cf` CLI v1 subcommands (space-separated resource groups like `cf kv namespaces create --title <name>`, `cf kv keys put <key> --namespace-id <id> --value ... --metadata ... --expiration-ttl ...`, `cf d1 create ...`, `cf r2 buckets create ...` — NEVER colon syntax like `cf kv:namespace` or `cf kv:put`). Never invent flags.",
+  },
+  {
     id: "kv-list-complete",
     title: "KV pagination uses list_complete",
     triggers: ["kv", "kv.list", "list_complete", "kv_namespaces"],
@@ -36,12 +42,6 @@ const CHAT_LESSONS = [
     title: "Modern wrangler.jsonc config",
     triggers: ["wrangler", "worker", "config", "binding", "deploy", "cron"],
     rule: "Always export default { async fetch(request, env, ctx) { ... } } in ES module Workers (never a bare named export async function fetch), and prefer wrangler.jsonc with compatibility_date and explicit binding names.",
-  },
-  {
-    id: "cf-cli-safety",
-    title: "cf CLI flags & safety",
-    triggers: ["cf ", "cli", "purge", "cache", "dns", "zone", "route"],
-    rule: "Use exact Cloudflare CLI / Wrangler subcommands, avoid inventing flags, and confirm destructive operations (purge/delete) before execution.",
   },
   {
     id: "strict-json-output",
@@ -390,6 +390,112 @@ async function handleChat(request, env) {
   ];
 
   const gwUrl = String(env.SUNDOG_GW_URL || "https://sundog-gw.customer0.dev") + "/v1/chat/completions";
+  const wantsStream = body?.stream === true || (request.headers.get("accept") || "").includes("text/event-stream");
+
+  if (wantsStream) {
+    const encoder = new TextEncoder();
+    const sseLine = (event, payload) =>
+      encoder.encode(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        try {
+          controller.enqueue(
+            sseLine("meta", {
+              blocked: false,
+              guardAction,
+              slice: cls.slice,
+              model,
+              lessons: matchedLessons.map((l) => l.title),
+              guardUs,
+              routeUs,
+            }),
+          );
+
+          const gwRes = await fetch(gwUrl, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
+            },
+            body: JSON.stringify({
+              model,
+              messages,
+              max_tokens: maxTokens,
+              temperature: 0,
+              stream: true,
+              sundog_force_tier: "workers_ai",
+            }),
+            signal: AbortSignal.timeout(30000),
+          });
+
+          if (!gwRes.ok || !gwRes.body) {
+            const errJson = await gwRes.json().catch(() => ({}));
+            const msg = String(errJson?.error?.message || errJson?.error || `Gateway HTTP ${gwRes.status}`);
+            controller.enqueue(sseLine("error", { error: msg }));
+            controller.close();
+            return;
+          }
+
+          const reader = gwRes.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            let idx;
+            while ((idx = buf.indexOf("\n")) !== -1) {
+              const rawLine = buf.slice(0, idx).trim();
+              buf = buf.slice(idx + 1);
+              if (!rawLine.startsWith("data:")) continue;
+              const dataStr = rawLine.slice(5).trim();
+              if (!dataStr || dataStr === "[DONE]") continue;
+              let chunk;
+              try {
+                chunk = JSON.parse(dataStr);
+              } catch {
+                continue;
+              }
+              const delta = chunk?.choices?.[0]?.delta;
+              const thinkPiece = delta?.reasoning_content ?? delta?.reasoning ?? "";
+              const textPiece = delta?.content ?? chunk?.response ?? "";
+              if (thinkPiece) {
+                controller.enqueue(sseLine("thinking", { text: String(thinkPiece) }));
+              }
+              if (textPiece) {
+                controller.enqueue(sseLine("token", { text: String(textPiece) }));
+              }
+            }
+          }
+
+          controller.enqueue(
+            sseLine("done", {
+              latencyMs: Math.max(1, Math.round(performance.now() - t0)),
+            }),
+          );
+          controller.close();
+        } catch (err) {
+          const msg =
+            err?.name === "TimeoutError"
+              ? "Model timed out after 30s. Please retry."
+              : String(err?.message || err);
+          controller.enqueue(sseLine("error", { error: msg }));
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-cache",
+      },
+    });
+  }
+
   const gwRes = await fetch(gwUrl, {
     method: "POST",
     headers: {
@@ -403,6 +509,7 @@ async function handleChat(request, env) {
       temperature: 0,
       sundog_force_tier: "workers_ai",
     }),
+    signal: AbortSignal.timeout(30000),
   });
   const gwJson = await gwRes.json().catch(() => ({}));
   if (!gwRes.ok) {
@@ -412,6 +519,7 @@ async function handleChat(request, env) {
     );
   }
   const reply = String(gwJson?.choices?.[0]?.message?.content ?? "").trim();
+  const thinking = String(gwJson?.choices?.[0]?.message?.reasoning_content ?? "").trim();
 
   return Response.json({
     ok: true,
@@ -424,6 +532,7 @@ async function handleChat(request, env) {
     routeUs,
     latencyMs: Math.max(1, Math.round(performance.now() - t0)),
     reply: reply || "No response returned by model.",
+    ...(thinking ? { thinking } : {}),
   });
 }
 

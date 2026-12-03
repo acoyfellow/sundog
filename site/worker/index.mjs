@@ -653,6 +653,8 @@ export default {
     if (
       url.pathname === "/lab" ||
       url.pathname === "/lab/" ||
+      url.pathname === "/bench" ||
+      url.pathname === "/bench/" ||
       url.pathname === "/chat" ||
       url.pathname.startsWith("/chat/") ||
       url.pathname === "/brand" ||

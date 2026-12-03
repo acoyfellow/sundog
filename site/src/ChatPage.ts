@@ -483,6 +483,7 @@ export function mountChatPage(root: HTMLElement): void {
     { class: "flex items-center gap-3 sm:gap-4 font-mono text-xs text-[#52585e] shrink-0" },
     modeToggleWrap,
     el("a", { href: "/", class: "hover:text-[#171a1c] transition hidden md:inline" }, "Overview"),
+    el("a", { href: "/bench", class: "hover:text-[#171a1c] transition hidden sm:inline" }, "Bench"),
     el("a", { href: "/lab", class: "hover:text-[#171a1c] transition hidden sm:inline" }, "Lab")
   )
 

@@ -791,6 +791,10 @@ const SiteHeader = ShowcaseDef.fragment((h, active: "home" | "lab" | "brand") =>
           .class("hover:text-[#171a1c] transition")
           .children("Chat"),
         h.a
+          .attr("href", "/bench")
+          .class("hover:text-[#171a1c] transition")
+          .children("Bench"),
+        h.a
           .attr("href", "/lab")
           .class(active === "lab" ? "text-[#171a1c] font-semibold" : "hover:text-[#171a1c] transition")
           .children("Lab"),
@@ -852,7 +856,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
       .run(RunWardenLab.make({ op: "status", familyId: "dns_tunnel_exfil" }))
       .run(ScheduleHeroTick.make({ step: 0, playing: true, delayMs: HERO_STEP_MS })),
 
-  head: () => [Head.title("Sundog — An Experimental Cloudflare Model")],
+  head: () => [Head.title("Sundog — Self-Healing Cloudflare AI Stack")],
 
   update: {
     LoadedData: ($, { benchmarks, snippets, fieldKnowledge }) =>
@@ -1191,7 +1195,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
         h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 py-5 sm:py-7 min-w-0`).children(
           h.div.class("font-mono text-[11px] uppercase tracking-[0.1em] text-[#c45508] font-semibold mb-2.5").children(
-            "AN EXPERIMENTAL CLOUDFLARE MODEL"
+            "SELF-HEALING CLOUDFLARE AI STACK · GATE + LORA + CHECKS"
           ),
 
           h.h1.class("text-[30px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[20ch]").children(
@@ -1613,13 +1617,13 @@ const ShowcaseAppBase = ShowcaseDef.make({
               .class("px-5 py-3 bg-[#f38020] text-[#171a1c] font-semibold hover:bg-[#e07115] transition")
               .children("Chat with Sundog →"),
             h.a
+              .attr("href", "/bench")
+              .class("px-4 py-3 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#171a1c] transition")
+              .children("A/B Bench →"),
+            h.a
               .attr("href", "/lab")
               .class("px-4 py-3 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#171a1c] transition")
-              .children("See benchmarks →"),
-            h.a
-              .attr("href", "/lab#dropin")
-              .class("px-4 py-3 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#171a1c] transition")
-              .children("Run Locally")
+              .children("Lab & Weights")
           )
         ),
 

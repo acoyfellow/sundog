@@ -524,6 +524,8 @@ export function mountBenchPage(root: HTMLElement): void {
     const activeSuite = suites.find((s) => s.id === activeSuiteId) ?? suites[0]
     const suiteTasks = activeSuite?.tasks ?? []
     const suiteRunResults = suiteTasks.map((t) => results[t.id]).filter((x): x is BenchResult => Boolean(x))
+    const sPass = suiteRunResults.filter((r) => r.compare.sundogPass).length
+    const rPass = suiteRunResults.filter((r) => r.compare.rawPass).length
     const sWins = suiteRunResults.filter((r) => r.compare.winner === "sundog").length
     const rWins = suiteRunResults.filter((r) => r.compare.winner === "raw").length
     const ties = suiteRunResults.filter((r) => r.compare.winner === "tie").length
@@ -663,20 +665,20 @@ export function mountBenchPage(root: HTMLElement): void {
       el(
         "div",
         { class: "bg-[#f6f6f2] p-3.5" },
-        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "A/B Pairs Run"),
-        el("div", { class: "mt-1 font-mono text-xl font-semibold text-[#171a1c]" }, `${suiteRunResults.length} / ${suiteTasks.length}`)
+        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "With Sundog Pass"),
+        el("div", { class: "mt-1 font-mono text-xl font-semibold text-[#14593f]" }, `${sPass} / ${suiteTasks.length}`)
       ),
       el(
         "div",
         { class: "bg-[#f6f6f2] p-3.5" },
-        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Sundog Wins"),
-        el("div", { class: "mt-1 font-mono text-xl font-semibold text-[#14593f]" }, `${sWins} wins · ${ties} ties`)
+        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Raw Model Pass"),
+        el("div", { class: "mt-1 font-mono text-xl font-semibold text-[#171a1c]" }, `${rPass} / ${suiteTasks.length}`)
       ),
       el(
         "div",
         { class: "bg-[#f6f6f2] p-3.5" },
-        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Raw Wins"),
-        el("div", { class: "mt-1 font-mono text-xl font-semibold text-[#171a1c]" }, String(rWins))
+        el("div", { class: "font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e]" }, "Head-to-Head"),
+        el("div", { class: "mt-1 font-mono text-base sm:text-lg font-semibold text-[#171a1c]" }, `${sWins}W · ${ties}T · ${rWins}L`)
       ),
       el(
         "div",

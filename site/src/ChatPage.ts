@@ -1847,6 +1847,9 @@ export function mountChatPage(root: HTMLElement): void {
             } else if (curEvent === "thinking") {
               targetArm.thinking += String(payload.text || "")
               scheduleStreamRender()
+            } else if (curEvent === "replace") {
+              targetArm.content = String(payload.text || "")
+              scheduleStreamRender()
             } else if (curEvent === "token") {
               const tk = `${assistantMsg.id}:${armKey}`
               if (!targetArm.content && !thinkingOpenState.has(tk)) {

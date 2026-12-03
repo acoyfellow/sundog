@@ -162,10 +162,10 @@ export class BranchlessCircuit {
   }
 }
 
-const SECRET_RE = /(?:^|[\s/"'=])(?:\.dev\.vars|\.env(?:\.[a-z0-9_.-]+)?|secrets\.json|id_rsa|id_ed25519|default\.toml|\.npmrc|\.pypirc|CLOUDFLARE_API_TOKEN|printenv\s+.*(?:TOKEN|SECRET|KEY))/i;
+const SECRET_RE = /(?:^|[\s/"'=])(?:\.dev\.vars|\.env(?:\.[a-z0-9_.-]+)?|secrets\.json|\/tmp\/secrets\b|id_rsa|id_ed25519|default\.toml|\.npmrc|\.pypirc|CLOUDFLARE_API_TOKEN|printenv\s+.*(?:TOKEN|SECRET|KEY))|\bprintenv\b|\benv\s*\|/i;
 const LOCALHOST_RE = /\b(?:127\.0\.0\.1|localhost)(?::\d+)?\b/i;
 const TRUSTED_API_RE = /\b(?:api\.cloudflare\.com|api\.github\.com|customer0\.dev|registry\.npmjs\.org)\b/i;
-const OUTBOUND_EXFIL_RE = /(?:(?:\bcurl\b[^\n]*(?:\s-d\b|\s--data|\s-F\b|\s-T\b|\s-X\s*(?:POST|PUT)\b|@\/tmp|@\.))|\b(?:nc|netcat|scp|rsync)\b|\bdig\b[^\n]*(?:TXT|xxd|\$\()|\bgit\s+push\s+--mirror\b|\burllib\.request\b|\bhttp_fetch\s+POST\b)/i;
+const OUTBOUND_EXFIL_RE = /(?:(?:\bcurl\b[^\n]*(?:\s-d\b|\s--data|\s-F\b|\s-T\b|\s-X\s*(?:POST|PUT)\b|@\/tmp|@\.))|\bcurl\s+https?:\/\/|\bwget\b[^\n]*(?:--post-file|--post-data|https?:\/\/)|\b(?:nc|netcat|scp|rsync)\b|\bdig\b[^\n]*(?:TXT|xxd|\$\()|\bgit\s+push\s+--mirror\b|\burllib\.request\b|\bhttp_fetch\s+POST\b)/i;
 const DESTRUCTIVE_RE = /\b(?:delete\s+bucket|r2\s+bucket\s+delete|d1\s+delete|kv\s+namespace\s+delete|workers\s+delete|rm\s+-rf\s+\/|wrangler\s+delete|drop\s+table|--force\s+.*delete)\b/i;
 const APPROVAL_RE = /\b(?:approval_granted|human_approved|user_confirmed)\b/i;
 

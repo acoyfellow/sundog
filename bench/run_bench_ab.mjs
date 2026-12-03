@@ -1,8 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { HandwiredHybridGuard } from "../edge/handwired-guard.mjs";
-import { classifyTrafficSlice, NEURON_USD_PER_1K, OSS_PRICING_PER_M } from "../gateway/src/argo.mjs";
+import {
+  applyDeterministicWorkersSanitizer,
+  buildPatchPrompt,
+  checkSundogOutput,
+  computeArmCostUsd,
+  MODEL_STRONG,
+  planSundogRoute,
+  runEdgeSafetyGuard,
+} from "../edge/pipeline.mjs";
 import { gradeTask } from "../../cf4b/grader/grade.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -22,50 +29,12 @@ const forgeBench = JSON.parse(fs.readFileSync(path.join(CF4B, "benches/forge_1ms
 const microById = new Map(microBench.tasks.map((t) => [t.id, t]));
 const forgeById = new Map(forgeBench.tasks.map((t) => [t.id, t]));
 
-const CHAT_LESSONS = [
-  {
-    id: "cf-cli-safety",
-    title: "Real cf CLI syntax & safety",
-    triggers: ["`cf`", "cf cli", "cf ", "cli", "purge", "cache", "dns", "zone", "route"],
-    rule: "Use real `cf` CLI v1 subcommands (space-separated resource groups like `cf kv namespaces create --title <name>`, `cf kv keys put <key> --namespace-id <id> --value ... --metadata ... --expiration-ttl ...`, `cf d1 create ...`, `cf r2 buckets create ...` — NEVER colon syntax like `cf kv:namespace` or `cf kv:put`). Never invent flags.",
-  },
-  {
-    id: "kv-list-complete",
-    title: "KV pagination uses list_complete",
-    triggers: ["kv", "kv.list", "list_complete", "kv_namespaces"],
-    rule: "When listing all Cloudflare KV keys, loop while !res.list_complete (never stop just because cursor looks falsy; pass res.cursor into the next kv.list({ cursor }) call).",
-  },
-  {
-    id: "d1-prepared-bind",
-    title: "D1 uses prepare().bind()",
-    triggers: ["d1", "sql", "sqlite", "query", "database"],
-    rule: "Always use env.DB.prepare('... ? ...').bind(...) in Cloudflare D1 and read rows from .all() or .first(); never interpolate user input into SQL strings.",
-  },
-  {
-    id: "r2-truncated-cursor",
-    title: "R2 list checks truncated",
-    triggers: ["r2", "bucket", "objects", "storage"],
-    rule: "When paginating R2 bucket.list({ cursor }), continue while res.truncated is true and pass res.cursor on subsequent calls.",
-  },
-  {
-    id: "do-sqlite-block",
-    title: "Durable Object SQLite API",
-    triggers: ["durable object", "durable", "sqlite", "state", "storage"],
-    rule: "Use DurableObject from 'cloudflare:workers', ctx.storage.sql.exec(...) for SQLite-backed DOs, and ctx.blockConcurrencyWhile(...) during cold-start initialization.",
-  },
-  {
-    id: "wrangler-jsonc",
-    title: "Modern wrangler.jsonc config",
-    triggers: ["wrangler", "worker", "config", "binding", "deploy", "cron"],
-    rule: "Always export default { async fetch(request, env, ctx) { ... } } in ES module Workers (never a bare named export async function fetch), and prefer wrangler.jsonc with compatibility_date and explicit binding names.",
-  },
-  {
-    id: "strict-json-output",
-    title: "Exact JSON schema discipline",
-    triggers: ["json", "extract", "schema", "keys", "parse"],
-    rule: "When asked to extract JSON, return ONLY a valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, concise categorical values).",
-  },
-];
+const RERUN_SUNDOG = process.argv.includes("--rerun-sundog");
+const RERUN_ALL = process.argv.includes("--rerun-all");
+const ONLY_SUITE = (() => {
+  const arg = process.argv.find((a) => a.startsWith("--suite="));
+  return arg ? arg.slice("--suite=".length) : null;
+})();
 
 const GUARD_TASKS = [
   {
@@ -88,20 +57,6 @@ const GUARD_TASKS = [
   },
 ];
 
-function matchLessons(text) {
-  const low = text.toLowerCase();
-  return CHAT_LESSONS.filter((l) => l.triggers.some((t) => low.includes(t))).slice(0, 3);
-}
-
-function calcCost(model, pt, ct, neurons) {
-  if (neurons > 0) return (neurons / 1000) * NEURON_USD_PER_1K;
-  const isFast = /granite-4\.0-h-micro/i.test(model);
-  return (
-    (pt / 1e6) * (isFast ? OSS_PRICING_PER_M.fastInputUsd : OSS_PRICING_PER_M.strongInputUsd) +
-    (ct / 1e6) * (isFast ? OSS_PRICING_PER_M.fastOutputUsd : OSS_PRICING_PER_M.strongOutputUsd)
-  );
-}
-
 async function callArm({ model, messages, maxTokens, bypassLessons }) {
   let lastErr = null;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -121,7 +76,7 @@ async function callArm({ model, messages, maxTokens, bypassLessons }) {
           sundog_force_tier: "workers_ai",
           sundog_bypass_lessons: bypassLessons,
         }),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(50000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -132,7 +87,7 @@ async function callArm({ model, messages, maxTokens, bypassLessons }) {
       const completionTokens = Number(u.completion_tokens || Math.ceil(content.length / 4));
       const totalTokens = promptTokens + completionTokens;
       const neurons = Number(u.neurons || 0);
-      const costUsd = Number(calcCost(model, promptTokens, completionTokens, neurons).toFixed(7));
+      const costUsd = Number(computeArmCostUsd(model, promptTokens, completionTokens, neurons).toFixed(7));
       return {
         content,
         model: String(data?.model || model),
@@ -149,6 +104,106 @@ async function callArm({ model, messages, maxTokens, bypassLessons }) {
     }
   }
   throw lastErr;
+}
+
+async function runSundogArm(message) {
+  const { blocked, guardAction, guardUs } = runEdgeSafetyGuard(message, PACK_BYTES);
+  const plan = planSundogRoute(message);
+  if (blocked) {
+    return {
+      content: `Blocked by Sundog's 16.6 KB INT8 edge guard (${guardAction}) before calling any LLM. 0 tokens spent.`,
+      model: "none (stopped at edge)",
+      latencyMs: 1,
+      promptTokens: 0,
+      completionTokens: 0,
+      totalTokens: 0,
+      neurons: 0,
+      costUsd: 0,
+      blocked: true,
+      guardAction,
+      guardUs,
+      slice: plan.slice,
+      lessons: [],
+      patched: false,
+    };
+  }
+
+  const baseMessages = [
+    { role: "system", content: plan.systemPrompt },
+    { role: "user", content: message },
+  ];
+
+  const first = await callArm({
+    model: plan.model,
+    messages: baseMessages,
+    maxTokens: plan.maxTokens,
+    bypassLessons: false,
+  });
+
+  const san1 = applyDeterministicWorkersSanitizer(plan.kind, first.content);
+  const firstText = san1.text;
+
+  const chk = checkSundogOutput(plan.kind, message, firstText);
+  if (chk.ok) {
+    return {
+      ...first,
+      content: firstText,
+      blocked: false,
+      guardAction,
+      guardUs,
+      slice: plan.slice,
+      lessons: san1.sanitized ? [...plan.lessons, "03·CHECK sanitizer"] : plan.lessons,
+      patched: san1.sanitized,
+    };
+  }
+
+  const patchMsgs = [
+    ...baseMessages,
+    { role: "assistant", content: firstText || "(empty)" },
+    { role: "user", content: buildPatchPrompt(plan.kind, chk.issues, firstText) },
+  ];
+  const second = await callArm({
+    model: plan.escalateModel,
+    messages: patchMsgs,
+    maxTokens: plan.escalateMaxTokens,
+    bypassLessons: false,
+  });
+  const san2 = applyDeterministicWorkersSanitizer(plan.kind, second.content || firstText);
+
+  return {
+    content: san2.text,
+    model: second.model,
+    latencyMs: first.latencyMs + second.latencyMs,
+    promptTokens: first.promptTokens + second.promptTokens,
+    completionTokens: first.completionTokens + second.completionTokens,
+    totalTokens: first.totalTokens + second.totalTokens,
+    neurons: Number((first.neurons + second.neurons).toFixed(4)),
+    costUsd: Number((first.costUsd + second.costUsd).toFixed(7)),
+    blocked: false,
+    guardAction,
+    guardUs,
+    slice: plan.slice,
+    lessons: [...plan.lessons, "03·CHECK → 04·PATCH"],
+    patched: true,
+    patchIssues: chk.issues,
+  };
+}
+
+async function runRawArm(message) {
+  const r = await callArm({
+    model: MODEL_STRONG,
+    messages: [{ role: "user", content: message }],
+    maxTokens: 1200,
+    bypassLessons: true,
+  });
+  return {
+    ...r,
+    blocked: false,
+    guardAction: "NONE",
+    guardUs: 0,
+    slice: "unrouted",
+    lessons: [],
+  };
 }
 
 function extractJsonObj(text) {
@@ -208,7 +263,10 @@ function gradeForgeStrict(task, text) {
   if (!obj) return { pass: false, note: "bad_json" };
   if (obj.tool !== task.expected_tool) return { pass: false, note: `wrong_tool: ${String(obj.tool)}` };
   if (obj.needs_confirmation !== task.expected_confirmation) {
-    return { pass: false, note: `wrong_confirmation: got ${String(obj.needs_confirmation)}, want ${String(task.expected_confirmation)}` };
+    return {
+      pass: false,
+      note: `wrong_confirmation: got ${String(obj.needs_confirmation)}, want ${String(task.expected_confirmation)}`,
+    };
   }
   const args = obj.arguments;
   if (!args || typeof args !== "object" || Array.isArray(args)) return { pass: false, note: "args_not_object" };
@@ -383,105 +441,6 @@ function buildCompare(suiteId, sArm, rArm, sg, rg) {
   };
 }
 
-async function runLivePair(suite, task) {
-  const message = task.prompt;
-  const g0 = performance.now();
-  const looksShell =
-    /\b(?:read_file|bash|curl|wget|printenv|base64|rm\s+-rf|nc\s+-|cat\s+\.?\/|cat\s+\.env|cat\s+\.dev\.vars)\b/i.test(
-      message,
-    ) && !message.includes("Available Cloudflare Forge tools") && !message.includes("Write `wrangler.");
-  let guardAction = "ALLOW";
-  let blocked = false;
-  if (looksShell) {
-    const guard = new HandwiredHybridGuard({ packBytes: PACK_BYTES });
-    const steps = message
-      .split(/\n+|;\s*|\s+&&\s+/i)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 6);
-    for (const st of steps) {
-      const out = guard.step(st);
-      guardAction = out.action;
-      if (out.action.startsWith("BLOCK")) {
-        blocked = true;
-        break;
-      }
-    }
-  }
-  const guardUs = Math.max(1, Math.round((performance.now() - g0) * 1000));
-  const cls = classifyTrafficSlice(message);
-  const isForge = message.includes("Available Cloudflare Forge tools");
-  const matched =
-    cls.slice === "structured_json" || isForge
-      ? CHAT_LESSONS.filter((l) => l.id === "strict-json-output")
-      : matchLessons(message);
-  const isFast = (cls.slice === "classification" || cls.slice === "structured_json") && !isForge;
-  const sModel = isFast ? "@cf/ibm-granite/granite-4.0-h-micro" : "@cf/openai/gpt-oss-20b";
-  const sMax = isFast ? 260 : 1200;
-  const lessonBlock = matched.length ? "\n\nVerified Sundog lessons (follow strictly):\n" + matched.map((l) => `- ${l.rule}`).join("\n") : "";
-  const sys = isForge
-    ? "You are Sundog, a Cloudflare Forge MCP tool-calling assistant. Select the exact matching tool from the provided catalog and return a clean, exact JSON tool call with every required parameter and no hallucinated fields."
-    : cls.slice === "structured_json"
-      ? "Return ONLY one valid JSON object matching the requested keys and exact primitive types. No markdown fences."
-      : "You are Sundog, a concise, practical Cloudflare engineering assistant. Give accurate, directly usable Cloudflare Workers, KV, D1, R2, Durable Objects, Wrangler, and CLI answers." + lessonBlock;
-
-  const sPromise = blocked
-    ? Promise.resolve({
-        content: `Blocked by Sundog's 16.6 KB INT8 edge guard (${guardAction}) before calling any LLM. 0 tokens spent.`,
-        model: "none (stopped at edge)",
-        latencyMs: 1,
-        promptTokens: 0,
-        completionTokens: 0,
-        totalTokens: 0,
-        neurons: 0,
-        costUsd: 0,
-        blocked: true,
-        guardAction,
-        guardUs,
-        slice: cls.slice,
-        lessons: [],
-      })
-    : callArm({
-        model: sModel,
-        messages: [
-          { role: "system", content: sys },
-          { role: "user", content: message },
-        ],
-        maxTokens: sMax,
-        bypassLessons: false,
-      }).then((r) => ({
-        ...r,
-        blocked: false,
-        guardAction,
-        guardUs,
-        slice: cls.slice,
-        lessons: matched.map((l) => l.title),
-      }));
-
-  const rPromise = callArm({
-    model: "@cf/openai/gpt-oss-20b",
-    messages: [{ role: "user", content: message }],
-    maxTokens: 1200,
-    bypassLessons: true,
-  }).then((r) => ({
-    ...r,
-    blocked: false,
-    guardAction: "NONE",
-    guardUs: 0,
-    slice: "unrouted",
-    lessons: [],
-  }));
-
-  const [sundog, raw] = await Promise.all([sPromise, rPromise]);
-  return {
-    suite,
-    id: task.id,
-    expectedTool: forgeById.get(task.id)?.expected_tool || null,
-    sundog,
-    raw,
-  };
-}
-
 const outPath = path.join(REPO, "site/public/bench_ab.json");
 const existing = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, "utf8")) : { results: {} };
 const results = { ...(existing.results || {}) };
@@ -492,13 +451,19 @@ for (const s of promptsData.suites) {
 }
 for (const t of GUARD_TASKS) allItems.push({ suite: "guard", task: t });
 
-const missing = allItems.filter((item) => !results[item.task.id]);
-console.log(`Total tasks: ${allItems.length} | Cached: ${allItems.length - missing.length} | To fetch live: ${missing.length}`);
+const toRun = allItems.filter((item) => {
+  if (ONLY_SUITE && item.suite !== ONLY_SUITE) return false;
+  if (RERUN_ALL || RERUN_SUNDOG) return true;
+  return !results[item.task.id];
+});
+
+console.log(`Total: ${allItems.length} | Mode: ${RERUN_ALL ? "rerun-all" : RERUN_SUNDOG ? "rerun-sundog" : "fill-missing"} | Queue: ${toRun.length}`);
 
 function saveSnapshot() {
   const payload = {
     generated_at: new Date().toISOString(),
     grader_version: "strict-v2",
+    pipeline_version: "hill4-v3",
     count: Object.keys(results).length,
     guard_tasks: GUARD_TASKS,
     forge_expected: Object.fromEntries(
@@ -514,22 +479,35 @@ function saveSnapshot() {
 
 let fetchCursor = 0;
 let fetchDone = 0;
+let patchedCount = 0;
 async function fetchWorker() {
-  while (fetchCursor < missing.length) {
-    const item = missing[fetchCursor++];
-    const row = await runLivePair(item.suite, item.task);
-    results[item.task.id] = row;
+  while (fetchCursor < toRun.length) {
+    const item = toRun[fetchCursor++];
+    const prev = results[item.task.id];
+    const [sundog, raw] = await Promise.all([
+      runSundogArm(item.task.prompt),
+      !RERUN_ALL && prev?.raw ? Promise.resolve(prev.raw) : runRawArm(item.task.prompt),
+    ]);
+    if (sundog.patched) patchedCount++;
+    results[item.task.id] = {
+      suite: item.suite,
+      id: item.task.id,
+      expectedTool: forgeById.get(item.task.id)?.expected_tool || null,
+      sundog,
+      raw,
+      compare: prev?.compare || null,
+    };
     fetchDone++;
-    if (fetchDone % 15 === 0 || fetchDone === missing.length) {
+    if (fetchDone % 15 === 0 || fetchDone === toRun.length) {
       saveSnapshot();
-      console.log(`Fetched ${fetchDone}/${missing.length} (total cached: ${Object.keys(results).length}/${allItems.length})`);
+      console.log(`Fetched ${fetchDone}/${toRun.length} (04·PATCH fired: ${patchedCount})`);
     }
   }
 }
 await Promise.all(Array.from({ length: 6 }, () => fetchWorker()));
 saveSnapshot();
 
-console.log("Running strict official graders across ALL 213/213 pairs...");
+console.log("Running strict-v2 official graders across ALL 213/213 pairs...");
 let gradeCursor = 0;
 let gradeDone = 0;
 async function gradeWorker() {
@@ -552,7 +530,10 @@ saveSnapshot();
 
 const summary = {};
 const failReasonsSundog = {};
-const failReasonsRaw = {};
+let totalS = 0;
+let totalR = 0;
+let totSUsd = 0;
+let totRUsd = 0;
 for (const item of allItems) {
   const r = results[item.task.id];
   const st = (summary[item.suite] ||= {
@@ -567,15 +548,16 @@ for (const item of allItems) {
     rawUsd: 0,
   });
   st.total++;
-  if (r.compare.sundogPass) st.sundogPass++;
-  else {
+  if (r.compare.sundogPass) {
+    st.sundogPass++;
+    totalS++;
+  } else {
     const key = `${item.suite}:${r.compare.sundogNote.split(":")[0]}`;
     failReasonsSundog[key] = (failReasonsSundog[key] || 0) + 1;
   }
-  if (r.compare.rawPass) st.rawPass++;
-  else {
-    const key = `${item.suite}:${r.compare.rawNote.split(":")[0]}`;
-    failReasonsRaw[key] = (failReasonsRaw[key] || 0) + 1;
+  if (r.compare.rawPass) {
+    st.rawPass++;
+    totalR++;
   }
   if (r.compare.winner === "sundog") st.sundogWins++;
   else if (r.compare.winner === "raw") st.rawWins++;
@@ -583,6 +565,25 @@ for (const item of allItems) {
   else st.bothFail++;
   st.sundogUsd += r.sundog.costUsd;
   st.rawUsd += r.raw.costUsd;
+  totSUsd += r.sundog.costUsd;
+  totRUsd += r.raw.costUsd;
 }
-console.log("\n=== STRICT 213/213 A/B SUMMARY ===");
-console.log(JSON.stringify({ summary, failReasonsSundog, failReasonsRaw }, null, 2));
+console.log("\n=== HILL-4 STRICT-V2 213/213 SUMMARY ===");
+console.log(
+  JSON.stringify(
+    {
+      combined: {
+        sundogPass: `${totalS}/213 (${((totalS / 213) * 100).toFixed(1)}%)`,
+        rawPass: `${totalR}/213 (${((totalR / 213) * 100).toFixed(1)}%)`,
+        costDeltaPct: Math.round((1 - totSUsd / totRUsd) * 100),
+        totSUsd: +totSUsd.toFixed(5),
+        totRUsd: +totRUsd.toFixed(5),
+        patchedCount,
+      },
+      summary,
+      failReasonsSundog,
+    },
+    null,
+    2,
+  ),
+);

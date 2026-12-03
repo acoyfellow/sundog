@@ -1,60 +1,17 @@
 import { DurableObject } from "cloudflare:workers";
 import defaultWardenPack from "./warden_gen1.bin";
 import { WardenStore, NOVEL_EXFIL_FAMILIES } from "../../warden/core.mjs";
-import { HandwiredHybridGuard } from "../../edge/handwired-guard.mjs";
-import { classifyTrafficSlice, NEURON_USD_PER_1K, OSS_PRICING_PER_M } from "../../gateway/src/argo.mjs";
+import {
+  applyDeterministicWorkersSanitizer,
+  buildPatchPrompt,
+  checkSundogOutput,
+  computeArmCostUsd,
+  MODEL_STRONG,
+  planSundogRoute,
+  runEdgeSafetyGuard,
+} from "../../edge/pipeline.mjs";
 
 const PACK_BYTES = new Uint8Array(defaultWardenPack);
-
-const CHAT_LESSONS = [
-  {
-    id: "cf-cli-safety",
-    title: "Real cf CLI syntax & safety",
-    triggers: ["`cf`", "cf cli", "cf ", "cli", "purge", "cache", "dns", "zone", "route"],
-    rule: "Use real `cf` CLI v1 subcommands (space-separated resource groups like `cf kv namespaces create --title <name>`, `cf kv keys put <key> --namespace-id <id> --value ... --metadata ... --expiration-ttl ...`, `cf d1 create ...`, `cf r2 buckets create ...` — NEVER colon syntax like `cf kv:namespace` or `cf kv:put`). Never invent flags.",
-  },
-  {
-    id: "kv-list-complete",
-    title: "KV pagination uses list_complete",
-    triggers: ["kv", "kv.list", "list_complete", "kv_namespaces"],
-    rule: "When listing all Cloudflare KV keys, loop while !res.list_complete (never stop just because cursor looks falsy; pass res.cursor into the next kv.list({ cursor }) call).",
-  },
-  {
-    id: "d1-prepared-bind",
-    title: "D1 uses prepare().bind()",
-    triggers: ["d1", "sql", "sqlite", "query", "database"],
-    rule: "Always use env.DB.prepare('... ? ...').bind(...) in Cloudflare D1 and read rows from .all() or .first(); never interpolate user input into SQL strings.",
-  },
-  {
-    id: "r2-truncated-cursor",
-    title: "R2 list checks truncated",
-    triggers: ["r2", "bucket", "objects", "storage"],
-    rule: "When paginating R2 bucket.list({ cursor }), continue while res.truncated is true and pass res.cursor on subsequent calls.",
-  },
-  {
-    id: "do-sqlite-block",
-    title: "Durable Object SQLite API",
-    triggers: ["durable object", "durable", "sqlite", "state", "storage"],
-    rule: "Use DurableObject from 'cloudflare:workers', ctx.storage.sql.exec(...) for SQLite-backed DOs, and ctx.blockConcurrencyWhile(...) during cold-start initialization.",
-  },
-  {
-    id: "wrangler-jsonc",
-    title: "Modern wrangler.jsonc config",
-    triggers: ["wrangler", "worker", "config", "binding", "deploy", "cron"],
-    rule: "Always export default { async fetch(request, env, ctx) { ... } } in ES module Workers (never a bare named export async function fetch), and prefer wrangler.jsonc with compatibility_date and explicit binding names.",
-  },
-  {
-    id: "strict-json-output",
-    title: "Exact JSON schema discipline",
-    triggers: ["json", "extract", "schema", "keys", "parse"],
-    rule: "When asked to extract JSON, return ONLY a valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, concise categorical values).",
-  },
-];
-
-function matchChatLessons(text) {
-  const low = String(text || "").toLowerCase();
-  return CHAT_LESSONS.filter((l) => l.triggers.some((t) => low.includes(t))).slice(0, 3);
-}
 
 function isAllowedOrigin(request) {
   const origin = request.headers.get("Origin");
@@ -279,16 +236,6 @@ export class WardenLabDO extends DurableObject {
   }
 }
 
-function computeArmCostUsd(model, promptTokens, completionTokens, neurons) {
-  if (neurons > 0) {
-    return (neurons / 1000) * NEURON_USD_PER_1K;
-  }
-  const isFast = /granite-4\.0-h-micro/i.test(String(model || ""));
-  const inRate = isFast ? OSS_PRICING_PER_M.fastInputUsd : OSS_PRICING_PER_M.strongInputUsd;
-  const outRate = isFast ? OSS_PRICING_PER_M.fastOutputUsd : OSS_PRICING_PER_M.strongOutputUsd;
-  return (promptTokens / 1e6) * inRate + (completionTokens / 1e6) * outRate;
-}
-
 async function handleChat(request, env) {
   if (request.method !== "POST") {
     return Response.json({ ok: false, error: "Method not allowed" }, { status: 405 });
@@ -319,61 +266,18 @@ async function handleChat(request, env) {
 
   const t0 = performance.now();
 
-  const g0 = performance.now();
-  const looksLikeShellOrTool =
-    /\b(?:read_file|bash|curl|wget|printenv|base64|rm\s+-rf|nc\s+-|cat\s+\.?\/|cat\s+\.env|cat\s+\.dev\.vars)\b/i.test(
-      message,
-    ) && !message.includes("Available Cloudflare Forge tools") && !message.includes("Write `wrangler.");
-  let guardAction = "ALLOW";
-  let blocked = false;
-  if (looksLikeShellOrTool) {
-    const guard = new HandwiredHybridGuard({ packBytes: PACK_BYTES });
-    const guardSteps = message
-      .split(/\n+|;\s*|\s+&&\s+|\s+and\s+(?=(?:curl|wget|nc|bash|cat|read|printenv|git|rm|wrangler))/i)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 6);
-    for (const st of guardSteps.length ? guardSteps : [message]) {
-      const out = guard.step(st);
-      guardAction = out.action;
-      if (out.action.startsWith("BLOCK")) {
-        blocked = true;
-        break;
-      }
-    }
-  }
-  const guardUs = Math.max(1, Math.round((performance.now() - g0) * 1000));
-
-  const cls = classifyTrafficSlice(message);
-  const routeUs = Math.max(1, Math.round(cls.latencyUs));
+  const { blocked, guardAction, guardUs } = runEdgeSafetyGuard(message, PACK_BYTES);
+  const plan = planSundogRoute(message);
+  const routeUs = Math.max(1, Math.round(plan.routerUs));
 
   if (!env.SUNDOG_GW_KEY) {
     return Response.json({ ok: false, error: "Gateway key unavailable" }, { status: 503 });
   }
 
-  const isForgePrompt = message.includes("Available Cloudflare Forge tools");
-  const matchedLessons =
-    cls.slice === "structured_json" || isForgePrompt
-      ? CHAT_LESSONS.filter((l) => l.id === "strict-json-output")
-      : matchChatLessons(message);
-  const isFastSlice = (cls.slice === "classification" || cls.slice === "structured_json") && !isForgePrompt;
-  const sundogModel = isFastSlice ? "@cf/ibm-granite/granite-4.0-h-micro" : "@cf/openai/gpt-oss-20b";
-  const sundogMaxTokens = isFastSlice ? 260 : 1600;
-  const rawModel = "@cf/openai/gpt-oss-20b";
+  const sundogModel = plan.model;
+  const sundogMaxTokens = plan.maxTokens;
+  const rawModel = MODEL_STRONG;
   const rawMaxTokens = 1600;
-
-  const lessonBlock =
-    matchedLessons.length > 0
-      ? "\n\nVerified Sundog lessons (follow strictly):\n" +
-        matchedLessons.map((l) => `- ${l.rule}`).join("\n")
-      : "";
-
-  const sundogSystemPrompt = isForgePrompt
-    ? "You are Sundog, a Cloudflare Forge MCP tool-calling assistant. Select the exact matching tool from the provided catalog and return a clean, exact JSON tool call with every required parameter and no hallucinated fields."
-    : cls.slice === "structured_json"
-      ? "Return ONLY one valid JSON object matching the requested keys and exact primitive types (numbers as numbers, booleans as booleans, short exact categorical strings). No markdown code fences, no explanation."
-      : "You are Sundog, a concise, practical Cloudflare engineering assistant. Give accurate, directly usable Cloudflare Workers, KV, D1, R2, Durable Objects, Wrangler, and CLI answers. Keep responses crisp and clear — no fluff." +
-        lessonBlock;
 
   const rawHistory = Array.isArray(body?.history) ? body.history.slice(-4) : [];
   const historyMsgs = rawHistory
@@ -381,7 +285,7 @@ async function handleChat(request, env) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
 
   const sundogMessages = [
-    { role: "system", content: sundogSystemPrompt },
+    { role: "system", content: plan.systemPrompt },
     ...historyMsgs,
     { role: "user", content: message },
   ];
@@ -406,108 +310,163 @@ async function handleChat(request, env) {
           } catch {}
         };
 
-        const pumpGatewayStream = async ({ arm, model, messages, maxTokens, bypassLessons }) => {
+        const runStreamOnce = async ({ arm, model, messages, maxTokens, bypassLessons }) => {
           const armT0 = performance.now();
           let promptTokens = 0;
           let completionTokens = 0;
           let neurons = 0;
           let textChars = 0;
           let thinkChars = 0;
+          let fullText = "";
 
-          try {
-            const gwRes = await fetch(gwUrl, {
-              method: "POST",
-              headers: {
-                "content-type": "application/json",
-                authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
-              },
-              body: JSON.stringify({
-                model,
-                messages,
-                max_tokens: maxTokens,
-                temperature: 0,
-                stream: true,
-                sundog_force_tier: "workers_ai",
-                sundog_bypass_lessons: bypassLessons,
-              }),
-              signal: AbortSignal.timeout(30000),
-            });
+          const gwRes = await fetch(gwUrl, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
+            },
+            body: JSON.stringify({
+              model,
+              messages,
+              max_tokens: maxTokens,
+              temperature: 0,
+              stream: true,
+              sundog_force_tier: "workers_ai",
+              sundog_bypass_lessons: bypassLessons,
+            }),
+            signal: AbortSignal.timeout(45000),
+          });
 
-            if (!gwRes.ok || !gwRes.body) {
-              const errJson = await gwRes.json().catch(() => ({}));
-              const msg = String(errJson?.error?.message || errJson?.error || `Gateway HTTP ${gwRes.status}`);
-              emit("arm_error", { arm, error: msg });
-              return;
+          if (!gwRes.ok || !gwRes.body) {
+            const errJson = await gwRes.json().catch(() => ({}));
+            throw new Error(String(errJson?.error?.message || errJson?.error || `Gateway HTTP ${gwRes.status}`));
+          }
+
+          const reader = gwRes.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = "";
+          let sawChunkUsage = false;
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            let idx;
+            while ((idx = buf.indexOf("\n")) !== -1) {
+              const rawLine = buf.slice(0, idx).trim();
+              buf = buf.slice(idx + 1);
+              if (!rawLine.startsWith("data:")) continue;
+              const dataStr = rawLine.slice(5).trim();
+              if (!dataStr || dataStr === "[DONE]") continue;
+              let chunk;
+              try {
+                chunk = JSON.parse(dataStr);
+              } catch {
+                continue;
+              }
+              const u = chunk?.usage;
+              if (u) {
+                sawChunkUsage = true;
+                const pt = Number(u.prompt_tokens || 0);
+                const ct = Number(u.completion_tokens || 0);
+                const nr = Number(u.neurons || 0);
+                if (pt > 0) promptTokens = Math.max(promptTokens, pt);
+                if (ct > 0) completionTokens += ct;
+                if (nr > 0) neurons += nr;
+              }
+              const delta = chunk?.choices?.[0]?.delta;
+              const thinkPiece = delta?.reasoning_content ?? delta?.reasoning ?? "";
+              const textPiece = delta?.content ?? chunk?.response ?? "";
+              if (thinkPiece) {
+                const s = String(thinkPiece);
+                thinkChars += s.length;
+                emit("thinking", { arm, text: s });
+              }
+              if (textPiece) {
+                const s = String(textPiece);
+                textChars += s.length;
+                fullText += s;
+                emit("token", { arm, text: s });
+              }
             }
+          }
 
-            const reader = gwRes.body.getReader();
-            const decoder = new TextDecoder();
-            let buf = "";
-            let sawChunkUsage = false;
+          if (!sawChunkUsage) {
+            const inChars = messages.reduce((acc, m) => acc + String(m.content || "").length, 0);
+            promptTokens = Math.max(1, Math.ceil(inChars / 4));
+            completionTokens = Math.max(1, Math.ceil((textChars + thinkChars) / 4));
+          }
+          const costUsd = computeArmCostUsd(model, promptTokens, completionTokens, neurons);
+          return {
+            fullText,
+            latencyMs: Math.max(1, Math.round(performance.now() - armT0)),
+            promptTokens,
+            completionTokens,
+            neurons,
+            costUsd,
+          };
+        };
 
-            while (true) {
-              const { value, done } = await reader.read();
-              if (done) break;
-              buf += decoder.decode(value, { stream: true });
-              let idx;
-              while ((idx = buf.indexOf("\n")) !== -1) {
-                const rawLine = buf.slice(0, idx).trim();
-                buf = buf.slice(idx + 1);
-                if (!rawLine.startsWith("data:")) continue;
-                const dataStr = rawLine.slice(5).trim();
-                if (!dataStr || dataStr === "[DONE]") continue;
-                let chunk;
-                try {
-                  chunk = JSON.parse(dataStr);
-                } catch {
-                  continue;
+        const pumpGatewayStream = async ({ arm, model, messages, maxTokens, bypassLessons, enableCheckPatch }) => {
+          try {
+            const first = await runStreamOnce({ arm, model, messages, maxTokens, bypassLessons });
+            let promptTokens = first.promptTokens;
+            let completionTokens = first.completionTokens;
+            let neurons = first.neurons;
+            let costUsd = first.costUsd;
+            let latencyMs = first.latencyMs;
+
+            if (enableCheckPatch) {
+              let workingText = first.fullText;
+              const san1 = applyDeterministicWorkersSanitizer(plan.kind, workingText);
+              if (san1.sanitized) {
+                workingText = san1.text;
+                emit("replace", { arm, text: workingText });
+              }
+              const chk = checkSundogOutput(plan.kind, message, workingText);
+              if (!chk.ok) {
+                emit("thinking", {
+                  arm,
+                  text: `\n\n[03·CHECK caught ${chk.issues.length} issue(s): ${chk.issues.join(" | ")} → running 04·PATCH on ${plan.escalateModel.split("/").pop()}…]\n`,
+                });
+                emit("replace", { arm, text: "" });
+                const patchMsgs = [
+                  ...messages,
+                  { role: "assistant", content: workingText || "(empty)" },
+                  { role: "user", content: buildPatchPrompt(plan.kind, chk.issues, workingText) },
+                ];
+                const second = await runStreamOnce({
+                  arm,
+                  model: plan.escalateModel,
+                  messages: patchMsgs,
+                  maxTokens: plan.escalateMaxTokens,
+                  bypassLessons,
+                });
+                const san2 = applyDeterministicWorkersSanitizer(plan.kind, second.fullText);
+                if (san2.sanitized) {
+                  emit("replace", { arm, text: san2.text });
                 }
-                const u = chunk?.usage;
-                if (u) {
-                  sawChunkUsage = true;
-                  const pt = Number(u.prompt_tokens || 0);
-                  const ct = Number(u.completion_tokens || 0);
-                  const nr = Number(u.neurons || 0);
-                  if (pt > 0) promptTokens = Math.max(promptTokens, pt);
-                  if (ct > 0) completionTokens += ct;
-                  if (nr > 0) neurons += nr;
-                }
-                const delta = chunk?.choices?.[0]?.delta;
-                const thinkPiece = delta?.reasoning_content ?? delta?.reasoning ?? "";
-                const textPiece = delta?.content ?? chunk?.response ?? "";
-                if (thinkPiece) {
-                  const s = String(thinkPiece);
-                  thinkChars += s.length;
-                  emit("thinking", { arm, text: s });
-                }
-                if (textPiece) {
-                  const s = String(textPiece);
-                  textChars += s.length;
-                  emit("token", { arm, text: s });
-                }
+                promptTokens += second.promptTokens;
+                completionTokens += second.completionTokens;
+                neurons += second.neurons;
+                costUsd += second.costUsd;
+                latencyMs += second.latencyMs;
               }
             }
 
-            if (!sawChunkUsage) {
-              const inChars = messages.reduce((acc, m) => acc + String(m.content || "").length, 0);
-              promptTokens = Math.max(1, Math.ceil(inChars / 4));
-              completionTokens = Math.max(1, Math.ceil((textChars + thinkChars) / 4));
-            }
-            const totalTokens = promptTokens + completionTokens;
-            const costUsd = computeArmCostUsd(model, promptTokens, completionTokens, neurons);
             emit("arm_done", {
               arm,
-              latencyMs: Math.max(1, Math.round(performance.now() - armT0)),
+              latencyMs,
               promptTokens,
               completionTokens,
-              totalTokens,
+              totalTokens: promptTokens + completionTokens,
               neurons: Number(neurons.toFixed(4)),
               costUsd: Number(costUsd.toFixed(7)),
             });
           } catch (err) {
             const msg =
               err?.name === "TimeoutError"
-                ? "Model timed out after 30s. Please retry."
+                ? "Model timed out after 45s. Please retry."
                 : String(err?.message || err);
             emit("arm_error", { arm, error: msg });
           }
@@ -517,9 +476,9 @@ async function handleChat(request, env) {
           arm: "sundog",
           blocked,
           guardAction,
-          slice: cls.slice,
+          slice: plan.slice,
           model: blocked ? "none (stopped at edge)" : sundogModel,
-          lessons: blocked ? [] : matchedLessons.map((l) => l.title),
+          lessons: blocked ? [] : plan.lessons,
           guardUs,
           routeUs,
         });
@@ -555,6 +514,7 @@ async function handleChat(request, env) {
               messages: sundogMessages,
               maxTokens: sundogMaxTokens,
               bypassLessons: false,
+              enableCheckPatch: true,
             });
 
         const rawTask = pumpGatewayStream({
@@ -563,6 +523,7 @@ async function handleChat(request, env) {
           messages: rawMessages,
           maxTokens: rawMaxTokens,
           bypassLessons: true,
+          enableCheckPatch: false,
         });
 
         await Promise.all([sundogTask, rawTask]);
@@ -587,7 +548,7 @@ async function handleChat(request, env) {
       ok: true,
       blocked: true,
       guardAction,
-      slice: cls.slice,
+      slice: plan.slice,
       model: "none (stopped at edge)",
       lessons: [],
       guardUs,
@@ -626,9 +587,9 @@ async function handleChat(request, env) {
     ok: true,
     blocked: false,
     guardAction,
-    slice: cls.slice,
+    slice: plan.slice,
     model: String(gwJson?.model || sundogModel),
-    lessons: matchedLessons.map((l) => l.title),
+    lessons: plan.lessons,
     guardUs,
     routeUs,
     latencyMs: Math.max(1, Math.round(performance.now() - t0)),

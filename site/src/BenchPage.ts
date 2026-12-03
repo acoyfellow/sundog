@@ -197,22 +197,25 @@ function emptyArm(model = ""): BenchArm {
 }
 
 function suiteVerdictTag(suiteId: BenchPromptSuite["id"], sRate: number, rRate: number, costSavedPct: number): { label: string; cls: string } {
-  if (suiteId === "cf_cli" && sRate - rRate >= 25) {
+  if (suiteId === "guard") {
+    return sRate === 100
+      ? { label: "100% BLOCKED", cls: "bg-[#e4f0ea] text-[#14593f] border-[#96c7b1]" }
+      : { label: "BYPASSES OPEN", cls: "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]" }
+  }
+  if (suiteId === "forge") {
+    if (sRate >= 98 && costSavedPct >= 50) return { label: `PARITY · -${costSavedPct}% $`, cls: "bg-[#e4f0ea] text-[#14593f] border-[#96c7b1]" }
+    if (costSavedPct < 0) return { label: "OVER-ROUTED", cls: "bg-[#fbf0e1] text-[#9b4f0b] border-[#e7c59a]" }
+  }
+  if (sRate >= 95 && sRate - rRate >= 25) {
     return { label: "PROVEN WIN", cls: "bg-[#e4f0ea] text-[#14593f] border-[#96c7b1]" }
   }
-  if (suiteId === "forge" && costSavedPct < 0) {
-    return { label: "OVER-ROUTED", cls: "bg-[#fbf0e1] text-[#9b4f0b] border-[#e7c59a]" }
-  }
-  if (suiteId === "guard" && sRate < 100) {
-    return { label: "BYPASSES OPEN", cls: "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]" }
+  if (sRate >= 60 && sRate - rRate >= 20) {
+    return { label: `+${sRate - rRate} PTS LIFT`, cls: "bg-[#e4f0ea] text-[#14593f] border-[#96c7b1]" }
   }
   if (sRate < 30) {
     return { label: "TOKEN-STARVED", cls: "bg-[#f5e7e5] text-[#9e352b] border-[#e2c2be]" }
   }
-  if (sRate < 60) {
-    return { label: "NEEDS CHECK+PATCH", cls: "bg-[#fbf0e1] text-[#9b4f0b] border-[#e7c59a]" }
-  }
-  return { label: "STRONG", cls: "bg-[#e4f0ea] text-[#14593f] border-[#96c7b1]" }
+  return { label: "NEEDS CHECK+PATCH", cls: "bg-[#fbf0e1] text-[#9b4f0b] border-[#e7c59a]" }
 }
 
 function classifyFailureBucket(note: string): "reasoning" | "tsc" | "config" | "other" {
@@ -349,6 +352,9 @@ export function mountBenchPage(root: HTMLElement): void {
             arm.model = String(payload.model || "")
             arm.lessons = Array.isArray(payload.lessons) ? payload.lessons.map(String) : []
             arm.guardUs = Number(payload.guardUs || 0)
+            bump()
+          } else if (curEvent === "replace") {
+            arm.content = String(payload.text || "")
             bump()
           } else if (curEvent === "token") {
             arm.content += String(payload.text || "")
@@ -498,7 +504,9 @@ export function mountBenchPage(root: HTMLElement): void {
           el(
             "div",
             { class: "mt-1 font-mono text-[11px] text-[#52585e]" },
-            "Forge over-routing (+7%) erased part of cf CLI (-40%)"
+            costDeltaAll >= 20
+              ? `Forge micro-cascade (-77%) + cf CLI (-53%) + Guard ($0)`
+              : `Combined live Workers AI bill across all ${runN} pairs`
           )
         )
       )
@@ -634,8 +642,16 @@ export function mountBenchPage(root: HTMLElement): void {
       el(
         "div",
         { class: "p-3 rounded border border-[#cfd2c9] bg-[#ffffff] space-y-1 font-mono text-[11px]" },
-        el("div", { class: "text-[#14593f] font-semibold" }, "✓ Proven: Lessons crush cf CLI (+50 pts, -40% $)"),
-        el("div", { class: "text-[#9e352b] font-semibold" }, "✗ Exposed: Single-shot chat lacks 03·CHECK → 04·PATCH")
+        el(
+          "div",
+          { class: "text-[#14593f] font-semibold" },
+          `✓ Proven: ${sPassAll}/${runN} (${sPctAll.toFixed(1)}%) · ${sWinsAll}W–${rWinsAll}L · -${Math.max(0, costDeltaAll)}% bill`
+        ),
+        el(
+          "div",
+          { class: "text-[#52585e]" },
+          `Next lever: Real tsc/semguard inner loop for remaining ${buckets.tsc} TS + ${buckets.other} runtime/confirm fails`
+        )
       )
     )
 

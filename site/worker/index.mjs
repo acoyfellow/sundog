@@ -440,7 +440,14 @@ export default {
       inner.pathname = url.pathname.slice("/api/warden".length) || "/status";
       return stub.fetch(new Request(inner.toString(), request));
     }
-    if (url.pathname === "/lab" || url.pathname === "/lab/" || url.pathname === "/brand" || url.pathname === "/brand/") {
+    if (
+      url.pathname === "/lab" ||
+      url.pathname === "/lab/" ||
+      url.pathname === "/chat" ||
+      url.pathname.startsWith("/chat/") ||
+      url.pathname === "/brand" ||
+      url.pathname === "/brand/"
+    ) {
       const indexUrl = new URL(request.url);
       indexUrl.pathname = "/";
       return env.ASSETS.fetch(new Request(indexUrl.toString(), request));

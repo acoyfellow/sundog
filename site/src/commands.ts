@@ -1,9 +1,7 @@
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import {
-  BenchPromptsData,
   BenchmarksData,
-  ChatTurn,
   DropinTab,
   FieldFilter,
   FieldKnowledgeData,
@@ -18,8 +16,7 @@ export const ShowcaseMessage = UiSchema.TaggedEnum({
   LoadedData: {
     benchmarks: BenchmarksData,
     snippets: SnippetsData,
-    fieldKnowledge: Schema.NullOr(FieldKnowledgeData),
-    benchPrompts: Schema.NullOr(BenchPromptsData)
+    fieldKnowledge: Schema.NullOr(FieldKnowledgeData)
   },
   FailedLoad: { error: Schema.String },
   SelectedSuite: { suite: SuiteTab },
@@ -52,22 +49,13 @@ export const ShowcaseMessage = UiSchema.TaggedEnum({
     trace: Schema.Array(WardenTraceStep),
     families: Schema.Array(WardenFamily)
   },
-  WardenFailed: { error: Schema.String },
-  ChatEditedInput: { text: Schema.String },
-  ChatRequestedSend: { text: Schema.optional(Schema.String), label: Schema.optional(Schema.String) },
-  ChatReceivedReply: { turn: ChatTurn },
-  ChatFailed: { error: Schema.String },
-  ChatCleared: {},
-  ChatSelectedSuite: { suite: SuiteTab },
-  ChatEditedQuery: { text: Schema.String },
-  ChatToggledPicker: {}
+  WardenFailed: { error: Schema.String }
 })
 export type ShowcaseMessage = typeof ShowcaseMessage.Type
 
 const decodeBenchmarks = Schema.decodeUnknownSync(BenchmarksData)
 const decodeSnippets = Schema.decodeUnknownSync(SnippetsData)
 const decodeFieldKnowledge = Schema.decodeUnknownSync(FieldKnowledgeData)
-const decodeBenchPrompts = Schema.decodeUnknownSync(BenchPromptsData)
 
 export class LoadSiteData extends Command.Service<LoadSiteData>()(
   "cf-local/LoadSiteData",
@@ -79,11 +67,10 @@ export class LoadSiteData extends Command.Service<LoadSiteData>()(
   static readonly layer = this.toLayer(() =>
     Effect.tryPromise({
       try: async () => {
-        const [bRes, sRes, fRes, pRes] = await Promise.all([
+        const [bRes, sRes, fRes] = await Promise.all([
           fetch("./benchmarks.json", { cache: "no-store" }),
           fetch("./snippets.json", { cache: "no-store" }),
-          fetch("./field_knowledge.json", { cache: "no-store" }).catch(() => null),
-          fetch("./benchmark_prompts.json", { cache: "no-store" }).catch(() => null)
+          fetch("./field_knowledge.json", { cache: "no-store" }).catch(() => null)
         ])
         if (!bRes.ok) throw new Error(`benchmarks.json HTTP ${bRes.status}`)
         if (!sRes.ok) throw new Error(`snippets.json HTTP ${sRes.status}`)
@@ -92,15 +79,10 @@ export class LoadSiteData extends Command.Service<LoadSiteData>()(
         if (fRes && fRes.ok) {
           fieldKnowledge = decodeFieldKnowledge(await fRes.json())
         }
-        let benchPrompts: BenchPromptsData | null = null
-        if (pRes && pRes.ok) {
-          benchPrompts = decodeBenchPrompts(await pRes.json())
-        }
         return ShowcaseMessage.LoadedData({
           benchmarks: decodeBenchmarks(bJson),
           snippets: decodeSnippets(sJson),
-          fieldKnowledge,
-          benchPrompts
+          fieldKnowledge
         })
       },
       catch: (e) => (e instanceof Error ? e.message : String(e))
@@ -335,57 +317,6 @@ export class RunWardenLab extends Command.Service<RunWardenLab>()(
       catch: (e) => (e instanceof Error ? e.message : String(e))
     }).pipe(
       Effect.catch((error) => Effect.succeed(ShowcaseMessage.WardenFailed({ error })))
-    )
-  )
-}
-
-export class SendChatMessage extends Command.Service<SendChatMessage>()(
-  "cf-local/SendChatMessage",
-  {
-    args: {
-      message: Schema.String,
-      history: Schema.Array(
-        Schema.Struct({
-          role: Schema.Literals(["user", "assistant"]),
-          content: Schema.String
-        })
-      )
-    },
-    success: ShowcaseMessage,
-    mode: "switch"
-  }
-) {
-  static readonly layer = this.toLayer(({ message, history }) =>
-    Effect.tryPromise({
-      try: async () => {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ message, history })
-        })
-        const data = await res.json().catch(() => ({}))
-        if (!res.ok || !data?.ok) {
-          throw new Error(String(data?.error || `Chat HTTP ${res.status}`))
-        }
-        return ShowcaseMessage.ChatReceivedReply({
-          turn: {
-            id: `a-${Date.now()}`,
-            role: "assistant",
-            content: String(data.reply || ""),
-            blocked: Boolean(data.blocked),
-            guardAction: String(data.guardAction || "ALLOW"),
-            slice: String(data.slice || ""),
-            model: String(data.model || ""),
-            lessons: Array.isArray(data.lessons) ? data.lessons.map(String) : [],
-            latencyMs: Number(data.latencyMs || 0),
-            guardUs: Number(data.guardUs || 0),
-            routeUs: Number(data.routeUs || 0)
-          }
-        })
-      },
-      catch: (e) => (e instanceof Error ? e.message : String(e))
-    }).pipe(
-      Effect.catch((error) => Effect.succeed(ShowcaseMessage.ChatFailed({ error })))
     )
   )
 }

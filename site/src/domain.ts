@@ -208,56 +208,6 @@ export const WardenTraceStep = Schema.Struct({
 })
 export type WardenTraceStep = typeof WardenTraceStep.Type
 
-export const BenchPromptTask = Schema.Struct({
-  id: Schema.String,
-  title: Schema.String,
-  tag: Schema.String,
-  prompt: Schema.String
-})
-export type BenchPromptTask = typeof BenchPromptTask.Type
-
-export const BenchPromptSuite = Schema.Struct({
-  id: SuiteTab,
-  label: Schema.String,
-  count: Schema.Number,
-  tasks: Schema.Array(BenchPromptTask)
-})
-export type BenchPromptSuite = typeof BenchPromptSuite.Type
-
-export const BenchPromptsData = Schema.Struct({
-  version: Schema.String,
-  total: Schema.Number,
-  suites: Schema.Array(BenchPromptSuite)
-})
-export type BenchPromptsData = typeof BenchPromptsData.Type
-
-export const ChatTurn = Schema.Struct({
-  id: Schema.String,
-  role: Schema.Literals(["user", "assistant"]),
-  content: Schema.String,
-  label: Schema.optional(Schema.String),
-  blocked: Schema.optional(Schema.Boolean),
-  guardAction: Schema.optional(Schema.String),
-  slice: Schema.optional(Schema.String),
-  model: Schema.optional(Schema.String),
-  lessons: Schema.optional(Schema.Array(Schema.String)),
-  latencyMs: Schema.optional(Schema.Number),
-  guardUs: Schema.optional(Schema.Number),
-  routeUs: Schema.optional(Schema.Number)
-})
-export type ChatTurn = typeof ChatTurn.Type
-
-export const ChatState = Schema.Struct({
-  input: Schema.String,
-  sending: Schema.Boolean,
-  messages: Schema.Array(ChatTurn),
-  error: Schema.NullOr(Schema.String),
-  promptSuite: SuiteTab,
-  promptQuery: Schema.String,
-  pickerOpen: Schema.Boolean
-})
-export type ChatState = typeof ChatState.Type
-
 export const WardenLabState = Schema.Struct({
   labId: Schema.String,
   generation: Schema.Number,

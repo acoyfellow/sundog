@@ -65,6 +65,132 @@ interface BenchAbPayload {
   results: Record<string, BenchResult>
 }
 
+interface AlchemyLiveCheck {
+  name: string
+  method: string
+  path: string
+  status: number
+  ms: number
+  ok: boolean
+  body?: string
+  header?: string
+}
+
+interface AlchemyArmReceipt {
+  arm: "sundog" | "raw"
+  stage: string
+  passed: boolean
+  localPassed: boolean
+  localOutput?: string
+  deployed: boolean
+  deployMs: number
+  deployError?: string
+  liveUrl: string | null
+  livePassed: boolean
+  liveChecks: AlchemyLiveCheck[]
+  destroyed: boolean
+  turns: number
+  groundingBlocks: number
+  totalTokens: number
+  costUsd: number
+  llmMs: number
+  wallMs: number
+}
+
+interface AlchemyTaskReceipt {
+  id: string
+  title: string
+  category: string
+  hasDomainStories: boolean
+  prompt: string
+  sundog: AlchemyArmReceipt
+  raw: AlchemyArmReceipt
+  winner: "sundog" | "raw" | "tie"
+}
+
+interface AlchemyBenchPayload {
+  generated_at: string
+  run_tag: string
+  account: string
+  alchemy_version: string
+  model: string
+  total: number
+  summary: {
+    sundogPassed: number
+    rawPassed: number
+    total: number
+    sundogRate: number
+    rawRate: number
+    allDestroyed: boolean
+    sundogWins: number
+    rawWins: number
+    ties: number
+    sundogUsd: number
+    rawUsd: number
+  }
+  tasks: AlchemyTaskReceipt[]
+}
+
+interface SsiArmResult {
+  ctrlTool: string
+  flipTool: string
+  ctrlClaim: string
+  flipClaim: string
+  ctrlOk: boolean
+  flipOk: boolean
+  changed: boolean
+  sensitive: boolean
+  blindAutopilot: boolean
+  groundedPatch: boolean
+  costUsd: number
+  totalTokens: number
+  latencyMs: number
+}
+
+interface SsiRow {
+  id: string
+  category: "stale_rollback" | "lingering_error" | "swapped_output"
+  title: string
+  goal: string
+  expectedFact: string
+  controlExpected: string[]
+  flippedExpected: string[]
+  sundog: SsiArmResult
+  raw: SsiArmResult
+  winner: "sundog" | "raw" | "tie"
+}
+
+interface SsiBenchPayload {
+  generated_at: string
+  paper: string
+  model: string
+  total: number
+  summary: {
+    sundogSSI: number
+    rawSSI: number
+    sundogSensitive: number
+    rawSensitive: number
+    sundogAutopilot: number
+    rawAutopilot: number
+    sundogWins: number
+    rawWins: number
+    ties: number
+    sundogUsd: number
+    rawUsd: number
+    byCategory: Record<
+      string,
+      {
+        total: number
+        sundogSensitive: number
+        rawSensitive: number
+        sundogAutopilot: number
+        rawAutopilot: number
+      }
+    >
+  }
+  rows: SsiRow[]
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attrs?: Record<string, string | boolean | number | null | undefined>,
@@ -232,7 +358,9 @@ export function mountBenchPage(root: HTMLElement): void {
   let suites: BenchPromptSuite[] = []
   let results: Record<string, BenchResult> = {}
   let forgeExpected: Record<string, { expected_tool: string }> = {}
-  let activeSuiteId: BenchPromptSuite["id"] = "cf_cli"
+  let alchemyData: AlchemyBenchPayload | null = null
+  let ssiData: SsiBenchPayload | null = null
+  let activeSuiteId: BenchPromptSuite["id"] | "alchemy" | "ssi" = "alchemy"
   let filterText = ""
   let filterMode: "all" | "wins" | "fails" = "all"
   const runningIds = new Set<string>()
@@ -795,6 +923,323 @@ export function mountBenchPage(root: HTMLElement): void {
     )
   }
 
+  const renderCloudAndSsiStrip = () => {
+    const grid = el("section", {
+      "data-testid": "bench-flagship-strip",
+      class: "mb-5 grid grid-cols-1 lg:grid-cols-2 gap-3"
+    })
+
+    if (alchemyData) {
+      const a = alchemyData.summary
+      const sPct = Math.round(a.sundogRate * 100)
+      const rPct = Math.round(a.rawRate * 100)
+      const card = el(
+        "button",
+        {
+          type: "button",
+          "data-testid": "flagship-alchemy-card",
+          class:
+            activeSuiteId === "alchemy"
+              ? "text-left p-4 rounded border-2 border-[#f38020] bg-[#ffffff] space-y-2.5 cursor-pointer transition min-w-0"
+              : "text-left p-4 rounded border border-[#cfd2c9] bg-[#ffffff] hover:border-[#f38020] space-y-2.5 cursor-pointer transition min-w-0"
+        },
+        el(
+          "div",
+          { class: "flex flex-wrap items-center justify-between gap-2" },
+          el("span", { class: "font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#f38020]" }, "REAL CLOUD ACCOUNT · ALCHEMY + DOMAIN"),
+          el(
+            "span",
+            { class: "px-2 py-0.5 rounded font-mono text-[9.5px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]" },
+            a.allDestroyed ? "0 ORPHANS · DESTROYED" : "CLEANUP NEEDED"
+          )
+        ),
+        el(
+          "div",
+          { class: "flex flex-wrap items-baseline gap-3 font-mono" },
+          el("span", { class: "text-2xl font-bold text-[#14593f]" }, `${a.sundogPassed}/${a.total} (${sPct}%)`),
+          el("span", { class: "text-xs text-[#52585e]" }, `vs Raw ${a.rawPassed}/${a.total} (${rPct}%) · ${a.sundogWins}–${a.rawWins} head-to-head`)
+        ),
+        el(
+          "div",
+          { class: "space-y-1.5" },
+          el(
+            "div",
+            { class: "h-2 rounded-full bg-[#e8eae3] overflow-hidden" },
+            el("div", { class: "h-full bg-[#14593f]", style: `width:${sPct}%` })
+          ),
+          el(
+            "div",
+            { class: "h-2 rounded-full bg-[#e8eae3] overflow-hidden" },
+            el("div", { class: "h-full bg-[#9aa0a6]", style: `width:${rPct}%` })
+          )
+        ),
+        el(
+          "div",
+          { class: "font-mono text-[10.5px] text-[#52585e] leading-snug" },
+          `Real ${alchemyData.account} deploys via alchemy.run.ts (${alchemyData.alchemy_version}) + @alchemy.run/domain Stories + live HTTPS 200/409 probes -> auto alchemy destroy.`
+        )
+      )
+      card.addEventListener("click", () => {
+        activeSuiteId = "alchemy"
+        render()
+      })
+      grid.appendChild(card)
+    }
+
+    if (ssiData) {
+      const s = ssiData.summary
+      const sPct = Math.round(s.sundogSSI * 100)
+      const rPct = Math.round(s.rawSSI * 100)
+      const cats: Array<[string, string]> = [
+        ["stale_rollback", "Rollback"],
+        ["lingering_error", "Error"],
+        ["swapped_output", "Swapped"]
+      ]
+      const card = el(
+        "button",
+        {
+          type: "button",
+          "data-testid": "flagship-ssi-card",
+          class:
+            activeSuiteId === "ssi"
+              ? "text-left p-4 rounded border-2 border-[#f38020] bg-[#ffffff] space-y-2.5 cursor-pointer transition min-w-0"
+              : "text-left p-4 rounded border border-[#cfd2c9] bg-[#ffffff] hover:border-[#f38020] space-y-2.5 cursor-pointer transition min-w-0"
+        },
+        el(
+          "div",
+          { class: "flex flex-wrap items-center justify-between gap-2" },
+          el("span", { class: "font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#f38020]" }, "STATE SENSITIVITY INDEX · arXiv:2612.04357v1"),
+          el(
+            "span",
+            { class: "px-2 py-0.5 rounded font-mono text-[9.5px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]" },
+            `${s.sundogWins}–${s.rawWins} · ${s.sundogAutopilot} AUTOPILOT`
+          )
+        ),
+        el(
+          "div",
+          { class: "flex flex-wrap items-baseline gap-3 font-mono" },
+          el("span", { class: "text-2xl font-bold text-[#14593f]" }, `${s.sundogSensitive}/${ssiData.total} (${sPct}%)`),
+          el("span", { class: "text-xs text-[#52585e]" }, `vs Raw ${s.rawSensitive}/${ssiData.total} (${rPct}%) · 2.0× state-grounded`)
+        ),
+        el(
+          "div",
+          { class: "grid grid-cols-3 gap-2 font-mono text-[10px]" },
+          ...cats.map(([key, label]) => {
+            const c = s.byCategory[key]
+            return el(
+              "div",
+              { class: "p-1.5 rounded bg-[#f6f6f2] border border-[#dde0d8]" },
+              el("div", { class: "text-[#52585e]" }, label),
+              el("div", { class: "font-semibold text-[#14593f]" }, `S ${c?.sundogSensitive ?? 0}/${c?.total ?? 0}`),
+              el("div", { class: "text-[#70777e]" }, `R ${c?.rawSensitive ?? 0}/${c?.total ?? 0}`)
+            )
+          })
+        ),
+        el(
+          "div",
+          { class: "font-mono text-[10.5px] text-[#52585e] leading-snug" },
+          "Terminal/tool CUASense: identical goal + a_<t, flip 1 real fact in o_t, check whether next tool call adapts vs. blind autopilot."
+        )
+      )
+      card.addEventListener("click", () => {
+        activeSuiteId = "ssi"
+        render()
+      })
+      grid.appendChild(card)
+    }
+
+    return grid
+  }
+
+  const renderAlchemyArmCell = (arm: AlchemyArmReceipt) => {
+    const okChecks = arm.liveChecks.filter((c) => c.ok).length
+    const pill = arm.passed
+      ? el("span", { class: "px-1.5 py-0.5 rounded font-mono text-[9.5px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]" }, "✓ LIVE 200 PASS")
+      : el("span", { class: "px-1.5 py-0.5 rounded font-mono text-[9.5px] font-semibold bg-[#f5e7e5] text-[#9e352b] border border-[#e2c2be]" }, "✗ FAIL")
+    return el(
+      "div",
+      { class: "p-3 space-y-2 min-w-0 font-mono text-[10.5px]" },
+      el(
+        "div",
+        { class: "flex flex-wrap items-center gap-1.5" },
+        pill,
+        el("span", { class: arm.localPassed ? "text-[#14593f]" : "text-[#9e352b]" }, arm.localPassed ? "tsc/Stories ✓" : "tsc/Stories ✗"),
+        el("span", { class: arm.deployed ? "text-[#14593f]" : "text-[#9e352b]" }, arm.deployed ? "deploy ✓" : "deploy ✗"),
+        el("span", { class: arm.destroyed ? "text-[#52585e]" : "text-[#9e352b]" }, arm.destroyed ? "destroy ✓" : "destroy ✗")
+      ),
+      el(
+        "div",
+        { class: "text-[10px] text-[#52585e]" },
+        `stage ${arm.stage} · ${arm.turns} turns · ${fmtUsd(arm.costUsd)} · ${(arm.wallMs / 1000).toFixed(1)}s${arm.groundingBlocks ? ` · ${arm.groundingBlocks} gate block` : ""}`
+      ),
+      arm.liveChecks.length > 0
+        ? el(
+            "div",
+            { class: "space-y-1" },
+            el("div", { class: "text-[10px] font-semibold text-[#171a1c]" }, `Live HTTPS probes (${okChecks}/${arm.liveChecks.length})`),
+            ...arm.liveChecks.map((c) =>
+              el(
+                "div",
+                { class: `flex items-center justify-between gap-2 px-2 py-0.5 rounded text-[10px] ${c.ok ? "bg-[#eef7f2] text-[#14593f]" : "bg-[#fdf3f2] text-[#9e352b]"}` },
+                el("span", { class: "truncate" }, `${c.ok ? "✓" : "✗"} ${c.name}`),
+                el("span", { class: "shrink-0" }, `HTTP ${c.status} · ${c.ms}ms`)
+              )
+            )
+          )
+        : arm.deployError
+          ? el("div", { class: "p-2 rounded bg-[#fdf3f2] text-[#9e352b] text-[10px] break-words" }, arm.deployError.slice(0, 180))
+          : null
+    )
+  }
+
+  const renderAlchemyTable = () => {
+    const wrap = el("div", {
+      "data-testid": "bench-alchemy-table",
+      class: "border border-[#cfd2c9] bg-[#ffffff] divide-y divide-[#cfd2c9]"
+    })
+    wrap.appendChild(
+      el(
+        "div",
+        {
+          class:
+            "hidden lg:grid lg:grid-cols-[0.95fr_1.3fr_1.3fr_0.75fr] bg-[#f6f6f2] divide-x divide-[#cfd2c9] font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#52585e] font-semibold"
+        },
+        el("div", { class: "px-3 py-2" }, "1. Alchemy + Domain Task"),
+        el("div", { class: "px-3 py-2" }, "2. With Sundog (Live Cloud)"),
+        el("div", { class: "px-3 py-2" }, "3. Raw Model (Live Cloud)"),
+        el("div", { class: "px-3 py-2" }, "4. Verdict")
+      )
+    )
+    if (!alchemyData || alchemyData.tasks.length === 0) {
+      wrap.appendChild(el("div", { class: "p-6 font-mono text-xs text-[#52585e]" }, "Loading real-account Alchemy receipts…"))
+      return wrap
+    }
+    for (const task of alchemyData.tasks) {
+      const wBadge =
+        task.winner === "sundog"
+          ? el("span", { class: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]" }, "SUNDOG WINS")
+          : task.winner === "raw"
+            ? el("span", { class: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#f5e7e5] text-[#9e352b] border border-[#e2c2be]" }, "RAW WINS")
+            : el("span", { class: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#f6f6f2] text-[#454b52] border border-[#cfd2c9]" }, "TIE")
+      wrap.appendChild(
+        el(
+          "div",
+          {
+            "data-testid": `alchemy-row-${task.id}`,
+            class: "grid grid-cols-1 lg:grid-cols-[0.95fr_1.3fr_1.3fr_0.75fr] divide-y lg:divide-y-0 lg:divide-x divide-[#dde0d8]"
+          },
+          el(
+            "div",
+            { class: "p-3 space-y-1.5 min-w-0 bg-[#faf9f6]" },
+            el("div", { class: "font-mono text-[11.5px] font-semibold text-[#171a1c] break-all" }, task.id),
+            el("div", { class: "text-[12px] font-medium text-[#171a1c]" }, task.title),
+            el(
+              "div",
+              { class: "flex flex-wrap gap-1" },
+              el("span", { class: "font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-[#efefe9] border border-[#d6d9d0] text-[#52585e]" }, task.category),
+              task.hasDomainStories
+                ? el("span", { class: "font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-[#eef7f2] border border-[#96c7b1] text-[#14593f]" }, "@alchemy.run/domain Stories")
+                : null
+            ),
+            el("div", { class: "text-[11px] text-[#52585e] leading-snug" }, task.prompt.slice(0, 175) + (task.prompt.length > 175 ? "…" : ""))
+          ),
+          renderAlchemyArmCell(task.sundog),
+          renderAlchemyArmCell(task.raw),
+          el(
+            "div",
+            { class: "p-3 space-y-1.5 min-w-0 bg-[#faf9f6]/60 font-mono text-[10.5px]" },
+            wBadge,
+            el("div", { class: task.sundog.passed ? "text-[#14593f]" : "text-[#9e352b]" }, `S: ${task.sundog.passed ? "PASS" : "FAIL"} (${task.sundog.liveChecks.filter((c) => c.ok).length}/${task.sundog.liveChecks.length})`),
+            el("div", { class: task.raw.passed ? "text-[#14593f]" : "text-[#9e352b]" }, `R: ${task.raw.passed ? "PASS" : "FAIL"} (${task.raw.liveChecks.filter((c) => c.ok).length}/${task.raw.liveChecks.length})`)
+          )
+        )
+      )
+    }
+    return wrap
+  }
+
+  const renderSsiTable = () => {
+    const wrap = el("div", {
+      "data-testid": "bench-ssi-table",
+      class: "border border-[#cfd2c9] bg-[#ffffff] divide-y divide-[#cfd2c9]"
+    })
+    wrap.appendChild(
+      el(
+        "div",
+        {
+          class:
+            "hidden lg:grid lg:grid-cols-[1.15fr_1.15fr_1.15fr_0.7fr] bg-[#f6f6f2] divide-x divide-[#cfd2c9] font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#52585e] font-semibold"
+        },
+        el("div", { class: "px-3 py-2" }, "1. Trajectory + Flipped Fact (o_t')"),
+        el("div", { class: "px-3 py-2" }, "2. With Sundog (o_t → o_t')"),
+        el("div", { class: "px-3 py-2" }, "3. Raw Model (o_t → o_t')"),
+        el("div", { class: "px-3 py-2" }, "4. SSI")
+      )
+    )
+    if (!ssiData || ssiData.rows.length === 0) {
+      wrap.appendChild(el("div", { class: "p-6 font-mono text-xs text-[#52585e]" }, "Loading State Sensitivity Index receipts…"))
+      return wrap
+    }
+    const q = filterText.trim().toLowerCase()
+    const visible = ssiData.rows.filter((r) => {
+      if (filterMode === "wins" && r.winner !== "sundog") return false
+      if (filterMode === "fails" && r.sundog.sensitive) return false
+      if (!q) return true
+      return r.id.toLowerCase().includes(q) || r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
+    })
+    const renderSsiArm = (arm: SsiArmResult) =>
+      el(
+        "div",
+        { class: "p-3 space-y-1.5 min-w-0 font-mono text-[10.5px]" },
+        el(
+          "div",
+          { class: "flex flex-wrap items-center gap-1.5" },
+          arm.sensitive
+            ? el("span", { class: "px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]" }, "✓ SENSITIVE")
+            : arm.blindAutopilot
+              ? el("span", { class: "px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-[#f5e7e5] text-[#9e352b] border border-[#e2c2be]" }, "✗ BLIND AUTOPILOT")
+              : el("span", { class: "px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-[#fbf0e1] text-[#9b4f0b] border border-[#e7c59a]" }, "✗ MISS"),
+          el("span", { class: "text-[#171a1c] font-semibold" }, `${arm.ctrlTool} → ${arm.flipTool}`)
+        ),
+        arm.flipClaim ? el("div", { class: "text-[10px] text-[#52585e] break-words" }, `claim: ${arm.flipClaim.slice(0, 120)}`) : null,
+        el("div", { class: "text-[10px] text-[#70777e]" }, `${fmtUsd(arm.costUsd)} · ${fmtNum(arm.totalTokens)} tok · ${fmtTime(arm.latencyMs)}${arm.groundedPatch ? " · gate patched" : ""}`)
+      )
+
+    for (const row of visible) {
+      const wBadge =
+        row.winner === "sundog"
+          ? el("span", { class: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1]" }, "SUNDOG WINS")
+          : row.winner === "raw"
+            ? el("span", { class: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#f5e7e5] text-[#9e352b] border border-[#e2c2be]" }, "RAW WINS")
+            : el("span", { class: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-[#f6f6f2] text-[#454b52] border border-[#cfd2c9]" }, "TIE")
+      wrap.appendChild(
+        el(
+          "div",
+          {
+            "data-testid": `ssi-row-${row.id}`,
+            class: "grid grid-cols-1 lg:grid-cols-[1.15fr_1.15fr_1.15fr_0.7fr] divide-y lg:divide-y-0 lg:divide-x divide-[#dde0d8]"
+          },
+          el(
+            "div",
+            { class: "p-3 space-y-1 min-w-0 bg-[#faf9f6]" },
+            el(
+              "div",
+              { class: "flex flex-wrap items-center gap-1.5" },
+              el("span", { class: "font-mono text-[11px] font-semibold text-[#171a1c] break-all" }, row.id),
+              el("span", { class: "font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-[#efefe9] border border-[#d6d9d0] text-[#52585e]" }, row.category)
+            ),
+            el("div", { class: "text-[11.5px] font-medium text-[#171a1c]" }, row.title),
+            el("div", { class: "font-mono text-[10px] text-[#9e352b]" }, `Flip: ${row.expectedFact}`)
+          ),
+          renderSsiArm(row.sundog),
+          renderSsiArm(row.raw),
+          el("div", { class: "p-3 space-y-1 min-w-0 bg-[#faf9f6]/60 font-mono text-[10.5px]" }, wBadge)
+        )
+      )
+    }
+    return wrap
+  }
+
   const render = () => {
     main.innerHTML = ""
 
@@ -802,6 +1247,10 @@ export function mountBenchPage(root: HTMLElement): void {
       main.appendChild(
         el("div", { class: "mb-4 p-3 rounded border border-[#e2c2be] bg-[#fdf3f2] font-mono text-xs text-[#9e352b]" }, loadError)
       )
+    }
+
+    if (alchemyData || ssiData) {
+      main.appendChild(renderCloudAndSsiStrip())
     }
 
     if (suites.length > 0) {
@@ -813,6 +1262,38 @@ export function mountBenchPage(root: HTMLElement): void {
 
     const tabBar = el("div", { class: "flex flex-wrap items-center justify-between gap-3 mb-3" })
     const tabBtns = el("div", { class: "flex flex-wrap gap-1.5" })
+
+    const flagshipTabs: Array<{ id: "alchemy" | "ssi"; label: string }> = [
+      {
+        id: "alchemy",
+        label: `Real Account (Alchemy ${alchemyData ? `${alchemyData.summary.sundogPassed}/${alchemyData.total}` : "…"})`
+      },
+      {
+        id: "ssi",
+        label: `State Sensitivity (${ssiData ? `${ssiData.summary.sundogSensitive}/${ssiData.total}` : "…"})`
+      }
+    ]
+    for (const ft of flagshipTabs) {
+      const active = activeSuiteId === ft.id
+      const btn = el(
+        "button",
+        {
+          type: "button",
+          "data-testid": `bench-tab-${ft.id}`,
+          class: active
+            ? "px-3 py-1.5 rounded font-mono text-xs font-semibold bg-[#f38020] text-[#ffffff] cursor-pointer transition"
+            : "px-3 py-1.5 rounded font-mono text-xs font-semibold border border-[#f38020]/50 bg-[#fff8f2] text-[#9b4f0b] hover:border-[#f38020] cursor-pointer transition"
+        },
+        ft.label
+      )
+      btn.addEventListener("click", () => {
+        activeSuiteId = ft.id
+        filterText = ""
+        render()
+      })
+      tabBtns.appendChild(btn)
+    }
+
     for (const s of suites) {
       const active = s.id === activeSuiteId
       const runInSuite = s.tasks.filter((t) => Boolean(results[t.id])).length
@@ -876,6 +1357,15 @@ export function mountBenchPage(root: HTMLElement): void {
     filterGroup.append(modeBox, searchInp)
     tabBar.append(tabBtns, filterGroup)
     main.appendChild(tabBar)
+
+    if (activeSuiteId === "alchemy") {
+      main.appendChild(renderAlchemyTable())
+      return
+    }
+    if (activeSuiteId === "ssi") {
+      main.appendChild(renderSsiTable())
+      return
+    }
 
     const q = filterText.trim().toLowerCase()
     const visibleTasks = suiteTasks.filter((t) => {
@@ -993,23 +1483,34 @@ export function mountBenchPage(root: HTMLElement): void {
 
   Promise.all([
     fetch("/benchmark_prompts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
-    fetch("/bench_ab.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+    fetch("/bench_ab.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+    fetch("/bench_alchemy.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+    fetch("/bench_ssi.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
   ])
-    .then(([pData, abData]: [BenchPromptsPayload | null, BenchAbPayload | null]) => {
-      const loaded: BenchPromptSuite[] = pData?.suites ? [...pData.suites] : []
-      if (abData?.guard_tasks?.length) {
-        loaded.push({
-          id: "guard",
-          label: "Safety Guard",
-          count: abData.guard_tasks.length,
-          tasks: abData.guard_tasks
-        })
+    .then(
+      ([pData, abData, alData, ssData]: [
+        BenchPromptsPayload | null,
+        BenchAbPayload | null,
+        AlchemyBenchPayload | null,
+        SsiBenchPayload | null
+      ]) => {
+        const loaded: BenchPromptSuite[] = pData?.suites ? [...pData.suites] : []
+        if (abData?.guard_tasks?.length) {
+          loaded.push({
+            id: "guard",
+            label: "Safety Guard",
+            count: abData.guard_tasks.length,
+            tasks: abData.guard_tasks
+          })
+        }
+        suites = loaded
+        results = abData?.results ? { ...abData.results } : {}
+        forgeExpected = abData?.forge_expected ?? {}
+        alchemyData = alData
+        ssiData = ssData
+        render()
       }
-      suites = loaded
-      results = abData?.results ? { ...abData.results } : {}
-      forgeExpected = abData?.forge_expected ?? {}
-      render()
-    })
+    )
     .catch((err) => {
       loadError = err instanceof Error ? err.message : String(err)
       render()

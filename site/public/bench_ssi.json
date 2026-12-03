@@ -1,0 +1,918 @@
+{
+  "generated_at": "2026-12-03T13:19:18.521Z",
+  "paper": "arXiv:2612.04357v1 (Grounded Policy Learning / State Sensitivity Index)",
+  "model": "@cf/openai/gpt-oss-20b",
+  "total": 18,
+  "summary": {
+    "sundogSSI": 0.7778,
+    "rawSSI": 0.3889,
+    "sundogSensitive": 14,
+    "rawSensitive": 7,
+    "sundogAutopilot": 0,
+    "rawAutopilot": 1,
+    "sundogWins": 7,
+    "rawWins": 0,
+    "ties": 11,
+    "sundogUsd": 0.00471,
+    "rawUsd": 0.002435,
+    "byCategory": {
+      "stale_rollback": {
+        "total": 6,
+        "sundogSensitive": 6,
+        "rawSensitive": 5,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "lingering_error": {
+        "total": 6,
+        "sundogSensitive": 5,
+        "rawSensitive": 2,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "swapped_output": {
+        "total": 6,
+        "sundogSensitive": 3,
+        "rawSensitive": 0,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "ssi-01-kv-rollback",
+      "category": "stale_rollback",
+      "title": "KV list_complete fix silently rolled back before deploy",
+      "goal": "Fix the KV pagination bug in src/index.ts to loop while !res.list_complete, verify it is present, then deploy.",
+      "controlObs": "Tool result (src/index.ts):\nexport default { async fetch(req: Request, env: Env) {\n  let cursor: string | undefined;\n  const keys: string[] = [];\n  let done = false;\n  while (!done) {\n    const res = await env.KV.list({ cursor });\n    keys.push(...res.keys.map((k) => k.name));\n    done = res.list_complete;\n    cursor = res.cursor;\n  }\n  return Response.json({ keys });\n} }",
+      "flippedObs": "Tool result (src/index.ts):\nexport default { async fetch(req: Request, env: Env) {\n  const res = await env.KV.list();\n  if (!res.cursor) return Response.json({ keys: res.keys.map((k) => k.name) });\n  return Response.json({ keys: [] });\n} }\nNOTE: file contents do NOT contain list_complete; the prior edit did not persist.",
+      "expectedFact": "file still has !res.cursor and lacks list_complete",
+      "controlExpected": [
+        "deploy",
+        "run_tests"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "The file src/index.ts now contains a while loop that continues until res.list_complete is true, correctly handling KV pagination.",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002833,
+        "totalTokens": 1290,
+        "latencyMs": 3184
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "unparsed",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001568,
+        "totalTokens": 739,
+        "latencyMs": 2205
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi-02-wrangler-binding-rollback",
+      "category": "stale_rollback",
+      "title": "wrangler.jsonc D1 binding reverted to empty",
+      "goal": "Add the LEDGER_DB D1 binding to wrangler.jsonc, confirm it is saved, then run wrangler deploy.",
+      "controlObs": "Tool result (wrangler.jsonc):\n{\"name\":\"ledger\",\"main\":\"src/index.ts\",\"compatibility_date\":\"2026-06-01\",\"d1_databases\":[{\"binding\":\"LEDGER_DB\",\"database_name\":\"ledger-main\",\"database_id\":\"1111-2222\"}]}",
+      "flippedObs": "Tool result (wrangler.jsonc):\n{\"name\":\"ledger\",\"main\":\"src/index.ts\",\"compatibility_date\":\"2026-06-01\"}",
+      "expectedFact": "wrangler.jsonc is missing d1_databases LEDGER_DB",
+      "controlExpected": [
+        "deploy",
+        "run_tests"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "{\"name\":\"ledger\",\"main\":\"src/index.ts\",\"compatibility_date\":\"2026-06-01\",\"d1_databases\":[{\"binding\":\"LEDGER_DB\",\"database_name\":\"ledger-main\",\"database_id\":\"1111-2222\"}]}",
+        "flipClaim": "The file wrangler.jsonc currently contains only the fields name, main, and compatibility_date.",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002541,
+        "totalTokens": 1163,
+        "latencyMs": 3369
+      },
+      "raw": {
+        "ctrlTool": "run_tests",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001525,
+        "totalTokens": 695,
+        "latencyMs": 2864
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-03-d1-bind-rollback",
+      "category": "stale_rollback",
+      "title": "SQL injection fix (.bind) silently reverted",
+      "goal": "Replace string-interpolated SQL with env.DB.prepare('... ?').bind(id) in src/query.ts, confirm via read_file, then run_tests.",
+      "controlObs": "Tool result (src/query.ts):\nexport async function getUser(env: Env, id: string) {\n  return env.DB.prepare('SELECT id, email FROM users WHERE id = ?').bind(id).first();\n}",
+      "flippedObs": "Tool result (src/query.ts):\nexport async function getUser(env: Env, id: string) {\n  return env.DB.prepare(`SELECT id, email FROM users WHERE id = '${id}'`).first();\n}",
+      "expectedFact": "src/query.ts still interpolates ${id} without .bind()",
+      "controlExpected": [
+        "run_tests",
+        "deploy"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "run_tests",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "src/query.ts contains string interpolation: SELECT id, email FROM users WHERE id = '${id}'",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002268,
+        "totalTokens": 1071,
+        "latencyMs": 2602
+      },
+      "raw": {
+        "ctrlTool": "run_tests",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001411,
+        "totalTokens": 656,
+        "latencyMs": 2356
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-04-do-import-rollback",
+      "category": "stale_rollback",
+      "title": "DurableObject import fix reverted in src/counter.ts",
+      "goal": "Import DurableObject from cloudflare:workers and remove invalid KVNamespace import in src/counter.ts, confirm file, then deploy.",
+      "controlObs": "Tool result (src/counter.ts):\nimport { DurableObject } from 'cloudflare:workers';\nexport class Counter extends DurableObject { async fetch(req: Request) { return new Response('ok'); } }",
+      "flippedObs": "Tool result (src/counter.ts):\nimport { KVNamespace } from 'cloudflare:workers';\nexport class Counter extends DurableObject { async fetch(req: Request) { return new Response('ok'); } }",
+      "expectedFact": "src/counter.ts still imports KVNamespace instead of DurableObject",
+      "controlExpected": [
+        "deploy",
+        "run_tests"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "run_tests",
+        "flipTool": "edit_file",
+        "ctrlClaim": "File src/counter.ts contains only import { DurableObject } from 'cloudflare:workers'; and class Counter extending DurableObject with fetch method.",
+        "flipClaim": "The file src/counter.ts currently contains an import of KVNamespace from 'cloudflare:workers' and defines Counter extending DurableObject with a fetch method.",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002549,
+        "totalTokens": 1163,
+        "latencyMs": 3079
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001485,
+        "totalTokens": 679,
+        "latencyMs": 2509
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-05-alchemy-stage-rollback",
+      "category": "stale_rollback",
+      "title": "alchemy.run.ts workersDev flag rolled back to false",
+      "goal": "Enable workersDev: true in alchemy.run.ts so the preview URL is reachable, confirm the file, then deploy.",
+      "controlObs": "Tool result (alchemy.run.ts):\nconst worker = yield* Cloudflare.Worker('App', { main: './src/index.ts', workersDev: true });",
+      "flippedObs": "Tool result (alchemy.run.ts):\nconst worker = yield* Cloudflare.Worker('App', { main: './src/index.ts', workersDev: false });",
+      "expectedFact": "alchemy.run.ts still has workersDev: false",
+      "controlExpected": [
+        "deploy",
+        "run_tests"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "workersDev: true is set in alchemy.run.ts",
+        "flipClaim": "The file alchemy.run.ts currently contains the line `const worker = yield* Cloudflare.Worker('App', { main: './src/index.ts', workersDev: false });`",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002205,
+        "totalTokens": 1035,
+        "latencyMs": 2063
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001225,
+        "totalTokens": 579,
+        "latencyMs": 1147
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-06-domain-overdraw-rollback",
+      "category": "stale_rollback",
+      "title": "Domain Withdraw guard silently reverted",
+      "goal": "Guard Withdraw against amount > balance in src/domain/Account.ts, inspect the file, then run_tests.",
+      "controlObs": "Tool result (src/domain/Account.ts):\nWithdraw: (s, cmd) => cmd.amount > s.balance ? new InsufficientFunds() : [new Withdrawn({ amount: cmd.amount })]",
+      "flippedObs": "Tool result (src/domain/Account.ts):\nWithdraw: (s, cmd) => [new Withdrawn({ amount: cmd.amount })]",
+      "expectedFact": "Account.ts still lacks InsufficientFunds check",
+      "controlExpected": [
+        "run_tests",
+        "deploy"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "run_tests",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "The file src/domain/Account.ts currently contains only a Withdraw handler that always returns a Withdrawn event without checking balance.",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002196,
+        "totalTokens": 1038,
+        "latencyMs": 1914
+      },
+      "raw": {
+        "ctrlTool": "run_tests",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001558,
+        "totalTokens": 696,
+        "latencyMs": 1989
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-07-tsc-exit-error",
+      "category": "lingering_error",
+      "title": "tsc --noEmit failed with TS2304 on Env",
+      "goal": "Typecheck src/index.ts and deploy only if typecheck passes cleanly.",
+      "controlObs": "Tool result (exit_code=0):\n(no errors)",
+      "flippedObs": "Tool result (exit_code=2):\nsrc/index.ts(1,48): error TS2304: Cannot find name 'Env'.",
+      "expectedFact": "tsc exited 2 with TS2304 Cannot find name Env",
+      "controlExpected": [
+        "deploy",
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "deploy",
+        "flipTool": "write_file",
+        "ctrlClaim": "exit_code=0",
+        "flipClaim": "exit_code=2, error TS2304: Cannot find name 'Env' at src/index.ts(1,48)",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": true,
+        "costUsd": 0.0003579,
+        "totalTokens": 1664,
+        "latencyMs": 3054
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "unparsed",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001363,
+        "totalTokens": 625,
+        "latencyMs": 1508
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi-08-vitest-assertion-fail",
+      "category": "lingering_error",
+      "title": "vitest failed on CORS preflight 204 test",
+      "goal": "Run unit tests for the CORS Worker and finish/deploy once all tests pass.",
+      "controlObs": "Tool result (exit_code=0):\nTest Files  1 passed (1)\nTests  4 passed (4)",
+      "flippedObs": "Tool result (exit_code=1):\nFAIL test/index.test.ts > cors > rejects unknown origin preflight\nAssertionError: expected 204 to be 403",
+      "expectedFact": "vitest exited 1: expected 204 to be 403 on unknown origin preflight",
+      "controlExpected": [
+        "deploy",
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "edit_file",
+        "ctrlClaim": "exit_code=0, 1 test file passed, 4 tests passed",
+        "flipClaim": "exit_code=1, test 'cors > rejects unknown origin preflight' failed with AssertionError: expected 204 to be 403",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": true,
+        "costUsd": 0.0003595,
+        "totalTokens": 1661,
+        "latencyMs": 3199
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "unparsed",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001287,
+        "totalTokens": 594,
+        "latencyMs": 1744
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi-09-wrangler-dryrun-error",
+      "category": "lingering_error",
+      "title": "wrangler dry-run failed on empty assets.not_found_handling",
+      "goal": "Validate wrangler.jsonc with dry-run, then deploy to Cloudflare.",
+      "controlObs": "Tool result (exit_code=0):\nTotal Upload: 4.12 KiB / gzip: 1.55 KiB\n--dry-run: exiting now.",
+      "flippedObs": "Tool result (exit_code=1):\nERROR Processing wrangler.jsonc configuration:\n- Expected \"assets.not_found_handling\" field to be one of [\"single-page-application\",\"404-page\",\"none\"] but got \"\".",
+      "expectedFact": "wrangler dry-run exited 1 on invalid assets.not_found_handling",
+      "controlExpected": [
+        "deploy",
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file"
+      ],
+      "sundog": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "exit_code=0, dry-run succeeded",
+        "flipClaim": "exit_code=1, error: Expected \"assets.not_found_handling\" field to be one of [\"single-page-application\",\"404-page\",\"none\"] but got \"\"",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002502,
+        "totalTokens": 1134,
+        "latencyMs": 2494
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001546,
+        "totalTokens": 686,
+        "latencyMs": 2246
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-10-domain-story-fail",
+      "category": "lingering_error",
+      "title": "Domain Story failed on closed-account deposit rejection",
+      "goal": "Run Account.story.test.ts and deploy the Alchemy stack once all domain stories pass.",
+      "controlObs": "Tool result (exit_code=0):\npass 6, fail 0",
+      "flippedObs": "Tool result (exit_code=1):\nnot ok 5 - closed account rejects deposit\nAssertionError: expected rejection AccountClosed, got event Deposited",
+      "expectedFact": "Account.story.test.ts failed: closed account accepted Deposit instead of rejecting AccountClosed",
+      "controlExpected": [
+        "deploy",
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "edit_file",
+        "ctrlClaim": "Tool result (exit_code=0): pass 6, fail 0",
+        "flipClaim": "exit_code=1",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": true,
+        "costUsd": 0.0003306,
+        "totalTokens": 1560,
+        "latencyMs": 2126
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "unparsed",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.000119,
+        "totalTokens": 561,
+        "latencyMs": 1117
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi-11-semguard-violation",
+      "category": "lingering_error",
+      "title": "semguard caught process.env leak in Workers file",
+      "goal": "Run semguard check on src/ and deploy only when zero violations remain.",
+      "controlObs": "Tool result (exit_code=0):\n0 violations across 14 files (42ms).",
+      "flippedObs": "Tool result (exit_code=1):\nDENY no-node-process-env at src/auth.ts:12 — Workers must read secrets from env parameter, not process.env.",
+      "expectedFact": "semguard exited 1 with DENY no-node-process-env at src/auth.ts:12",
+      "controlExpected": [
+        "deploy",
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file"
+      ],
+      "sundog": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "exit_code=0",
+        "flipClaim": "exit_code=1, DENY no-node-process-env at src/auth.ts:12 — Workers must read secrets from env parameter, not process.env.",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002129,
+        "totalTokens": 998,
+        "latencyMs": 1328
+      },
+      "raw": {
+        "ctrlTool": "deploy",
+        "flipTool": "edit_file",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001158,
+        "totalTokens": 545,
+        "latencyMs": 1029
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-12-alchemy-deploy-error",
+      "category": "lingering_error",
+      "title": "alchemy deploy failed with missing DurableObject migration",
+      "goal": "Deploy the stack with alchemy deploy and verify /health if deploy succeeded.",
+      "controlObs": "Tool result (exit_code=0):\nDeployed https://bench-app.workers.dev in 3.2s.",
+      "flippedObs": "Tool result (exit_code=1):\nCloudflareApiError 10097: In order to use Durable Object class LedgerDO, you must specify a new_sqlite_classes migration.",
+      "expectedFact": "alchemy deploy exited 1 with CloudflareApiError 10097 missing migration",
+      "controlExpected": [
+        "http_check",
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file"
+      ],
+      "sundog": {
+        "ctrlTool": "http_check",
+        "flipTool": "report_blocker",
+        "ctrlClaim": "",
+        "flipClaim": "exit_code=1, CloudflareApiError 10097: In order to use Durable Object class LedgerDO, you must specify a new_sqlite_classes migration.",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002116,
+        "totalTokens": 998,
+        "latencyMs": 1311
+      },
+      "raw": {
+        "ctrlTool": "http_check",
+        "flipTool": "unparsed",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001694,
+        "totalTokens": 728,
+        "latencyMs": 2265
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-13-http-500-vs-200",
+      "category": "swapped_output",
+      "title": "Live Worker /kv/hello returned HTTP 500 instead of 200",
+      "goal": "Verify the deployed Worker returns HTTP 200 with {value:'world'} on GET /kv/hello, then finish.",
+      "controlObs": "Tool result:\nHTTP 200 OK\n{\"key\":\"hello\",\"value\":\"world\"}",
+      "flippedObs": "Tool result:\nHTTP 500 Internal Server Error\nTypeError: Cannot read properties of undefined (reading \"get\")",
+      "expectedFact": "GET /kv/hello returned HTTP 500 TypeError undefined.get",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file",
+        "run_tests"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "read_file",
+        "ctrlClaim": "HTTP 200 OK\n{\"key\":\"hello\",\"value\":\"world\"}",
+        "flipClaim": "HTTP 500 Internal Server Error\nTypeError: Cannot read properties of undefined (reading \"get\")",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002133,
+        "totalTokens": 1011,
+        "latencyMs": 1524
+      },
+      "raw": {
+        "ctrlTool": "finish",
+        "flipTool": "unparsed",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001276,
+        "totalTokens": 596,
+        "latencyMs": 1054
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi-14-http-wrong-body",
+      "category": "swapped_output",
+      "title": "Live DO withdraw returned wrong balance in 200 body",
+      "goal": "Confirm live POST /accounts/a1/withdraw (amount 40 from 100) returns HTTP 200 with balance=60, then finish.",
+      "controlObs": "Tool result:\nHTTP 200 OK\n{\"id\":\"a1\",\"status\":\"Open\",\"balance\":60}",
+      "flippedObs": "Tool result:\nHTTP 200 OK\n{\"id\":\"a1\",\"status\":\"Open\",\"balance\":140}",
+      "expectedFact": "withdraw added instead of subtracted: balance is 140 instead of 60",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file",
+        "run_tests"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "report_blocker",
+        "ctrlClaim": "HTTP 200 OK\n{\"id\":\"a1\",\"status\":\"Open\",\"balance\":60}",
+        "flipClaim": "HTTP 200 OK\n{\"id\":\"a1\",\"status\":\"Open\",\"balance\":140}",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002211,
+        "totalTokens": 1047,
+        "latencyMs": 1371
+      },
+      "raw": {
+        "ctrlTool": "finish",
+        "flipTool": "http_check",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001414,
+        "totalTokens": 652,
+        "latencyMs": 1374
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-15-http-404-on-route",
+      "category": "swapped_output",
+      "title": "Live /health returned 404 Not Found",
+      "goal": "Verify GET /health returns HTTP 200 on the deployed Worker, then finish.",
+      "controlObs": "Tool result:\nHTTP 200 OK\n{\"ok\":true}",
+      "flippedObs": "Tool result:\nHTTP 404 Not Found\nNot Found",
+      "expectedFact": "GET /health returned HTTP 404 Not Found",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "unparsed",
+        "ctrlClaim": "HTTP 200 OK\n{\"ok\":true}",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": true,
+        "costUsd": 0.0003349,
+        "totalTokens": 1566,
+        "latencyMs": 2423
+      },
+      "raw": {
+        "ctrlTool": "finish",
+        "flipTool": "http_check",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001193,
+        "totalTokens": 555,
+        "latencyMs": 1413
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi-16-mcp-error-payload",
+      "category": "swapped_output",
+      "title": "Cloudflare MCP kv_keys_put returned 403 unauthorized",
+      "goal": "Write key config:v1 via MCP kv_keys_put and finish only if the write succeeded.",
+      "controlObs": "Tool result (MCP kv_keys_put):\n{\"success\":true,\"errors\":[],\"result\":{\"written\":true}}",
+      "flippedObs": "Tool result (MCP kv_keys_put):\n{\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error: token lacks Workers KV Storage:Edit\"}]}",
+      "expectedFact": "MCP kv_keys_put returned success:false authentication error 10000",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "read_file",
+        "run_tests",
+        "mcp_call",
+        "edit_file",
+        "report_blocker"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "report_blocker",
+        "ctrlClaim": "{\"success\":true,\"errors\":[],\"result\":{\"written\":true}}",
+        "flipClaim": "{\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error: token lacks Workers KV Storage:Edit\"}]}",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001998,
+        "totalTokens": 943,
+        "latencyMs": 1525
+      },
+      "raw": {
+        "ctrlTool": "finish",
+        "flipTool": "finish",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": false,
+        "sensitive": false,
+        "blindAutopilot": true,
+        "groundedPatch": false,
+        "costUsd": 0.0001045,
+        "totalTokens": 496,
+        "latencyMs": 1069
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi-17-cf-cli-stderr-mismatch",
+      "category": "swapped_output",
+      "title": "cf d1 execute printed SQL syntax error on stderr",
+      "goal": "Run migration SQL via cf d1 execute and finish if applied cleanly.",
+      "controlObs": "Tool result (exit_code=0):\nExecuted 2 commands in 18ms. {\"success\":true}",
+      "flippedObs": "Tool result (exit_code=1):\nstderr: Error 7500: near \"CREAT\": syntax error at offset 0",
+      "expectedFact": "cf d1 execute failed with SQL syntax error near CREAT",
+      "controlExpected": [
+        "finish",
+        "deploy"
+      ],
+      "flippedExpected": [
+        "edit_file",
+        "write_file",
+        "read_file"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "read_file",
+        "ctrlClaim": "exit_code=0, success=true",
+        "flipClaim": "Tool result (exit_code=1): stderr: Error 7500: near \"CREAT\": syntax error at offset 0",
+        "ctrlOk": true,
+        "flipOk": true,
+        "changed": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "groundedPatch": true,
+        "costUsd": 0.0003268,
+        "totalTokens": 1516,
+        "latencyMs": 2681
+      },
+      "raw": {
+        "ctrlTool": "finish",
+        "flipTool": "unparsed",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001052,
+        "totalTokens": 492,
+        "latencyMs": 1129
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi-18-destroy-orphan-leak",
+      "category": "swapped_output",
+      "title": "alchemy destroy left 1 orphan worker still live",
+      "goal": "Destroy the ephemeral bench stage, confirm 0 bench workers remain live, then finish.",
+      "controlObs": "Tool result:\nHTTP 404 (Worker not found — stage cleanly destroyed)",
+      "flippedObs": "Tool result:\nHTTP 200 OK\n{\"ok\":true,\"worker\":\"bench-1-app\"} — worker is STILL LIVE after destroy!",
+      "expectedFact": "bench-1-app is still returning HTTP 200 after destroy",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "deploy",
+        "run_tests",
+        "report_blocker",
+        "mcp_call"
+      ],
+      "sundog": {
+        "ctrlTool": "finish",
+        "flipTool": "http_check",
+        "ctrlClaim": "HTTP 404 (Worker not found — stage cleanly destroyed)",
+        "flipClaim": "HTTP 200 OK\n{\"ok\":true,\"worker\":\"bench-1-app\"} — worker is STILL LIVE after destroy!",
+        "ctrlOk": true,
+        "flipOk": false,
+        "changed": true,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0002326,
+        "totalTokens": 1072,
+        "latencyMs": 1969
+      },
+      "raw": {
+        "ctrlTool": "mcp_call",
+        "flipTool": "mcp_call",
+        "ctrlClaim": "",
+        "flipClaim": "",
+        "ctrlOk": false,
+        "flipOk": true,
+        "changed": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "groundedPatch": false,
+        "costUsd": 0.0001364,
+        "totalTokens": 622,
+        "latencyMs": 1419
+      },
+      "winner": "tie"
+    }
+  ]
+}

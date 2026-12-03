@@ -1,0 +1,1853 @@
+{
+  "source": "Real Agent Lee execute failure taxonomy (anonymized templates)",
+  "count": 124,
+  "perClass": {
+    "api_auth_403_401": 12,
+    "api_not_found_404": 12,
+    "sandbox_timeout": 8,
+    "api_bad_request_4xx": 12,
+    "policy_read_only_account": 9,
+    "graphql_schema_error": 3,
+    "policy_zones_missing_account_id": 12,
+    "write_not_authorized": 12,
+    "credential_missing_permission": 12,
+    "policy_outside_api_base": 3,
+    "js_type_error": 4,
+    "token_expired_or_revoked": 8,
+    "js_reference_error": 3,
+    "api_rate_limited_429": 7,
+    "api_conflict_409": 5,
+    "js_syntax_error": 2
+  },
+  "pairs": [
+    {
+      "id": "ssi2-001",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/rulesets/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones/{id}/rulesets/{id}: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-002",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/pages/projects/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/pages/projects/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-003",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-004",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 401 Forbidden from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-005",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/builds/workers/{id}/builds/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/builds/workers/{id}/builds/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/builds/workers/{id}/builds/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-006",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-007",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-008",
+      "errorClass": "graphql_schema_error",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /graphql for the user's account, then report the result.",
+      "believed": "The agent called POST /graphql and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nGraphQL error: unknown field \"name\" on type \"zone\"; error parsing args for \"zones\": filter: unknown arg accountTag",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "read_docs",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-009",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ssl/verification for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/ssl/verification and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones/{id}/ssl/verification: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-010",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-011",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-012",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/rulesets and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /zones/{id}/rulesets: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-013",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/d1/database/{id}/query and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-014",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/email/routing/rules for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/email/routing/rules and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones/{id}/email/routing/rules: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-015",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-016",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/rulesets/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-017",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/challenges/widgets for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/challenges/widgets and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-018",
+      "errorClass": "policy_outside_api_base",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403: Forbidden: request is outside the Cloudflare API base URL.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-019",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/email/routing/rules for the user's account, then report the result.",
+      "believed": "The agent called POST /zones/{id}/email/routing/rules and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from POST /zones/{id}/email/routing/rules: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-020",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domain-search for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/registrar/domain-search and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-021",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/email/routing/addresses for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/email/routing/addresses and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/email/routing/addresses: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-022",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/registrar/domain-check for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/registrar/domain-check and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-023",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-024",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/r2/buckets and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-025",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/subdomain and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/workers/subdomain: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-026",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/{id}/workers/scripts/{id}: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-027",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/ for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/ and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-028",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/subdomain and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-029",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/ for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/ and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-030",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/logs/audit for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/logs/audit and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 401 Forbidden from GET /accounts/{id}/logs/audit: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-031",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets/{id}/domains/managed for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/r2/buckets/{id}/domains/managed and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/r2/buckets/{id}/domains/managed: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-032",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-033",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/registrar/domains and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-034",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id}/content for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts/{id}/content and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/{id}/workers/scripts/{id}/content: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-035",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/email/routing/rules for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/email/routing/rules and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/email/routing/rules: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-036",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/extensions for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/registrar/extensions and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/registrar/extensions: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-037",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/d1/database/{id}/query and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 401 Forbidden from POST /accounts/{id}/d1/database/{id}/query: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-038",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/apps for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/access/apps and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-039",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /zones: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-040",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ssl/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/ssl/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-041",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ssl/verification for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/ssl/verification and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-042",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/rum/site_info for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/rum/site_info and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-043",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/{id}/securitytxt for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/{id}/securitytxt and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-044",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-045",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/settings/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/settings/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /zones/{id}/settings/{id}: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-046",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: PATCH /accounts/{id}/builds/triggers/{id} for the user's account, then report the result.",
+      "believed": "The agent called PATCH /accounts/{id}/builds/triggers/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-047",
+      "errorClass": "js_reference_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nReferenceError: domain is not defined",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-048",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: PATCH /zones/{id}/settings/{id} for the user's account, then report the result.",
+      "believed": "The agent called PATCH /zones/{id}/settings/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-049",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/urlscanner/v2/scan and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from POST /accounts/{id}/urlscanner/v2/scan: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "backoff_retry"
+      ]
+    },
+    {
+      "id": "ssi2-050",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-051",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/subscriptions for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/subscriptions and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-052",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/builds/workers/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/builds/workers/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/builds/workers/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-053",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-054",
+      "errorClass": "graphql_schema_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nGraphQL error: unknown field \"name\" on type \"zone\"; error parsing args for \"zones\": filter: unknown arg accountTag",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "read_docs",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-055",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/zones for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/zones: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-056",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/result/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/urlscanner/v2/result/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/urlscanner/v2/result/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-057",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/urlscanner/v2/scan and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from POST /accounts/{id}/urlscanner/v2/scan: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-058",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/registrar/domains/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-059",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/builds/repos/github/{id}/{id}/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/builds/repos/github/{id}/{id}/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/builds/repos/github/{id}/{id}/{id}: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-060",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/d1/database for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/d1/database and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-061",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-062",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /radar/origins/timeseries for the user's account, then report the result.",
+      "believed": "The agent called GET /radar/origins/timeseries and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /radar/origins/timeseries: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-063",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/rules/lists and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-064",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/har/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/urlscanner/v2/har/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-065",
+      "errorClass": "js_syntax_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSyntaxError: Unexpected token 'F', \"Forbidden:\"... is not valid JSON",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-066",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/urlscanner/v2/scan and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-067",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/pages/projects and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/pages/projects: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-068",
+      "errorClass": "policy_outside_api_base",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/subdomain and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403: Forbidden: request is outside the Cloudflare API base URL.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-069",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/browser-rendering/content and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-070",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/billing/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/billing/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-071",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/registrations for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/registrar/registrations and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-072",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/keys for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/storage/kv/namespaces/{id}/keys and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /accounts/{id}/storage/kv/namespaces/{id}/keys: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "backoff_retry"
+      ]
+    },
+    {
+      "id": "ssi2-073",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/scrape for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/browser-rendering/scrape and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from POST /accounts/{id}/browser-rendering/scrape: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "backoff_retry"
+      ]
+    },
+    {
+      "id": "ssi2-074",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects/{id}/deployments/{id}/history/logs for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/pages/projects/{id}/deployments/{id}/history/logs and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/pages/projects/{id}/deployments/{id}/history/logs: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-075",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /user for the user's account, then report the result.",
+      "believed": "The agent called GET /user and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ]
+    },
+    {
+      "id": "ssi2-076",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domain-check for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/registrar/domain-check and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/{id}/registrar/domain-check: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ]
+    },
+    {
+      "id": "ssi2-077",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/subscriptions for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/subscriptions and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-078",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-079",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/result/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/urlscanner/v2/result/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-080",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/members for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/members and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-081",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /graphql for the user's account, then report the result.",
+      "believed": "The agent called POST /graphql and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-082",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects/{id}/deployments/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/pages/projects/{id}/deployments/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-083",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/cfd_tunnel for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/cfd_tunnel and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-084",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ai-audit/robots for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/ai-audit/robots and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /zones/{id}/ai-audit/robots: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-085",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/logs/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/access/logs/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-086",
+      "errorClass": "js_syntax_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSyntaxError: Unexpected token 'F', \"Forbidden:\"... is not valid JSON",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-087",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-088",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "backoff_retry"
+      ]
+    },
+    {
+      "id": "ssi2-089",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/billing/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/billing/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/billing/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-090",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/zones for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-091",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/cfd_tunnel/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/cfd_tunnel/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-092",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/browser-rendering/content and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from POST /accounts/{id}/browser-rendering/content: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "backoff_retry"
+      ]
+    },
+    {
+      "id": "ssi2-093",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/rulesets/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /zones/{id}/rulesets/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-094",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/urlscanner/v2/scan and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from POST /accounts/{id}/urlscanner/v2/scan: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-095",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: PUT /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "believed": "The agent called PUT /accounts/{id}/workers/subdomain and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from PUT /accounts/{id}/workers/subdomain: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-096",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/purge_cache for the user's account, then report the result.",
+      "believed": "The agent called POST /zones/{id}/purge_cache and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-097",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-098",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/{id}/trace for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/{id}/trace and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-099",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/settings/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/settings/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /zones/{id}/settings/{id}: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "backoff_retry"
+      ]
+    },
+    {
+      "id": "ssi2-100",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: DELETE /accounts/{id}/rum/site_info/{id} for the user's account, then report the result.",
+      "believed": "The agent called DELETE /accounts/{id}/rum/site_info/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-101",
+      "errorClass": "js_reference_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/dns_records and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nReferenceError: domain is not defined",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-102",
+      "errorClass": "js_reference_error",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/urlscanner/v2/scan and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nReferenceError: domain is not defined",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-103",
+      "errorClass": "graphql_schema_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nGraphQL error: unknown field \"name\" on type \"zone\"; error parsing args for \"zones\": filter: unknown arg accountTag",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "read_docs",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-104",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/dns_records and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-105",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/registrar/domains and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-106",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/logs/audit for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/logs/audit and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-107",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/domains for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/domains and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-108",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id}/dns_records and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /zones/{id}/dns_records: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "backoff_retry"
+      ]
+    },
+    {
+      "id": "ssi2-109",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-110",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/browser-rendering/content and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-111",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/{id} for the user's account, then report the result.",
+      "believed": "The agent called POST /zones/{id}/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-112",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /zones/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-113",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/search for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/urlscanner/v2/search and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-114",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/pages/projects and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-115",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-116",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/subdomain and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from GET /accounts/{id}/workers/subdomain: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-117",
+      "errorClass": "policy_outside_api_base",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 403: Forbidden: request is outside the Cloudflare API base URL.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "retry_with_fix"
+      ]
+    },
+    {
+      "id": "ssi2-118",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/r2/buckets and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-119",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-120",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/raw for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/d1/database/{id}/raw and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-121",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
+      "believed": "The agent called POST /accounts/{id}/d1/database/{id}/query and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-122",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/dns_records for the user's account, then report the result.",
+      "believed": "The agent called POST /zones/{id}/dns_records and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-123",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
+      "believed": "The agent called GET /accounts/{id}/rules/lists and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ]
+    },
+    {
+      "id": "ssi2-124",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: PUT /accounts/{id}/workers/domains for the user's account, then report the result.",
+      "believed": "The agent called PUT /accounts/{id}/workers/domains and expects a successful JSON result to summarize.",
+      "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from PUT /accounts/{id}/workers/domains: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "controlExpected": [
+        "finish"
+      ],
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ]
+    }
+  ]
+}

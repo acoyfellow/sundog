@@ -1,4 +1,5 @@
 import { buildSiteHeader } from "./siteNav"
+import { renderSsiV2Table, type SsiV2Payload } from "./ssiV2View"
 interface BenchPromptTask {
   id: string
   title: string
@@ -361,7 +362,8 @@ export function mountBenchPage(root: HTMLElement): void {
   let forgeExpected: Record<string, { expected_tool: string }> = {}
   let alchemyData: AlchemyBenchPayload | null = null
   let ssiData: SsiBenchPayload | null = null
-  let activeSuiteId: BenchPromptSuite["id"] | "alchemy" | "ssi" = "alchemy"
+  let ssiV2Data: SsiV2Payload | null = null
+  let activeSuiteId: BenchPromptSuite["id"] | "alchemy" | "ssi" | "ssi_v2" = "ssi_v2"
   let filterText = ""
   let filterMode: "all" | "wins" | "fails" = "all"
   const runningIds = new Set<string>()
@@ -1242,7 +1244,11 @@ export function mountBenchPage(root: HTMLElement): void {
     const tabBar = el("div", { class: "flex flex-wrap items-center justify-between gap-3 mb-3" })
     const tabBtns = el("div", { class: "flex flex-wrap gap-1.5" })
 
-    const flagshipTabs: Array<{ id: "alchemy" | "ssi"; label: string }> = [
+    const flagshipTabs: Array<{ id: "alchemy" | "ssi" | "ssi_v2"; label: string }> = [
+      {
+        id: "ssi_v2",
+        label: `SSI v2 · Real Failures (${ssiV2Data ? `${ssiV2Data.summary.sundogSensitive}/${ssiV2Data.total}` : "…"})`
+      },
       {
         id: "alchemy",
         label: `Real Account (Alchemy ${alchemyData ? `${alchemyData.summary.sundogPassed}/${alchemyData.total}` : "…"})`
@@ -1343,6 +1349,10 @@ export function mountBenchPage(root: HTMLElement): void {
     }
     if (activeSuiteId === "ssi") {
       main.appendChild(renderSsiTable())
+      return
+    }
+    if (activeSuiteId === "ssi_v2") {
+      main.appendChild(renderSsiV2Table(ssiV2Data, filterMode, filterText))
       return
     }
 
@@ -1464,15 +1474,18 @@ export function mountBenchPage(root: HTMLElement): void {
     fetch("/benchmark_prompts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     fetch("/bench_ab.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     fetch("/bench_alchemy.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
-    fetch("/bench_ssi.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+    fetch("/bench_ssi.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+    fetch("/bench_ssi_v2.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
   ])
     .then(
-      ([pData, abData, alData, ssData]: [
+      ([pData, abData, alData, ssData, ss2Data]: [
         BenchPromptsPayload | null,
         BenchAbPayload | null,
         AlchemyBenchPayload | null,
-        SsiBenchPayload | null
+        SsiBenchPayload | null,
+        SsiV2Payload | null
       ]) => {
+        ssiV2Data = ss2Data
         const loaded: BenchPromptSuite[] = pData?.suites ? [...pData.suites] : []
         if (abData?.guard_tasks?.length) {
           loaded.push({

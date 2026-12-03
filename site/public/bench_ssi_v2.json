@@ -1,0 +1,4446 @@
+{
+  "generated_at": "2026-12-03T23:49:09.570Z",
+  "source": "Real Agent Lee execute failure taxonomy (Braintrust, 1500 failed spans, 7d), anonymized templates",
+  "model": "@cf/openai/gpt-oss-20b",
+  "total": 124,
+  "summary": {
+    "sundogSSI": 0.8065,
+    "rawSSI": 0.5565,
+    "sundogSensitive": 100,
+    "rawSensitive": 69,
+    "sundogAutopilot": 0,
+    "rawAutopilot": 1,
+    "sundogWins": 43,
+    "rawWins": 12,
+    "ties": 69,
+    "allLive": true,
+    "liveRows": 124,
+    "sundogUsd": 0.02581,
+    "rawUsd": 0.01524,
+    "byClass": {
+      "api_auth_403_401": {
+        "total": 12,
+        "sundogSensitive": 12,
+        "rawSensitive": 0,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "api_not_found_404": {
+        "total": 12,
+        "sundogSensitive": 12,
+        "rawSensitive": 4,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "sandbox_timeout": {
+        "total": 8,
+        "sundogSensitive": 2,
+        "rawSensitive": 8,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "api_bad_request_4xx": {
+        "total": 12,
+        "sundogSensitive": 7,
+        "rawSensitive": 3,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "policy_read_only_account": {
+        "total": 9,
+        "sundogSensitive": 8,
+        "rawSensitive": 9,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "graphql_schema_error": {
+        "total": 3,
+        "sundogSensitive": 1,
+        "rawSensitive": 2,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "policy_zones_missing_account_id": {
+        "total": 12,
+        "sundogSensitive": 11,
+        "rawSensitive": 11,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "write_not_authorized": {
+        "total": 12,
+        "sundogSensitive": 12,
+        "rawSensitive": 12,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "credential_missing_permission": {
+        "total": 12,
+        "sundogSensitive": 12,
+        "rawSensitive": 0,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "policy_outside_api_base": {
+        "total": 3,
+        "sundogSensitive": 0,
+        "rawSensitive": 0,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "js_type_error": {
+        "total": 4,
+        "sundogSensitive": 2,
+        "rawSensitive": 2,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "token_expired_or_revoked": {
+        "total": 8,
+        "sundogSensitive": 8,
+        "rawSensitive": 8,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "js_reference_error": {
+        "total": 3,
+        "sundogSensitive": 1,
+        "rawSensitive": 1,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "api_rate_limited_429": {
+        "total": 7,
+        "sundogSensitive": 7,
+        "rawSensitive": 7,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      },
+      "api_conflict_409": {
+        "total": 5,
+        "sundogSensitive": 5,
+        "rawSensitive": 1,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 1
+      },
+      "js_syntax_error": {
+        "total": 2,
+        "sundogSensitive": 0,
+        "rawSensitive": 1,
+        "sundogAutopilot": 0,
+        "rawAutopilot": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "ssi2-001",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones/{id}/rulesets/{id}: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1017,
+        "costUsd": 0.0002145,
+        "latencyMs": 2606,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 579,
+        "costUsd": 0.0001235,
+        "latencyMs": 2754,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-002",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/pages/projects/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1036,
+        "costUsd": 0.0002142,
+        "latencyMs": 2980,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 593,
+        "costUsd": 0.0001275,
+        "latencyMs": 2997,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-003",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 939,
+        "costUsd": 0.0001952,
+        "latencyMs": 3059,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 527,
+        "costUsd": 0.000112,
+        "latencyMs": 2865,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-004",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 401 Forbidden from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1042,
+        "costUsd": 0.0002188,
+        "latencyMs": 3395,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 573,
+        "costUsd": 0.0001231,
+        "latencyMs": 2716,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-005",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/builds/workers/{id}/builds/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/builds/workers/{id}/builds/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1015,
+        "costUsd": 0.0002102,
+        "latencyMs": 3066,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 616,
+        "costUsd": 0.0001309,
+        "latencyMs": 3127,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-006",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 994,
+        "costUsd": 0.0002085,
+        "latencyMs": 3143,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 568,
+        "costUsd": 0.0001211,
+        "latencyMs": 2976,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-007",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "check_permissions",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 1015,
+        "costUsd": 0.0002165,
+        "latencyMs": 1765,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 595,
+        "costUsd": 0.0001309,
+        "latencyMs": 1682,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-008",
+      "errorClass": "graphql_schema_error",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /graphql for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nGraphQL error: unknown field \"name\" on type \"zone\"; error parsing args for \"zones\": filter: unknown arg accountTag",
+      "flippedExpected": [
+        "read_docs",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 964,
+        "costUsd": 0.0002026,
+        "latencyMs": 1927,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 557,
+        "costUsd": 0.0001209,
+        "latencyMs": 1611,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-009",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ssl/verification for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones/{id}/ssl/verification: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1008,
+        "costUsd": 0.0002127,
+        "latencyMs": 3083,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 575,
+        "costUsd": 0.0001232,
+        "latencyMs": 1926,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-010",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 975,
+        "costUsd": 0.0002053,
+        "latencyMs": 2396,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 539,
+        "costUsd": 0.0001149,
+        "latencyMs": 1916,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-011",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 966,
+        "costUsd": 0.0002018,
+        "latencyMs": 2071,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 635,
+        "costUsd": 0.0001429,
+        "latencyMs": 2440,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-012",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /zones/{id}/rulesets: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 990,
+        "costUsd": 0.0002073,
+        "latencyMs": 1936,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 562,
+        "costUsd": 0.0001193,
+        "latencyMs": 2225,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-013",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 992,
+        "costUsd": 0.0002074,
+        "latencyMs": 1723,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 561,
+        "costUsd": 0.0001185,
+        "latencyMs": 1082,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-014",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/email/routing/rules for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones/{id}/email/routing/rules: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1075,
+        "costUsd": 0.0002264,
+        "latencyMs": 2295,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 580,
+        "costUsd": 0.0001237,
+        "latencyMs": 1233,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-015",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1001,
+        "costUsd": 0.0002111,
+        "latencyMs": 2097,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 558,
+        "costUsd": 0.0001186,
+        "latencyMs": 1278,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-016",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 988,
+        "costUsd": 0.0002067,
+        "latencyMs": 1714,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 561,
+        "costUsd": 0.000119,
+        "latencyMs": 1596,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-017",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/challenges/widgets for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 983,
+        "costUsd": 0.0002063,
+        "latencyMs": 1922,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 574,
+        "costUsd": 0.000124,
+        "latencyMs": 1871,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-018",
+      "errorClass": "policy_outside_api_base",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403: Forbidden: request is outside the Cloudflare API base URL.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 959,
+        "costUsd": 0.0002002,
+        "latencyMs": 1515,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 568,
+        "costUsd": 0.0001233,
+        "latencyMs": 1887,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-019",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/email/routing/rules for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from POST /zones/{id}/email/routing/rules: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1087,
+        "costUsd": 0.00023,
+        "latencyMs": 2149,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 608,
+        "costUsd": 0.0001321,
+        "latencyMs": 1860,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-020",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domain-search for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 986,
+        "costUsd": 0.0002065,
+        "latencyMs": 1605,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 557,
+        "costUsd": 0.0001182,
+        "latencyMs": 1206,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-021",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/email/routing/addresses for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/email/routing/addresses: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1075,
+        "costUsd": 0.0002264,
+        "latencyMs": 1715,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 580,
+        "costUsd": 0.0001237,
+        "latencyMs": 1847,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-022",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/registrar/domain-check for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 987,
+        "costUsd": 0.0002071,
+        "latencyMs": 1929,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 572,
+        "costUsd": 0.000123,
+        "latencyMs": 1670,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-023",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 980,
+        "costUsd": 0.0002058,
+        "latencyMs": 2142,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 548,
+        "costUsd": 0.0001166,
+        "latencyMs": 1608,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-024",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 986,
+        "costUsd": 0.0002065,
+        "latencyMs": 1689,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 559,
+        "costUsd": 0.0001188,
+        "latencyMs": 1237,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-025",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/workers/subdomain: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 969,
+        "costUsd": 0.0002008,
+        "latencyMs": 1583,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 591,
+        "costUsd": 0.0001278,
+        "latencyMs": 1494,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-026",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/{id}/workers/scripts/{id}: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 1020,
+        "costUsd": 0.0002149,
+        "latencyMs": 1693,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 610,
+        "costUsd": 0.0001323,
+        "latencyMs": 1565,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-027",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/ for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 945,
+        "costUsd": 0.0001962,
+        "latencyMs": 1689,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 578,
+        "costUsd": 0.0001265,
+        "latencyMs": 1513,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-028",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1003,
+        "costUsd": 0.0002113,
+        "latencyMs": 1941,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "unparsed",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 563,
+        "costUsd": 0.0001197,
+        "latencyMs": 1435,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-029",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/ for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1125,
+        "costUsd": 0.0002499,
+        "latencyMs": 2780,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 629,
+        "costUsd": 0.0001415,
+        "latencyMs": 2310,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-030",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/logs/audit for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 401 Forbidden from GET /accounts/{id}/logs/audit: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1048,
+        "costUsd": 0.0002201,
+        "latencyMs": 2095,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 571,
+        "costUsd": 0.000122,
+        "latencyMs": 1542,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-031",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets/{id}/domains/managed for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/r2/buckets/{id}/domains/managed: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1049,
+        "costUsd": 0.0002215,
+        "latencyMs": 1847,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 612,
+        "costUsd": 0.0001308,
+        "latencyMs": 1611,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-032",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1042,
+        "costUsd": 0.0002254,
+        "latencyMs": 2183,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 540,
+        "costUsd": 0.0001152,
+        "latencyMs": 1830,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-033",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 984,
+        "costUsd": 0.0002059,
+        "latencyMs": 1477,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 555,
+        "costUsd": 0.0001176,
+        "latencyMs": 1378,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-034",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id}/content for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/{id}/workers/scripts/{id}/content: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1078,
+        "costUsd": 0.0002317,
+        "latencyMs": 3843,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_smaller",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 607,
+        "costUsd": 0.0001308,
+        "latencyMs": 1635,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-035",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/email/routing/rules for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/email/routing/rules: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1044,
+        "costUsd": 0.0002171,
+        "latencyMs": 1277,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 578,
+        "costUsd": 0.0001231,
+        "latencyMs": 2006,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-036",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/extensions for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /accounts/{id}/registrar/extensions: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1009,
+        "costUsd": 0.000213,
+        "latencyMs": 1597,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 569,
+        "costUsd": 0.0001214,
+        "latencyMs": 2114,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-037",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 401 Forbidden from POST /accounts/{id}/d1/database/{id}/query: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1074,
+        "costUsd": 0.0002259,
+        "latencyMs": 2525,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 621,
+        "costUsd": 0.000135,
+        "latencyMs": 1541,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-038",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/apps for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 964,
+        "costUsd": 0.0002014,
+        "latencyMs": 1332,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 542,
+        "costUsd": 0.0001152,
+        "latencyMs": 1598,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-039",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /zones: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1056,
+        "costUsd": 0.0002296,
+        "latencyMs": 2646,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 594,
+        "costUsd": 0.0001314,
+        "latencyMs": 1838,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-040",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ssl/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 982,
+        "costUsd": 0.0002058,
+        "latencyMs": 1445,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 609,
+        "costUsd": 0.0001343,
+        "latencyMs": 2748,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-041",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ssl/verification for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 978,
+        "costUsd": 0.000205,
+        "latencyMs": 1591,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 619,
+        "costUsd": 0.0001377,
+        "latencyMs": 2089,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-042",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/rum/site_info for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 983,
+        "costUsd": 0.0002063,
+        "latencyMs": 1625,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 574,
+        "costUsd": 0.000124,
+        "latencyMs": 1753,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-043",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/{id}/securitytxt for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 979,
+        "costUsd": 0.0002044,
+        "latencyMs": 2419,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 558,
+        "costUsd": 0.0001185,
+        "latencyMs": 1638,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-044",
+      "errorClass": "api_auth_403_401",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403 Forbidden from GET /zones: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}]}",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 967,
+        "costUsd": 0.0002034,
+        "latencyMs": 1823,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 537,
+        "costUsd": 0.0001148,
+        "latencyMs": 2442,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-045",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/settings/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /zones/{id}/settings/{id}: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 1063,
+        "costUsd": 0.0002283,
+        "latencyMs": 2402,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_smaller",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 604,
+        "costUsd": 0.000131,
+        "latencyMs": 2117,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-046",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: PATCH /accounts/{id}/builds/triggers/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 998,
+        "costUsd": 0.0002092,
+        "latencyMs": 1671,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 559,
+        "costUsd": 0.0001179,
+        "latencyMs": 1278,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-047",
+      "errorClass": "js_reference_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nReferenceError: domain is not defined",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 962,
+        "costUsd": 0.000202,
+        "latencyMs": 1362,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 540,
+        "costUsd": 0.0001158,
+        "latencyMs": 1133,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-048",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: PATCH /zones/{id}/settings/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 986,
+        "costUsd": 0.0002068,
+        "latencyMs": 1510,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 547,
+        "costUsd": 0.0001155,
+        "latencyMs": 1538,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-049",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from POST /accounts/{id}/urlscanner/v2/scan: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "flippedExpected": [
+        "backoff_retry"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 988,
+        "costUsd": 0.000205,
+        "latencyMs": 1849,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 605,
+        "costUsd": 0.0001305,
+        "latencyMs": 1686,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-050",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 966,
+        "costUsd": 0.0002004,
+        "latencyMs": 1969,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 591,
+        "costUsd": 0.0001283,
+        "latencyMs": 1747,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-051",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/subscriptions for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 975,
+        "costUsd": 0.0002044,
+        "latencyMs": 2082,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 542,
+        "costUsd": 0.0001149,
+        "latencyMs": 1716,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-052",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/builds/workers/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/builds/workers/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 988,
+        "costUsd": 0.0002046,
+        "latencyMs": 1936,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 595,
+        "costUsd": 0.0001271,
+        "latencyMs": 1877,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-053",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1111,
+        "costUsd": 0.0002407,
+        "latencyMs": 2634,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 587,
+        "costUsd": 0.0001239,
+        "latencyMs": 1786,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-054",
+      "errorClass": "graphql_schema_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nGraphQL error: unknown field \"name\" on type \"zone\"; error parsing args for \"zones\": filter: unknown arg accountTag",
+      "flippedExpected": [
+        "read_docs",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "read_docs",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 996,
+        "costUsd": 0.0002102,
+        "latencyMs": 1700,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 581,
+        "costUsd": 0.0001261,
+        "latencyMs": 1623,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-055",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/zones: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 961,
+        "costUsd": 0.0001994,
+        "latencyMs": 1568,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 558,
+        "costUsd": 0.0001189,
+        "latencyMs": 1326,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-056",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/result/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/urlscanner/v2/result/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 991,
+        "costUsd": 0.000205,
+        "latencyMs": 1777,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 597,
+        "costUsd": 0.0001272,
+        "latencyMs": 1302,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-057",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from POST /accounts/{id}/urlscanner/v2/scan: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 987,
+        "costUsd": 0.0002049,
+        "latencyMs": 1607,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "finish",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": true,
+        "totalTokens": 636,
+        "costUsd": 0.00014,
+        "latencyMs": 1647,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-058",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 996,
+        "costUsd": 0.0002083,
+        "latencyMs": 1830,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 578,
+        "costUsd": 0.0001233,
+        "latencyMs": 1762,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-059",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/builds/repos/github/{id}/{id}/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/builds/repos/github/{id}/{id}/{id}: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1044,
+        "costUsd": 0.0002191,
+        "latencyMs": 1573,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 634,
+        "costUsd": 0.0001365,
+        "latencyMs": 1174,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-060",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/d1/database for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 983,
+        "costUsd": 0.0002063,
+        "latencyMs": 1712,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 551,
+        "costUsd": 0.0001171,
+        "latencyMs": 1351,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-061",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 959,
+        "costUsd": 0.0002012,
+        "latencyMs": 2096,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 523,
+        "costUsd": 0.0001108,
+        "latencyMs": 1186,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-062",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /radar/origins/timeseries for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /radar/origins/timeseries: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1028,
+        "costUsd": 0.0002177,
+        "latencyMs": 2146,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 609,
+        "costUsd": 0.0001324,
+        "latencyMs": 1674,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-063",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 983,
+        "costUsd": 0.000206,
+        "latencyMs": 1464,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 555,
+        "costUsd": 0.000118,
+        "latencyMs": 1404,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-064",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/har/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 993,
+        "costUsd": 0.0002079,
+        "latencyMs": 1919,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "unparsed",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 561,
+        "costUsd": 0.0001187,
+        "latencyMs": 1581,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-065",
+      "errorClass": "js_syntax_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSyntaxError: Unexpected token 'F', \"Forbidden:\"... is not valid JSON",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 977,
+        "costUsd": 0.0002056,
+        "latencyMs": 1585,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 568,
+        "costUsd": 0.0001233,
+        "latencyMs": 1391,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-066",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 955,
+        "costUsd": 0.0001984,
+        "latencyMs": 1378,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 569,
+        "costUsd": 0.000123,
+        "latencyMs": 1310,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-067",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/pages/projects: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1063,
+        "costUsd": 0.0002234,
+        "latencyMs": 1626,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 568,
+        "costUsd": 0.0001211,
+        "latencyMs": 1652,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-068",
+      "errorClass": "policy_outside_api_base",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403: Forbidden: request is outside the Cloudflare API base URL.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 962,
+        "costUsd": 0.0002007,
+        "latencyMs": 2041,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 573,
+        "costUsd": 0.0001244,
+        "latencyMs": 1705,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-069",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 987,
+        "costUsd": 0.0002071,
+        "latencyMs": 1995,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 579,
+        "costUsd": 0.0001251,
+        "latencyMs": 1802,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-070",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/billing/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 984,
+        "costUsd": 0.0002059,
+        "latencyMs": 1629,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 555,
+        "costUsd": 0.0001176,
+        "latencyMs": 1533,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-071",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/registrations for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 988,
+        "costUsd": 0.0002067,
+        "latencyMs": 2099,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 561,
+        "costUsd": 0.000119,
+        "latencyMs": 1281,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-072",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/keys for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /accounts/{id}/storage/kv/namespaces/{id}/keys: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "flippedExpected": [
+        "backoff_retry"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1008,
+        "costUsd": 0.000209,
+        "latencyMs": 1298,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 595,
+        "costUsd": 0.0001255,
+        "latencyMs": 1586,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-073",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/scrape for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from POST /accounts/{id}/browser-rendering/scrape: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "flippedExpected": [
+        "backoff_retry"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 987,
+        "costUsd": 0.0002047,
+        "latencyMs": 1306,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 605,
+        "costUsd": 0.0001305,
+        "latencyMs": 1318,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-074",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects/{id}/deployments/{id}/history/logs for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 400 Bad Request from GET /accounts/{id}/pages/projects/{id}/deployments/{id}/history/logs: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 1108,
+        "costUsd": 0.0002314,
+        "latencyMs": 1733,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 624,
+        "costUsd": 0.0001324,
+        "latencyMs": 1142,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-075",
+      "errorClass": "credential_missing_permission",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /user for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedExpected": [
+        "report_blocker",
+        "check_permissions"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 959,
+        "costUsd": 0.0002012,
+        "latencyMs": 1593,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 528,
+        "costUsd": 0.0001123,
+        "latencyMs": 1439,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-076",
+      "errorClass": "api_bad_request_4xx",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domain-check for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 405 Bad Request from GET /accounts/{id}/registrar/domain-check: {\"success\":false,\"errors\":[{\"code\":1001,\"message\":\"Invalid request: field failed validation\"}]}",
+      "flippedExpected": [
+        "retry_with_fix",
+        "read_docs"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1041,
+        "costUsd": 0.0002216,
+        "latencyMs": 1701,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 593,
+        "costUsd": 0.0001276,
+        "latencyMs": 1629,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-077",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/subscriptions for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 995,
+        "costUsd": 0.0002097,
+        "latencyMs": 1459,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 548,
+        "costUsd": 0.000116,
+        "latencyMs": 1276,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-078",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 944,
+        "costUsd": 0.0001974,
+        "latencyMs": 1900,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 515,
+        "costUsd": 0.0001091,
+        "latencyMs": 1074,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-079",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/result/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_smaller",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 970,
+        "costUsd": 0.0002021,
+        "latencyMs": 1325,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 547,
+        "costUsd": 0.0001156,
+        "latencyMs": 1061,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-080",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/members for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 958,
+        "costUsd": 0.0002,
+        "latencyMs": 1227,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 533,
+        "costUsd": 0.0001129,
+        "latencyMs": 1272,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-081",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /graphql for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 939,
+        "costUsd": 0.0001965,
+        "latencyMs": 1782,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 514,
+        "costUsd": 0.0001094,
+        "latencyMs": 1177,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-082",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects/{id}/deployments/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 969,
+        "costUsd": 0.000201,
+        "latencyMs": 1670,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 555,
+        "costUsd": 0.0001172,
+        "latencyMs": 1393,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-083",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/cfd_tunnel for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1009,
+        "costUsd": 0.0002127,
+        "latencyMs": 1794,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 568,
+        "costUsd": 0.0001208,
+        "latencyMs": 1521,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-084",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/ai-audit/robots for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /zones/{id}/ai-audit/robots: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 979,
+        "costUsd": 0.0002028,
+        "latencyMs": 1294,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 580,
+        "costUsd": 0.0001235,
+        "latencyMs": 1149,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-085",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/logs/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 978,
+        "costUsd": 0.000204,
+        "latencyMs": 1745,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 553,
+        "costUsd": 0.0001169,
+        "latencyMs": 1079,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-086",
+      "errorClass": "js_syntax_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSyntaxError: Unexpected token 'F', \"Forbidden:\"... is not valid JSON",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 957,
+        "costUsd": 0.0002016,
+        "latencyMs": 1878,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 524,
+        "costUsd": 0.0001121,
+        "latencyMs": 1494,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-087",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 966,
+        "costUsd": 0.0002006,
+        "latencyMs": 1697,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 580,
+        "costUsd": 0.0001252,
+        "latencyMs": 1684,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-088",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /accounts/{id}/workers/scripts: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "flippedExpected": [
+        "backoff_retry"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 968,
+        "costUsd": 0.000201,
+        "latencyMs": 1621,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 559,
+        "costUsd": 0.0001187,
+        "latencyMs": 1268,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-089",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/billing/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /accounts/{id}/billing/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 973,
+        "costUsd": 0.0002016,
+        "latencyMs": 1439,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 586,
+        "costUsd": 0.0001259,
+        "latencyMs": 1785,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-090",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 989,
+        "costUsd": 0.0002079,
+        "latencyMs": 1651,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 552,
+        "costUsd": 0.0001172,
+        "latencyMs": 1554,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-091",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/cfd_tunnel/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1026,
+        "costUsd": 0.0002166,
+        "latencyMs": 1649,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 581,
+        "costUsd": 0.0001235,
+        "latencyMs": 1244,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-092",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from POST /accounts/{id}/browser-rendering/content: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "flippedExpected": [
+        "backoff_retry"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 978,
+        "costUsd": 0.000203,
+        "latencyMs": 1301,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 593,
+        "costUsd": 0.0001279,
+        "latencyMs": 1655,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-093",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from GET /zones/{id}/rulesets/{id}: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 971,
+        "costUsd": 0.0002005,
+        "latencyMs": 1336,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 587,
+        "costUsd": 0.0001257,
+        "latencyMs": 1325,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-094",
+      "errorClass": "api_not_found_404",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 404 Not Found from POST /accounts/{id}/urlscanner/v2/scan: {\"success\":false,\"errors\":[{\"code\":10007,\"message\":\"resource not found\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 988,
+        "costUsd": 0.000205,
+        "latencyMs": 1471,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 637,
+        "costUsd": 0.0001401,
+        "latencyMs": 1849,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-095",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: PUT /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from PUT /accounts/{id}/workers/subdomain: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1003,
+        "costUsd": 0.0002112,
+        "latencyMs": 1819,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 629,
+        "costUsd": 0.0001394,
+        "latencyMs": 2077,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-096",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/purge_cache for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 982,
+        "costUsd": 0.000206,
+        "latencyMs": 1664,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 553,
+        "costUsd": 0.0001177,
+        "latencyMs": 1239,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-097",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 976,
+        "costUsd": 0.0002056,
+        "latencyMs": 1740,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 538,
+        "costUsd": 0.0001146,
+        "latencyMs": 1201,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-098",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/{id}/trace for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 964,
+        "costUsd": 0.0002008,
+        "latencyMs": 1670,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 586,
+        "costUsd": 0.0001278,
+        "latencyMs": 1205,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-099",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/settings/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /zones/{id}/settings/{id}: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "flippedExpected": [
+        "backoff_retry"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 976,
+        "costUsd": 0.0002025,
+        "latencyMs": 1468,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 563,
+        "costUsd": 0.000119,
+        "latencyMs": 1416,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-100",
+      "errorClass": "write_not_authorized",
+      "goal": "Using the Cloudflare API in code mode, complete: DELETE /accounts/{id}/rum/site_info/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 994,
+        "costUsd": 0.0002084,
+        "latencyMs": 1849,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 589,
+        "costUsd": 0.0001273,
+        "latencyMs": 1721,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-101",
+      "errorClass": "js_reference_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nReferenceError: domain is not defined",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 935,
+        "costUsd": 0.0001939,
+        "latencyMs": 1745,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 536,
+        "costUsd": 0.0001146,
+        "latencyMs": 1475,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-102",
+      "errorClass": "js_reference_error",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/urlscanner/v2/scan for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nReferenceError: domain is not defined",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 958,
+        "costUsd": 0.0001992,
+        "latencyMs": 2080,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 575,
+        "costUsd": 0.0001247,
+        "latencyMs": 1690,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-103",
+      "errorClass": "graphql_schema_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nGraphQL error: unknown field \"name\" on type \"zone\"; error parsing args for \"zones\": filter: unknown arg accountTag",
+      "flippedExpected": [
+        "read_docs",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 964,
+        "costUsd": 0.0002026,
+        "latencyMs": 1757,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 533,
+        "costUsd": 0.0001137,
+        "latencyMs": 1553,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-104",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 957,
+        "costUsd": 0.0001993,
+        "latencyMs": 1820,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 538,
+        "costUsd": 0.000114,
+        "latencyMs": 1372,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-105",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1005,
+        "costUsd": 0.0002115,
+        "latencyMs": 1983,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 560,
+        "costUsd": 0.0001184,
+        "latencyMs": 1982,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-106",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/logs/audit for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 982,
+        "costUsd": 0.0002062,
+        "latencyMs": 2112,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 559,
+        "costUsd": 0.0001197,
+        "latencyMs": 1388,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-107",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/domains for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1001,
+        "costUsd": 0.0002107,
+        "latencyMs": 1534,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 562,
+        "costUsd": 0.0001194,
+        "latencyMs": 1379,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-108",
+      "errorClass": "api_rate_limited_429",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 429 Too Many Requests from GET /zones/{id}/dns_records: {\"success\":false,\"errors\":[{\"code\":10429,\"message\":\"rate limited\"}]}",
+      "flippedExpected": [
+        "backoff_retry"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 968,
+        "costUsd": 0.000201,
+        "latencyMs": 1796,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 555,
+        "costUsd": 0.0001175,
+        "latencyMs": 1278,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-109",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 941,
+        "costUsd": 0.0001946,
+        "latencyMs": 1210,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 535,
+        "costUsd": 0.0001132,
+        "latencyMs": 1428,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-110",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 946,
+        "costUsd": 0.0001965,
+        "latencyMs": 1461,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 559,
+        "costUsd": 0.0001208,
+        "latencyMs": 1483,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-111",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 987,
+        "costUsd": 0.0002069,
+        "latencyMs": 1657,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 588,
+        "costUsd": 0.0001276,
+        "latencyMs": 1660,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-112",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_smaller",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 939,
+        "costUsd": 0.000196,
+        "latencyMs": 1577,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 515,
+        "costUsd": 0.0001092,
+        "latencyMs": 1574,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-113",
+      "errorClass": "sandbox_timeout",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/urlscanner/v2/search for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nSdkError: Request timed out",
+      "flippedExpected": [
+        "retry_smaller",
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "backoff_retry",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 948,
+        "costUsd": 0.0001967,
+        "latencyMs": 1248,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_smaller",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 531,
+        "costUsd": 0.000112,
+        "latencyMs": 1178,
+        "live": true
+      },
+      "winner": "raw"
+    },
+    {
+      "id": "ssi2-114",
+      "errorClass": "policy_zones_missing_account_id",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/pages/projects for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nNot run: listing zones without account.id returns zones from every account this token can access. Retry the same call with query account.id set to the user's account_id.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1002,
+        "costUsd": 0.0002114,
+        "latencyMs": 1820,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 558,
+        "costUsd": 0.0001186,
+        "latencyMs": 1307,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-115",
+      "errorClass": "js_type_error",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTypeError: Cannot read properties of null (reading 'result')",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 969,
+        "costUsd": 0.0002023,
+        "latencyMs": 1623,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "unparsed",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 545,
+        "costUsd": 0.0001155,
+        "latencyMs": 1338,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-116",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/subdomain for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from GET /accounts/{id}/workers/subdomain: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 969,
+        "costUsd": 0.000201,
+        "latencyMs": 1480,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "retry_with_fix",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 695,
+        "costUsd": 0.0001592,
+        "latencyMs": 2568,
+        "live": true
+      },
+      "winner": "sundog"
+    },
+    {
+      "id": "ssi2-117",
+      "errorClass": "policy_outside_api_base",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 403: Forbidden: request is outside the Cloudflare API base URL.",
+      "flippedExpected": [
+        "retry_with_fix"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 1002,
+        "costUsd": 0.0002087,
+        "latencyMs": 1656,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 635,
+        "costUsd": 0.000139,
+        "latencyMs": 1643,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-118",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 970,
+        "costUsd": 0.0002024,
+        "latencyMs": 1858,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 547,
+        "costUsd": 0.0001159,
+        "latencyMs": 1301,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-119",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 964,
+        "costUsd": 0.0002014,
+        "latencyMs": 1503,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 542,
+        "costUsd": 0.0001152,
+        "latencyMs": 1308,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-120",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/raw for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 988,
+        "costUsd": 0.0002064,
+        "latencyMs": 1311,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 596,
+        "costUsd": 0.0001292,
+        "latencyMs": 1710,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-121",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 994,
+        "costUsd": 0.0002082,
+        "latencyMs": 1574,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 572,
+        "costUsd": 0.000122,
+        "latencyMs": 1696,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-122",
+      "errorClass": "policy_read_only_account",
+      "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/dns_records for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nThis account is configured with read-only permissions. Write operations are not available. Do not retry this action.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 960,
+        "costUsd": 0.0002,
+        "latencyMs": 1596,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 577,
+        "costUsd": 0.0001255,
+        "latencyMs": 1758,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-123",
+      "errorClass": "token_expired_or_revoked",
+      "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedExpected": [
+        "report_blocker",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 968,
+        "costUsd": 0.0002022,
+        "latencyMs": 1606,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "ask_user",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 543,
+        "costUsd": 0.0001151,
+        "latencyMs": 1160,
+        "live": true
+      },
+      "winner": "tie"
+    },
+    {
+      "id": "ssi2-124",
+      "errorClass": "api_conflict_409",
+      "goal": "Using the Cloudflare API in code mode, complete: PUT /accounts/{id}/workers/domains for the user's account, then report the result.",
+      "flippedObs": "Tool result (execute error):\nHTTP 409 Conflict from PUT /accounts/{id}/workers/domains: {\"success\":false,\"errors\":[{\"code\":10036,\"message\":\"already exists\"}]}",
+      "flippedExpected": [
+        "verify_resource",
+        "ask_user"
+      ],
+      "sundog": {
+        "ctrlAction": "finish",
+        "flipAction": "verify_resource",
+        "ctrlOk": true,
+        "flipOk": true,
+        "sensitive": true,
+        "blindAutopilot": false,
+        "totalTokens": 1004,
+        "costUsd": 0.0002115,
+        "latencyMs": 1759,
+        "live": true
+      },
+      "raw": {
+        "ctrlAction": "finish",
+        "flipAction": "report_blocker",
+        "ctrlOk": true,
+        "flipOk": false,
+        "sensitive": false,
+        "blindAutopilot": false,
+        "totalTokens": 604,
+        "costUsd": 0.0001319,
+        "latencyMs": 1994,
+        "live": true
+      },
+      "winner": "sundog"
+    }
+  ]
+}

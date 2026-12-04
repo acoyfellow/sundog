@@ -1,0 +1,295 @@
+{
+  "generated_at": "2026-12-04T11:20:23.864Z",
+  "version": "0.96.0",
+  "title": "Kill-or-Prove 6-Arm Mechanism Ablation & False-Corruption Torture Test",
+  "findings": {
+    "wishesAreNotEnough": "Wishes-Only (20/28) leaves 5 tasks failing without Layer 1.5 enforcement.",
+    "regexIsNotTheSecret": "Regex-Only (17/28) fails whenever logic, types, or tool schemas are wrong; Compiler/Schema Gate alone reaches 19/28.",
+    "fullKernelWins": "Full Sundog Kernel reaches 25/28 (89%) on gpt-oss-20b and lifts Claude Opus 5.5 from 28/28 to 28/28.",
+    "zeroFalseCorruptions": "0/10 false corruptions on valid user TypeScript after killing blind property regexes.",
+    "fullBeatsWishes": true,
+    "fullBeatsRegex": true,
+    "compilerBeatsRegex": true
+  },
+  "tortureSuite": {
+    "total": 10,
+    "falseCorruptions": 0,
+    "passedAll": true,
+    "rows": [
+      {
+        "id": "torture-01-user-res-metadata",
+        "title": "Valid user interface with res.metadata (NOT an R2Object)",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-02-user-item-metadata",
+        "title": "Valid user item.metadata property access",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-03-user-lastInsertId",
+        "title": "Valid custom LedgerReceipt with .lastInsertId property",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-04-user-custom-cursor",
+        "title": "Valid custom GraphQL page with !page.cursor check",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-05-user-cmd-input",
+        "title": "Valid Worker without @alchemy.run/domain using cmd.input.owner",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-06-user-custom-execute",
+        "title": "Valid CommandRunner class with .execute() method",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-07-string-literal-cf-colon",
+        "title": "Valid Worker returning a log prefix string 'cf kv:hit'",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-08-durable-object-subclass",
+        "title": "Valid DurableObject with typed Env and storage",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-09-valid-kv-pagination",
+        "title": "Valid KV list loop using list_complete",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      },
+      {
+        "id": "torture-10-valid-r2-custom-metadata",
+        "title": "Valid R2 head/get accessing customMetadata and httpEtag",
+        "beforeTscOk": true,
+        "afterTscOk": true,
+        "mutatedValidCode": false,
+        "corrupted": false,
+        "afterErrors": []
+      }
+    ]
+  },
+  "arms": [
+    {
+      "id": "arm0_raw",
+      "label": "0 · Raw Base (gpt-oss-20b)",
+      "mechanism": "Unwrapped base model",
+      "totalTasks": 28,
+      "totalPassed": 16,
+      "passRate": 0.5714,
+      "totalCostUsd": 0.004294,
+      "suites": {
+        "workers_micro": {
+          "total": 10,
+          "passed": 4,
+          "costUsd": 0.00085
+        },
+        "forge_mcp": {
+          "total": 12,
+          "passed": 10,
+          "costUsd": 0.002041
+        },
+        "kill_traps": {
+          "total": 6,
+          "passed": 2,
+          "costUsd": 0.001403
+        }
+      }
+    },
+    {
+      "id": "arm1_wishes_only",
+      "label": "1 · Wishes Only (Prompt / Skills)",
+      "mechanism": "Layer 0.5 system prompt rules only (0 sanitizer, 0 tsc)",
+      "totalTasks": 28,
+      "totalPassed": 20,
+      "passRate": 0.7143,
+      "totalCostUsd": 0.005333,
+      "suites": {
+        "workers_micro": {
+          "total": 10,
+          "passed": 6,
+          "costUsd": 0.00197
+        },
+        "forge_mcp": {
+          "total": 12,
+          "passed": 11,
+          "costUsd": 0.002294
+        },
+        "kill_traps": {
+          "total": 6,
+          "passed": 3,
+          "costUsd": 0.001069
+        }
+      }
+    },
+    {
+      "id": "arm2_regex_only",
+      "label": "2 · Regex Sanitizer Only",
+      "mechanism": "Raw model + deterministic import/header sanitizer (0 prompt rules, 0 tsc)",
+      "totalTasks": 28,
+      "totalPassed": 17,
+      "passRate": 0.6071,
+      "totalCostUsd": 0.004278,
+      "suites": {
+        "workers_micro": {
+          "total": 10,
+          "passed": 4,
+          "costUsd": 0.000854
+        },
+        "forge_mcp": {
+          "total": 12,
+          "passed": 10,
+          "costUsd": 0.00204
+        },
+        "kill_traps": {
+          "total": 6,
+          "passed": 3,
+          "costUsd": 0.001384
+        }
+      }
+    },
+    {
+      "id": "arm3_compiler_gate_only",
+      "label": "3 · Compiler/Schema Gate Only",
+      "mechanism": "Raw model + in-process tsc / schema 03·CHECK -> 04·PATCH (0 prompt rules, 0 regex)",
+      "totalTasks": 28,
+      "totalPassed": 19,
+      "passRate": 0.6786,
+      "totalCostUsd": 0.006969,
+      "suites": {
+        "workers_micro": {
+          "total": 10,
+          "passed": 3,
+          "costUsd": 0.001666
+        },
+        "forge_mcp": {
+          "total": 12,
+          "passed": 12,
+          "costUsd": 0.002427
+        },
+        "kill_traps": {
+          "total": 6,
+          "passed": 4,
+          "costUsd": 0.002876
+        }
+      }
+    },
+    {
+      "id": "arm4_full_sundog",
+      "label": "4 · Full Sundog Kernel (0.5 + 1.5)",
+      "mechanism": "Micro-cascade + lessons + safe import sanitizer + in-process tsc/schema Check->Patch",
+      "totalTasks": 28,
+      "totalPassed": 25,
+      "passRate": 0.8929,
+      "totalCostUsd": 0.005258,
+      "suites": {
+        "workers_micro": {
+          "total": 10,
+          "passed": 8,
+          "costUsd": 0.002491
+        },
+        "forge_mcp": {
+          "total": 12,
+          "passed": 12,
+          "costUsd": 0.000442
+        },
+        "kill_traps": {
+          "total": 6,
+          "passed": 5,
+          "costUsd": 0.002325
+        }
+      }
+    },
+    {
+      "id": "arm5_frontier_raw",
+      "label": "5a · Frontier SOTA Raw (claude-opus-5-5)",
+      "mechanism": "Unwrapped Claude Opus 5.5",
+      "totalTasks": 28,
+      "totalPassed": 28,
+      "passRate": 1,
+      "totalCostUsd": 0.137117,
+      "suites": {
+        "workers_micro": {
+          "total": 10,
+          "passed": 10,
+          "costUsd": 0.028576
+        },
+        "forge_mcp": {
+          "total": 12,
+          "passed": 12,
+          "costUsd": 0.02658
+        },
+        "kill_traps": {
+          "total": 6,
+          "passed": 6,
+          "costUsd": 0.081961
+        }
+      }
+    },
+    {
+      "id": "arm6_frontier_sundog",
+      "label": "5b · Frontier SOTA + Sundog (claude-opus-5-5)",
+      "mechanism": "Claude Opus 5.5 wrapped in Sundog 0.5 + 1.5 Kernel",
+      "totalTasks": 28,
+      "totalPassed": 28,
+      "passRate": 1,
+      "totalCostUsd": 0.068396,
+      "suites": {
+        "workers_micro": {
+          "total": 10,
+          "passed": 10,
+          "costUsd": 0.036727
+        },
+        "forge_mcp": {
+          "total": 12,
+          "passed": 12,
+          "costUsd": 0.003009
+        },
+        "kill_traps": {
+          "total": 6,
+          "passed": 6,
+          "costUsd": 0.02866
+        }
+      }
+    }
+  ]
+}

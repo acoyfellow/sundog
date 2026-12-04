@@ -297,11 +297,13 @@ export function applyDeterministicWorkersSanitizer(kind, text) {
     },
   );
 
-  const fixedApi = out
-    .replace(/\.lastInsertId\b/g, ".meta.last_row_id")
-    .replace(/\b(obj|object|item|file|res|head)\.metadata\b/g, "$1.customMetadata")
-    .replace(/!\s*(res|result|list|page)\.cursor\b/g, "$1.list_complete")
-    .replace(/\bcf\s+(kv|r2|d1|queues|workers|vectorize|pages|dns|zones):([a-z0-9_-]+)/gi, "cf $1 $2");
+  const hasD1Binding = /\bD1Database\b/.test(out) && /\.prepare\s*\(/.test(out) && !/\binterface\s+\w+[\s\S]*?\blastInsertId\s*:/.test(out);
+  const hasR2Binding = /\bR2Bucket\b/.test(out) && !/\binterface\s+\w+[\s\S]*?\bmetadata\s*:/.test(out);
+  const hasKvList = /\bKVNamespace\b/.test(out) && /\.list\s*\(/.test(out) && !/\binterface\s+\w+[\s\S]*?\bcursor\s*:/.test(out);
+  let fixedApi = out;
+  if (hasD1Binding) fixedApi = fixedApi.replace(/\.lastInsertId\b/g, ".meta.last_row_id");
+  if (hasR2Binding) fixedApi = fixedApi.replace(/\b(obj|object|item|file|res|head)\.metadata\b/g, "$1.customMetadata");
+  if (hasKvList) fixedApi = fixedApi.replace(/!\s*(res|result|list|page)\.cursor\b/g, "$1.list_complete");
   if (fixedApi !== out) {
     out = fixedApi;
     changed = true;

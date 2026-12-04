@@ -1,4 +1,5 @@
 import { buildSiteHeader } from "./siteNav"
+import { renderAblationTable, type AblationPayload } from "./ablationView"
 import { renderSsiV2Table, type SsiV2Payload } from "./ssiV2View"
 import { renderVerdict10Banner, type Verdict10Payload } from "./verdict10View"
 interface BenchPromptTask {
@@ -365,7 +366,8 @@ export function mountBenchPage(root: HTMLElement): void {
   let ssiData: SsiBenchPayload | null = null
   let ssiV2Data: SsiV2Payload | null = null
   let verdict10Data: Verdict10Payload | null = null
-  let activeSuiteId: BenchPromptSuite["id"] | "alchemy" | "ssi" | "ssi_v2" = "ssi_v2"
+  let ablationData: AblationPayload | null = null
+  let activeSuiteId: BenchPromptSuite["id"] | "alchemy" | "ssi" | "ssi_v2" | "ablation" = "ablation"
   let filterText = ""
   let filterMode: "all" | "wins" | "fails" = "all"
   const runningIds = new Set<string>()
@@ -1250,7 +1252,11 @@ export function mountBenchPage(root: HTMLElement): void {
     const tabBar = el("div", { class: "flex flex-wrap items-center justify-between gap-3 mb-3" })
     const tabBtns = el("div", { class: "flex flex-wrap gap-1.5" })
 
-    const flagshipTabs: Array<{ id: "alchemy" | "ssi" | "ssi_v2"; label: string }> = [
+    const flagshipTabs: Array<{ id: "alchemy" | "ssi" | "ssi_v2" | "ablation"; label: string }> = [
+      {
+        id: "ablation",
+        label: `6-Arm Ablation (${ablationData ? "25/28 vs 16/28" : "…"})`
+      },
       {
         id: "ssi_v2",
         label: `SSI v2 · Real Failures (${ssiV2Data ? `${ssiV2Data.summary.sundogSensitive}/${ssiV2Data.total}` : "…"})`
@@ -1359,6 +1365,10 @@ export function mountBenchPage(root: HTMLElement): void {
     }
     if (activeSuiteId === "ssi_v2") {
       main.appendChild(renderSsiV2Table(ssiV2Data, filterMode, filterText))
+      return
+    }
+    if (activeSuiteId === "ablation") {
+      main.appendChild(renderAblationTable(ablationData))
       return
     }
 
@@ -1482,19 +1492,22 @@ export function mountBenchPage(root: HTMLElement): void {
     fetch("/bench_alchemy.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     fetch("/bench_ssi.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     fetch("/bench_ssi_v2.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
-    fetch("/bench_verdict_1_0.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+    fetch("/bench_verdict_1_0.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+    fetch("/bench_ablation.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
   ])
     .then(
-      ([pData, abData, alData, ssData, ss2Data, v10Data]: [
+      ([pData, abData, alData, ssData, ss2Data, v10Data, ablData]: [
         BenchPromptsPayload | null,
         BenchAbPayload | null,
         AlchemyBenchPayload | null,
         SsiBenchPayload | null,
         SsiV2Payload | null,
-        Verdict10Payload | null
+        Verdict10Payload | null,
+        AblationPayload | null
       ]) => {
         ssiV2Data = ss2Data
         verdict10Data = v10Data
+        ablationData = ablData
         const loaded: BenchPromptSuite[] = pData?.suites ? [...pData.suites] : []
         if (abData?.guard_tasks?.length) {
           loaded.push({

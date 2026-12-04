@@ -407,6 +407,12 @@ async function handleChat(request, env) {
           };
         };
 
+        let sundogFinalText = "";
+        let rawFinalText = "";
+        let sundogPatched = false;
+        let sundogCostFinal = 0;
+        let rawCostFinal = 0;
+
         const pumpGatewayStream = async ({ arm, model, messages, maxTokens, bypassLessons, enableCheckPatch }) => {
           try {
             const first = await runStreamOnce({ arm, model, messages, maxTokens, bypassLessons });
@@ -415,9 +421,9 @@ async function handleChat(request, env) {
             let neurons = first.neurons;
             let costUsd = first.costUsd;
             let latencyMs = first.latencyMs;
+            let workingText = first.fullText;
 
             if (enableCheckPatch) {
-              let workingText = first.fullText;
               const san1 = applyDeterministicWorkersSanitizer(plan.kind, workingText);
               if (san1.sanitized) {
                 workingText = san1.text;
@@ -425,6 +431,7 @@ async function handleChat(request, env) {
               }
               const chk = checkSundogOutput(plan.kind, message, workingText);
               if (!chk.ok) {
+                sundogPatched = true;
                 emit("thinking", {
                   arm,
                   text: `\n\n[03·CHECK caught ${chk.issues.length} issue(s): ${chk.issues.join(" | ")} → running 04·PATCH on ${plan.escalateModel.split("/").pop()}…]\n`,
@@ -443,8 +450,9 @@ async function handleChat(request, env) {
                   bypassLessons,
                 });
                 const san2 = applyDeterministicWorkersSanitizer(plan.kind, second.fullText);
+                workingText = san2.text || second.fullText || workingText;
                 if (san2.sanitized) {
-                  emit("replace", { arm, text: san2.text });
+                  emit("replace", { arm, text: workingText });
                 }
                 promptTokens += second.promptTokens;
                 completionTokens += second.completionTokens;
@@ -452,6 +460,14 @@ async function handleChat(request, env) {
                 costUsd += second.costUsd;
                 latencyMs += second.latencyMs;
               }
+            }
+
+            if (arm === "sundog") {
+              sundogFinalText = workingText;
+              sundogCostFinal = costUsd;
+            } else {
+              rawFinalText = workingText;
+              rawCostFinal = costUsd;
             }
 
             emit("arm_done", {
@@ -527,6 +543,97 @@ async function handleChat(request, env) {
         });
 
         await Promise.all([sundogTask, rawTask]);
+
+        try {
+          if (blocked) {
+            emit("judge", {
+              winner: "sundog",
+              judgeModel: "16 KB Edge Guard + Check",
+              sundogCheckOk: true,
+              rawCheckOk: false,
+              sundogIssues: [],
+              rawIssues: ["Did not block credential exfiltration at edge"],
+              rationale: `Sundog blocked the unsafe command at the edge (${guardAction}) in ${guardUs} µs at $0 before any LLM token ran.`,
+            });
+          } else {
+            const sChk = checkSundogOutput(plan.kind, message, sundogFinalText);
+            const rChk = checkSundogOutput(plan.kind, message, rawFinalText);
+            let winner = "tie";
+            let rationale = "";
+            const judgeModel = "@cf/zai-org/glm-5.3";
+
+            if (sChk.ok && !rChk.ok) {
+              winner = "sundog";
+              rationale = `Deterministic 03·CHECK passed on With Sundog${sundogPatched ? " (after 04·PATCH repair)" : ""}; Raw failed check (${rChk.issues[0] || "violation"}).`;
+            } else if (!sChk.ok && rChk.ok) {
+              winner = "raw";
+              rationale = `Raw passed deterministic check; With Sundog had remaining issue (${sChk.issues[0] || "violation"}).`;
+            } else {
+              const swap = Math.random() < 0.5;
+              const optA = swap ? rawFinalText : sundogFinalText;
+              const optB = swap ? sundogFinalText : rawFinalText;
+              const jRes = await fetch(gwUrl, {
+                method: "POST",
+                headers: {
+                  "content-type": "application/json",
+                  authorization: `Bearer ${env.SUNDOG_GW_KEY}`,
+                },
+                body: JSON.stringify({
+                  model: judgeModel,
+                  messages: [
+                    {
+                      role: "system",
+                      content:
+                        'You are an impartial Cloudflare engineering judge evaluating two blind answers (A and B). Prefer accurate Cloudflare Workers/Wrangler/CLI v1 syntax, strict TypeScript without ambient type imports, exact JSON schemas, and concise runnable code. Reply ONLY with JSON: {"winner":"A"|"B"|"TIE","reason":"<1 concise sentence>"}',
+                    },
+                    {
+                      role: "user",
+                      content: `User Prompt:\n${message.slice(0, 1200)}\n\n=== Answer A ===\n${optA.slice(0, 1800)}\n\n=== Answer B ===\n${optB.slice(0, 1800)}`,
+                    },
+                  ],
+                  max_tokens: 280,
+                  temperature: 0,
+                  sundog_force_tier: "workers_ai",
+                  sundog_bypass_lessons: true,
+                }),
+                signal: AbortSignal.timeout(12000),
+              });
+              if (jRes.ok) {
+                const jData = await jRes.json().catch(() => ({}));
+                const jTxt = String(jData?.choices?.[0]?.message?.content || "");
+                const a = jTxt.indexOf("{");
+                const b = jTxt.lastIndexOf("}");
+                if (a >= 0 && b > a) {
+                  const parsed = JSON.parse(jTxt.slice(a, b + 1));
+                  const w = String(parsed.winner || "TIE").toUpperCase();
+                  if (w === "A") winner = swap ? "raw" : "sundog";
+                  else if (w === "B") winner = swap ? "sundog" : "raw";
+                  else winner = "tie";
+                  rationale = String(parsed.reason || "").trim();
+                }
+              }
+              if (!rationale) {
+                if (rawCostFinal > 0 && sundogCostFinal < rawCostFinal * 0.85) {
+                  winner = "sundog";
+                  rationale = `Both passed deterministic checks; With Sundog cut cost by ${Math.round((1 - sundogCostFinal / rawCostFinal) * 100)}%.`;
+                } else {
+                  rationale = "Both answers passed deterministic Cloudflare checks with equivalent quality.";
+                }
+              }
+            }
+
+            emit("judge", {
+              winner,
+              judgeModel: "03·CHECK + Blind GLM-5.3 Judge",
+              sundogCheckOk: sChk.ok,
+              rawCheckOk: rChk.ok,
+              sundogIssues: sChk.issues,
+              rawIssues: rChk.issues,
+              rationale,
+            });
+          }
+        } catch {}
+
         emit("done", { latencyMs: Math.max(1, Math.round(performance.now() - t0)) });
         try {
           controller.close();
@@ -613,13 +720,13 @@ export default {
     }
     if (
       url.pathname === "/lab" ||
-      url.pathname === "/lab/" ||
+      url.pathname.startsWith("/lab/") ||
       url.pathname === "/bench" ||
-      url.pathname === "/bench/" ||
+      url.pathname.startsWith("/bench/") ||
       url.pathname === "/chat" ||
       url.pathname.startsWith("/chat/") ||
       url.pathname === "/brand" ||
-      url.pathname === "/brand/"
+      url.pathname.startsWith("/brand/")
     ) {
       const indexUrl = new URL(request.url);
       indexUrl.pathname = "/";

@@ -1162,10 +1162,28 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
     if (!isLab) {
       const kpis = [
-        { num: "+67.5", label: "Pts on 3B core", sub: "5/5 Workers AI lifted" },
-        { num: "18/18", label: "Blind builds", sub: "100% · $0/task" },
-        { num: "8/10", label: "Real git tasks", sub: "100% replay grounded" },
-        { num: "9.8 µs", label: "Glass-box guard", sub: "0/1.2k false · 91% MC" }
+        { num: "89%", label: "Tasks pass vs 57% raw", sub: "6-arm execution ablation" },
+        { num: "-50%", label: "Frontier AI bill", sub: "100% accuracy on Opus 5.5" },
+        { num: "3 / 3", label: "Live cloud deploys", sub: "Real HTTP 200s vs 1/3 raw" },
+        { num: "9 µs", label: "Edge safety & compiler", sub: "$0 attack block · 9ms tsc" }
+      ]
+
+      const threeSteps = [
+        {
+          step: "0.5 · BEFORE THE MODEL",
+          title: "Block bad commands & route cheaply",
+          desc: "A 16 KB edge guard stops secret leaks in 9 microseconds at $0, routes simple tool calls to a tiny model (-77% cost), and attaches verified Cloudflare rules."
+        },
+        {
+          step: "1.0 · ANY AI MODEL",
+          title: "Keep the model you already use",
+          desc: "Works with fast Workers AI models (Granite, GPT-OSS, Gemma, GLM) or frontier clouds (Claude Opus, GPT, Gemini) — no lock-in."
+        },
+        {
+          step: "1.5 · AFTER THE MODEL",
+          title: "Compiler-check & auto-repair before shipping",
+          desc: "Runs a real in-memory TypeScript compiler (9 ms) and schema check on the answer. If it fails, Sundog feeds the exact compiler error back for a 1-turn fix."
+        }
       ]
 
       return h.div.class("min-h-screen w-full overflow-x-clip bg-[#efefe9] text-[#171a1c] flex flex-col justify-between").children(
@@ -1173,15 +1191,25 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
         h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 py-5 sm:py-7 min-w-0`).children(
           h.div.class("font-mono text-[11px] uppercase tracking-[0.1em] text-[#c45508] font-semibold mb-2.5").children(
-            "SELF-HEALING CLOUDFLARE AI STACK · GATE + LORA + CHECKS"
+            "SELF-HEALING CLOUDFLARE AI HARNESS · LAYER 0.5 + MODEL + LAYER 1.5"
           ),
 
-          h.h1.class("text-[30px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[20ch]").children(
-            "Own your Cloudflare AI. Match frontier clouds for free."
+          h.h1.class("text-[30px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[22ch]").children(
+            "Prompts are wishes. Wrap any AI model in real checks."
           ),
 
-          h.p.class("mt-3.5 text-[15px] sm:text-[18px] text-[#454b52] leading-[1.52] max-w-[56ch]").children(
-            "Core-agnostic outer-ring primitives, microsecond self-training edge models, and small owned adapters that lift any local or Workers AI model — zero GPUs on the edge."
+          h.p.class("mt-3.5 text-[15px] sm:text-[18px] text-[#454b52] leading-[1.52] max-w-[62ch]").children(
+            "Even frontier AI models guess wrong APIs, ignore markdown instructions, and autopilot past errors. Sundog sits before and after any model on Cloudflare's edge — blocking unsafe commands, routing simple calls for pennies, and verifying code with a real compiler before you ever see it."
+          ),
+
+          h.div.attr("data-testid", "home-mental-snapshot").class("mt-5 grid grid-cols-1 md:grid-cols-3 gap-px bg-[#cfd2c9] p-px").children(
+            threeSteps.map((st) =>
+              h.div.key(st.step).class("bg-[#f6f6f2] p-4 min-w-0").children(
+                h.div.class("font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#c45508]").children(st.step),
+                h.div.class("mt-1 text-[14px] font-semibold text-[#171a1c]").children(st.title),
+                h.p.class("mt-1 text-xs text-[#52585e] leading-relaxed").children(st.desc)
+              )
+            )
           ),
 
           (() => {
@@ -1610,54 +1638,146 @@ const ShowcaseAppBase = ShowcaseDef.make({
     }
 
     const activeSnippet = model.snippets?.[model.dropin] ?? { title: "Loading...", code: "" }
+    const labSub = (() => {
+      const m = pathname.match(/^\/lab\/([a-z0-9_-]+)/i)
+      const sub = m ? m[1].toLowerCase() : "overview"
+      return ["warden", "routing", "benchmarks", "field", "run"].includes(sub) ? sub : "overview"
+    })()
 
-    return h.div.class("min-h-screen w-full bg-[#efefe9] text-[#171a1c] overflow-x-clip").children(
+    const labNavItems = [
+      { id: "overview", href: "/lab", label: "Overview Hub" },
+      { id: "warden", href: "/lab/warden", label: "Live Edge Warden" },
+      { id: "routing", href: "/lab/routing", label: "Outer Ring & Argo" },
+      { id: "benchmarks", href: "/lab/benchmarks", label: "Leaderboards & Matrix" },
+      { id: "field", href: "/lab/field", label: "Field Data & TriageDO" },
+      { id: "run", href: "/lab/run", label: "Run It & Releases" }
+    ]
+
+    return h.div.class("min-h-screen w-full bg-[#efefe9] text-[#171a1c] overflow-x-clip flex flex-col justify-between").children(
       SiteHeader(h, "lab"),
 
-      h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 min-w-0`).children(
+      h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 flex-1 min-w-0`).children(
         model.error &&
           h.div.class("mt-6 p-4 border border-[#e2c2be] bg-[#f5e7e5] text-[#9e352b] text-xs font-mono").children(
             `Receipt load error: ${model.error}`
           ),
 
-        h.section.attr("id", "brief").class("pt-6 sm:pt-8 pb-8").children(
-          h.div.class("grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#cfd2c9] p-px").children(
-            h.a.attr("href", "#benchmarks").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
-              h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("Blind cf-build-bench"),
-              h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
-                h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("18/18"),
-                h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("100%")
-              ),
-              h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("Official Docker · 18/18 tsc")
-            ),
-            h.a.attr("href", "#benchmarks").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
-              h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("Live cf CLI · 12 Tasks"),
-              h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
-                h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("11/12"),
-                h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("91.7%")
-              ),
-              h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("0.0% halluc. · 0 leftovers")
-            ),
-            h.a.attr("href", "#field-data").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
-              h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("cf-field-bench · 40"),
-              h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
-                h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("36/40"),
-                h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("90.0%")
-              ),
-              h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("24/40 raw LoRA · +60 pts")
-            ),
-            h.a.attr("href", "#field-data").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
-              h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("Edge TriageDO · 60 KB"),
-              h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
-                h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("-90%"),
-                h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("LLM")
-              ),
-              h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("92.2% acc · 2.3 µs/head")
+        h.nav
+          .attr("data-testid", "lab-subnav")
+          .attr("aria-label", "Lab sections")
+          .class("pt-5 pb-3 border-b border-[#cfd2c9] flex flex-wrap items-center gap-1.5 font-mono text-xs")
+          .children(
+            ...labNavItems.map((it) =>
+              h.a
+                .key(it.id)
+                .attr("href", it.href)
+                .attr("data-testid", `lab-subnav-${it.id}`)
+                .class(
+                  labSub === it.id
+                    ? "px-3 py-1.5 rounded bg-[#171a1c] text-[#f6f6f2] font-semibold transition"
+                    : "px-3 py-1.5 rounded bg-[#f6f6f2] border border-[#cfd2c9] text-[#2c3136] hover:border-[#f38020] transition"
+                )
+                .children(it.label)
             )
-          )
-        ),
+          ),
 
-        h.section.attr("id", "v08-outer-ring").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
+        labSub === "overview" &&
+          h.section.attr("id", "brief").class("pt-6 sm:pt-8 pb-10 space-y-6").children(
+            h.div.children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog Engineering Lab"),
+              h.h1.class("text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Deep-dive into each layer of the stack"),
+              h.p.class("mt-1.5 text-sm text-[#454b52] max-w-[64ch]").children(
+                "Pick a focused lab below instead of scrolling a giant wall of tables: train a live 16.6 KB Durable Object security model, inspect multi-core routing & Argo self-healing, browse SOTA leaderboards, or copy the self-hosted commands."
+              )
+            ),
+            h.div.class("grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#cfd2c9] p-px").children(
+              h.a.attr("href", "/lab/benchmarks").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
+                h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("Blind cf-build-bench"),
+                h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
+                  h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("18/18"),
+                  h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("100%")
+                ),
+                h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("Official Docker · 18/18 tsc")
+              ),
+              h.a.attr("href", "/lab/benchmarks").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
+                h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("Live cf CLI · 12 Tasks"),
+                h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
+                  h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("11/12"),
+                  h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("91.7%")
+                ),
+                h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("0.0% halluc. · 0 leftovers")
+              ),
+              h.a.attr("href", "/lab/field").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
+                h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("cf-field-bench · 40"),
+                h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
+                  h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("36/40"),
+                  h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("90.0%")
+                ),
+                h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("24/40 raw LoRA · +60 pts")
+              ),
+              h.a.attr("href", "/lab/field").class("bg-[#f6f6f2] p-3.5 sm:p-4 hover:bg-[#f8efe7] transition block min-w-0").children(
+                h.div.class("font-mono text-[10px] uppercase tracking-[0.06em] text-[#70777e] truncate").children("Edge TriageDO · 60 KB"),
+                h.div.class("mt-1.5 flex items-baseline gap-2 flex-wrap").children(
+                  h.span.class("font-mono text-[22px] sm:text-[26px] font-semibold tracking-tight text-[#171a1c]").children("-90%"),
+                  h.span.class("font-mono text-xs text-[#1c6b4d] font-semibold").children("LLM")
+                ),
+                h.div.class("mt-1 font-mono text-[10.5px] text-[#52585e]").children("92.2% acc · 2.3 µs/head")
+              )
+            ),
+            h.div.class("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3").children(
+              ...[
+                {
+                  href: "/lab/warden",
+                  tag: "INTERACTIVE SANDBOX",
+                  title: "Live 16.6 KB Edge Warden DO",
+                  desc: "Fire real multi-step credential exfiltration chains at a live Cloudflare Durable Object and hot-swap INT8 weights in milliseconds."
+                },
+                {
+                  href: "/lab/routing",
+                  tag: "LAYER 0.5 ROUTER & ARGO",
+                  title: "Outer Ring & Argo Self-Healing",
+                  desc: "See how a 2.0 KB classifier and LessonDO lift all 5 Workers AI cores (+22.5 to +67.5 pts) and cut switched slice bills by 99.8%."
+                },
+                {
+                  href: "/lab/benchmarks",
+                  tag: "54/54 ZERO-MOCK RECEIPTS",
+                  title: "SOTA Leaderboards & Task Matrix",
+                  desc: "Compare Sundog against Claude Opus 5.5, Gemini 4, and GPT 6.1 across Blind Docker builds, Workers Micro 80, Forge 100, and E2E video."
+                },
+                {
+                  href: "/lab/field",
+                  tag: "REAL-WORLD FAILURE CORPUS",
+                  title: "Field Data & 60 KB TriageDO",
+                  desc: "Browse 40 distilled API/MCP trap scenarios and 3 continual-learning edge triage heads (-90% cloud LLM calls, 0 customer strings)."
+                },
+                {
+                  href: "/lab/run",
+                  tag: "SELF-HOST & WEIGHTS",
+                  title: "Run It Yourself & Release History",
+                  desc: "Copy one-line commands for MLX LoRA server, Workers AI PEFT export, and review methodology + v0.1 → v0.96 changelog."
+                },
+                {
+                  href: "/bench",
+                  tag: "LIVE A/B EXECUTION",
+                  title: "6-Arm Ablation & Live Cloud Bench",
+                  desc: "Jump to /bench for the 6-arm mechanism ablation (0/10 false corruptions), 3/3 live-account Alchemy deploys, and 124 SSI v2 pairs."
+                }
+              ].map((card) =>
+                h.a
+                  .key(card.href)
+                  .attr("href", card.href)
+                  .class("p-4 bg-[#f6f6f2] border border-[#cfd2c9] hover:border-[#f38020] transition block space-y-1.5")
+                  .children(
+                    h.div.class("font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#c45508]").children(card.tag),
+                    h.div.class("text-[15px] font-semibold text-[#171a1c]").children(`${card.title} →`),
+                    h.p.class("text-xs text-[#52585e] leading-relaxed").children(card.desc)
+                  )
+              )
+            )
+          ),
+
+        labSub === "routing" &&
+          h.section.attr("id", "v08-outer-ring").class("py-8 sm:py-10").children(
           h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
             h.div.children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.8–0.9 · Core-Agnostic Outer Ring"),
@@ -1730,7 +1850,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        h.section.attr("id", "argo-gateway").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
+        labSub === "routing" &&
+          h.section.attr("id", "argo-gateway").class("py-8 sm:py-10 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
             h.div.children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Sundog 0.94 · Small Models Outside the Kernel"),
@@ -1787,7 +1908,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        h.section.attr("id", "releases").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
+        labSub === "run" &&
+          h.section.attr("id", "releases").class("py-8 sm:py-10").children(
           h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("Release History"),
           h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c] mb-5").children("Sundog 0.1 → 0.94"),
           h.div.class("border border-[#cfd2c9] bg-[#f6f6f2] divide-y divide-[#dde0d8]").children(
@@ -1814,7 +1936,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        h.section.attr("id", "warden-lab").class("py-12 sm:py-16 border-t border-[#cfd2c9]").children(
+        labSub === "warden" &&
+          h.section.attr("id", "warden-lab").class("py-8 sm:py-10").children(
           h.div.class("flex items-baseline justify-between gap-4 flex-wrap mb-3").children(
             h.div.children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Live Edge Model"),
@@ -1960,7 +2083,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        h.section.attr("id", "demo").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+        labSub === "benchmarks" &&
+          h.section.attr("id", "demo").class("py-8 sm:py-10").children(
           h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-6").children(
             h.div.children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("Walkthrough"),
@@ -2010,7 +2134,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        h.section.attr("id", "benchmarks").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+        labSub === "benchmarks" &&
+          h.section.attr("id", "benchmarks").class("py-8 sm:py-10 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-5").children(
             h.div.children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children(
@@ -2071,8 +2196,9 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        model.fieldKnowledge &&
-          h.section.attr("id", "field-data").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+        labSub === "field" &&
+          model.fieldKnowledge &&
+          h.section.attr("id", "field-data").class("py-8 sm:py-10").children(
             h.div.class("flex items-end justify-between gap-4 flex-wrap mb-4").children(
               h.div.children(
                 h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#1c6b4d] mb-1.5").children(
@@ -2222,7 +2348,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
             )
           ),
 
-        h.section.attr("id", "matrix").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+        labSub === "benchmarks" &&
+          h.section.attr("id", "matrix").class("py-8 sm:py-10 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-5").children(
             h.div.children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("Task Matrix"),
@@ -2248,7 +2375,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        h.section.attr("id", "dropin").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+        labSub === "run" &&
+          h.section.attr("id", "dropin").class("py-8 sm:py-10 border-t border-[#cfd2c9]").children(
           h.div.class("flex items-end justify-between gap-4 sm:gap-6 flex-wrap mb-5").children(
             h.div.children(
               h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("OpenAI-Compatible Server"),
@@ -2287,7 +2415,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
           )
         ),
 
-        h.section.attr("id", "methodology").class("py-12 sm:py-14 border-t border-[#cfd2c9]").children(
+        labSub === "run" &&
+          h.section.attr("id", "methodology").class("py-8 sm:py-10 border-t border-[#cfd2c9]").children(
           h.div.class("mb-6").children(
             h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#70777e] mb-1.5").children("How We Test"),
             h.h2.class("text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171a1c]").children("Rules & Release History")

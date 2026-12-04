@@ -39,6 +39,16 @@ interface ArmOutput {
   error?: string
 }
 
+interface JudgeVerdict {
+  winner: "sundog" | "raw" | "tie"
+  judgeModel: string
+  sundogCheckOk: boolean
+  rawCheckOk: boolean
+  sundogIssues: string[]
+  rawIssues: string[]
+  rationale: string
+}
+
 interface ChatMessage {
   id: string
   role: "user" | "assistant" | "notice"
@@ -56,6 +66,7 @@ interface ChatMessage {
   guardUs?: number
   routeUs?: number
   errorDetail?: string
+  judge?: JudgeVerdict
   arms?: {
     sundog: ArmOutput
     raw: ArmOutput
@@ -828,6 +839,36 @@ export function mountChatPage(root: HTMLElement): void {
       return box
     }
 
+    if (msg.judge) {
+      const j = msg.judge
+      const jCls =
+        j.winner === "sundog"
+          ? "p-3 bg-[#eef7f2] border border-[#96c7b1] rounded space-y-1.5"
+          : j.winner === "raw"
+            ? "p-3 bg-[#fdf3f2] border border-[#e2c2be] rounded space-y-1.5"
+            : "p-3 bg-[#ffffff] border border-[#cfd2c9] rounded space-y-1.5"
+      const wLabel = j.winner === "sundog" ? "SUNDOG WINS" : j.winner === "raw" ? "RAW WINS" : "TIE"
+      body.append(
+        el(
+          "div",
+          { "data-testid": "detail-judge-box", class: jCls },
+          el(
+            "div",
+            { class: "flex items-center justify-between gap-2" },
+            el("span", { class: "text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#171a1c]" }, `Blind Judge · ${wLabel}`),
+            el("span", { class: "text-[10px] text-[#52585e]" }, j.judgeModel)
+          ),
+          el("div", { class: "text-[11px] text-[#171a1c] leading-snug" }, j.rationale),
+          el(
+            "div",
+            { class: "text-[10px] text-[#52585e] space-y-0.5 pt-1 border-t border-[#cfd2c9]/60" },
+            el("div", { class: j.sundogCheckOk ? "text-[#14593f]" : "text-[#9e352b]" }, `03·CHECK Sundog: ${j.sundogCheckOk ? "PASS" : j.sundogIssues.join("; ") || "FAIL"}`),
+            el("div", { class: j.rawCheckOk ? "text-[#14593f]" : "text-[#9e352b]" }, `03·CHECK Raw: ${j.rawCheckOk ? "PASS" : j.rawIssues.join("; ") || "FAIL"}`)
+          )
+        )
+      )
+    }
+
     body.append(
       renderArmSection("With Sundog", sArm, viewMode === "sundog"),
       renderArmSection("Raw model (no guard / no router / no lessons)", rArm, viewMode === "raw")
@@ -1526,7 +1567,34 @@ export function mountChatPage(root: HTMLElement): void {
       }
 
       let savingsBadge: HTMLElement | null = null
-      if (msg.arms && !sArm.streaming && !rArm.streaming && !sArm.error && !rArm.error) {
+      let judgeLine: HTMLElement | null = null
+      if (msg.judge) {
+        const j = msg.judge
+        const badgeCls =
+          j.winner === "sundog"
+            ? "font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[#e4f0ea] text-[#14593f] border border-[#96c7b1] shrink-0"
+            : j.winner === "raw"
+              ? "font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[#f5e7e5] text-[#9e352b] border border-[#e2c2be] shrink-0"
+              : "font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[#f6f6f2] text-[#454b52] border border-[#cfd2c9] shrink-0"
+        const badgeTxt =
+          j.winner === "sundog" ? "JUDGE: SUNDOG WINS" : j.winner === "raw" ? "JUDGE: RAW WINS" : "JUDGE: TIE"
+        savingsBadge = el("span", { "data-testid": "chat-judge-badge", class: badgeCls }, badgeTxt)
+        if (j.rationale) {
+          judgeLine = el(
+            "div",
+            {
+              "data-testid": "chat-judge-rationale",
+              class: "px-2.5 py-1.5 rounded bg-[#faf9f6] border border-[#dde0d8] font-mono text-[10.5px] text-[#2c3136] flex flex-wrap items-center justify-between gap-2"
+            },
+            el("span", { class: "leading-snug" }, `⚖️ ${j.rationale}`),
+            el(
+              "span",
+              { class: "text-[10px] text-[#52585e] shrink-0" },
+              `03·CHECK S:${j.sundogCheckOk ? "✓" : "✗"} · R:${j.rawCheckOk ? "✓" : "✗"}`
+            )
+          )
+        }
+      } else if (msg.arms && !sArm.streaming && !rArm.streaming && !sArm.error && !rArm.error) {
         if (sArm.blocked) {
           savingsBadge = el(
             "span",
@@ -1547,14 +1615,19 @@ export function mountChatPage(root: HTMLElement): void {
       const armStrip = msg.arms
         ? el(
             "div",
-            { class: "flex flex-col sm:flex-row sm:items-center gap-1.5 pb-2 border-b border-[#eaebe5]" },
+            { class: "space-y-1.5 pb-2 border-b border-[#eaebe5]" },
             el(
               "div",
-              { class: "flex-1 grid grid-cols-2 gap-1.5 min-w-0" },
-              makeArmTab("sundog", "With Sundog", sArm),
-              makeArmTab("raw", "Raw model", rArm)
+              { class: "flex flex-col sm:flex-row sm:items-center gap-1.5" },
+              el(
+                "div",
+                { class: "flex-1 grid grid-cols-2 gap-1.5 min-w-0" },
+                makeArmTab("sundog", "With Sundog", sArm),
+                makeArmTab("raw", "Raw model", rArm)
+              ),
+              savingsBadge
             ),
-            savingsBadge
+            judgeLine
           )
         : null
 
@@ -1864,6 +1937,18 @@ export function mountChatPage(root: HTMLElement): void {
             } else if (curEvent === "arm_error") {
               targetArm.streaming = false
               targetArm.error = String(payload.error || "Arm failed")
+              scheduleStreamRender()
+            } else if (curEvent === "judge") {
+              const w = String(payload.winner || "tie")
+              assistantMsg.judge = {
+                winner: w === "sundog" || w === "raw" ? w : "tie",
+                judgeModel: String(payload.judgeModel || "03·CHECK + Blind Judge"),
+                sundogCheckOk: Boolean(payload.sundogCheckOk),
+                rawCheckOk: Boolean(payload.rawCheckOk),
+                sundogIssues: Array.isArray(payload.sundogIssues) ? payload.sundogIssues.map(String) : [],
+                rawIssues: Array.isArray(payload.rawIssues) ? payload.rawIssues.map(String) : [],
+                rationale: String(payload.rationale || "")
+              }
               scheduleStreamRender()
             } else if (curEvent === "done") {
               assistantMsg.latencyMs = Number(payload.latencyMs || Date.now() - turnStartedAt)

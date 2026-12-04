@@ -4,7 +4,7 @@
 
 Sundog is a model-agnostic `.5 / 1.5` harness kernel that sits before and after any LLM at the Cloudflare execution boundary.
 
-[Live Overview](https://sundog.customer0.dev) · [Chat A/B](https://sundog.customer0.dev/chat) · [Benchmarks](https://sundog.customer0.dev/bench) · [Lab](https://sundog.customer0.dev/lab) · [Hugging Face](https://huggingface.co/acoyfellow/sundog) · [Architecture](docs/ARCHITECTURE.md)
+[Live Overview](https://sundog.customer0.dev) · [Chat A/B](https://sundog.customer0.dev/chat) · [Benchmarks](https://sundog.customer0.dev/bench) · [Lab](https://sundog.customer0.dev/lab) · [Architecture](docs/ARCHITECTURE.md)
 
 ## Architecture
 
@@ -28,20 +28,20 @@ Layer 1.5  After the model    Scoped AST sanitizer (0/10 false corruptions) · i
 
 ## Quick Start
 
-Install from GitHub (`github:acoyfellow/sundog` — not published on npm):
+Run the demo directly from GitHub:
 
 ```bash
 npx github:acoyfellow/sundog demo
 ```
 
-Add to a project via GitHub notation and wrap any model adapter:
+Install from GitHub (`github:acoyfellow/sundog`) and import via `@acoyfellow/sundog/kernel`:
 
 ```bash
 npm install github:acoyfellow/sundog
 ```
 
 ```js
-import { wrapModelTurn, SundogKernelMemory } from "sundog/kernel";
+import { wrapModelTurn, SundogKernelMemory } from "@acoyfellow/sundog/kernel";
 
 const result = await wrapModelTurn({
   message: "Write a strict-TS Cloudflare Worker using KV and D1.",

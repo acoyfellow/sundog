@@ -14,8 +14,7 @@ export const NAV_LINKS: ReadonlyArray<{ key: NavKey; href: string; label: string
 ]
 
 export const EXTERNAL_LINKS: ReadonlyArray<{ href: string; label: string; icon: string; size: string }> = [
-  { href: "https://github.com/acoyfellow/sundog", label: "GitHub", icon: "/brand/github.svg", size: "w-[17px] h-[17px]" },
-  { href: "https://huggingface.co/acoyfellow/sundog", label: "Hugging Face", icon: "/brand/huggingface.svg", size: "w-[19px] h-[19px]" }
+  { href: "https://github.com/acoyfellow/sundog", label: "GitHub", icon: "/brand/github.svg", size: "w-[17px] h-[17px]" }
 ]
 
 export function navLinkClass(key: NavKey, active: NavKey): string {

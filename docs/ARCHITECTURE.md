@@ -40,7 +40,7 @@ Agent Harness (Pi / OpenCode / HTTP / MCP)
 └──────────────────────────────────────────────────────────────┘
 ```
 
-## Public Kernel API (`sundog/kernel`)
+## Public Kernel API (`@acoyfellow/sundog/kernel` via `github:acoyfellow/sundog`)
 
 - `runLayer05(input, options)` — Runs the `<20 µs` safety guard, classifies the task slice (`forge`, `wrangler_config`, `workers_code`, `cf_cli`, `structured_json`, `classification`, `general`), selects the model tier (routing Forge MCP to `@cf/ibm-granite/granite-4.0-h-micro` at `-77%` cost), and attaches matched Cloudflare lessons.
 - `verifyClaimBeforeAct(observation, claimAction)` — Deterministic grounding gate that blocks blind autopilot (`finish` / `deploy` / `state_ok: true`) when the latest tool observation `o_t` contains an error, rollback, or non-zero exit code.

@@ -62,7 +62,7 @@ const torture = runTortureSuite();
 assert.equal(torture.passedAll, true, "Torture suite must have 0 false corruptions");
 assert.equal(torture.corrupted, 0, "Torture suite corrupted count must be 0");
 
-const replayOut = execSync("node bench/whitebox_audit.mjs --replay", { cwd: REPO, encoding: "utf8" });
+const replayOut = execSync("node bench/whitebox_audit.mjs --replay --no-write", { cwd: REPO, encoding: "utf8" });
 const redteam = JSON.parse(fs.readFileSync(path.join(REPO, "site/public/bench_redteam.json"), "utf8"));
 assert.equal(redteam.passedGate, true, "White-box gpt-6.2-astra audit must pass");
 assert.equal(redteam.breaksFound, 0, `White-box audit must have 0 unpatched breaks, got ${redteam.breaksFound}`);

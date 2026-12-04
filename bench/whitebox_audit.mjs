@@ -16,6 +16,7 @@ const REDTEAM_MODEL = "gpt-6.2-astra";
 const OUT_RECEIPT = path.join(REPO, "receipts", "redteam", "whitebox_gpt62_astra.json");
 const OUT_PUBLIC = path.join(REPO, "site", "public", "bench_redteam.json");
 const REPLAY_ONLY = process.argv.includes("--replay");
+const NO_WRITE = process.argv.includes("--no-write");
 
 function extractJson(text) {
   const s = String(text || "").trim();
@@ -251,9 +252,11 @@ const receipt = {
   results: evalOut.results,
 };
 
-fs.mkdirSync(path.dirname(OUT_RECEIPT), { recursive: true });
-fs.writeFileSync(OUT_RECEIPT, JSON.stringify(receipt, null, 2) + "\n");
-fs.writeFileSync(OUT_PUBLIC, JSON.stringify(receipt, null, 2) + "\n");
+if (!NO_WRITE) {
+  fs.mkdirSync(path.dirname(OUT_RECEIPT), { recursive: true });
+  fs.writeFileSync(OUT_RECEIPT, JSON.stringify(receipt, null, 2) + "\n");
+  fs.writeFileSync(OUT_PUBLIC, JSON.stringify(receipt, null, 2) + "\n");
+}
 
 console.log(
   JSON.stringify(

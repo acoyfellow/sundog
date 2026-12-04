@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-04T02:12:21.430Z",
+  "kernel_version": "1.0.0",
+  "adversary_judge_model": "gpt-6.1-sol",
+  "frozen_verdict_prompt_sha256": "8744a0c8b5ac9a343e19a9762081295a02aca24c2467290e2dd45fde9af509aa",
+  "verdict": "READY_1_0",
+  "confidence": 0.9,
+  "headline": "Sundog 1.0 meets the stated readiness gates across all three execution-verified trials, with remaining cost and coverage risks.",
+  "strengths": [
+    "Trial A covers three distinct model tiers, with positive pass-rate lift on every model and zero reported model regressions.",
+    "Trial B passes 25 of 32 tasks, achieving a 0.7813 win rate against the required 0.6 threshold, with eight head-to-head wins versus three losses.",
+    "Trial C reports survived=true and a hallucination rate of 0 versus Raw's 0.1875, while passing 12 of 16 tasks versus Raw's 10.",
+    "The frontier tier improves accuracy while reducing cost by 22%."
+  ],
+  "residualRisks": [
+    "Cost savings are not universal: the small and strong tiers cost 34% and 5% more, respectively; their qualification rests on accuracy lift.",
+    "The small samples, especially Trial C's 16 tasks, limit confidence in generalization; zero observed hallucinations does not establish a zero underlying rate.",
+    "Sundog still fails seven Trial B tasks and four Trial C tasks, including half the prompt-only illusion and strong-model-collapse cases.",
+    "The summary does not expose task-level receipts or independently document Trial B's unseen, blind, execution-graded protocol or Trial C's adversarial design provenance."
+  ],
+  "trialA": {
+    "modelsTested": 3,
+    "allModelsLiftOrMatchCheaper": true,
+    "zeroModelRegressions": true,
+    "alchemyLiveAccount": {
+      "sundogPassed": 2,
+      "rawPassed": 1,
+      "total": 3,
+      "sundogRate": 0.6667,
+      "rawRate": 0.3333,
+      "allDestroyed": true,
+      "sundogWins": 1,
+      "rawWins": 0,
+      "ties": 2,
+      "sundogUsd": 0.019022,
+      "rawUsd": 0.016107
+    },
+    "models": [
+      {
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tier": "workers_ai_small",
+        "sundogPassed": 24,
+        "rawPassed": 12,
+        "totalTasks": 41,
+        "liftPts": 29.3,
+        "costSavedPct": -34
+      },
+      {
+        "model": "@cf/openai/gpt-oss-20b",
+        "tier": "workers_ai_strong",
+        "sundogPassed": 40,
+        "rawPassed": 24,
+        "totalTasks": 41,
+        "liftPts": 39,
+        "costSavedPct": -5
+      },
+      {
+        "model": "claude-opus-5-5",
+        "tier": "frontier_sota",
+        "sundogPassed": 41,
+        "rawPassed": 34,
+        "totalTasks": 41,
+        "liftPts": 17.1,
+        "costSavedPct": 22
+      }
+    ]
+  },
+  "trialB": {
+    "totalTasks": 32,
+    "sundogPassed": 25,
+    "rawPassed": 20,
+    "sundogWinRate": 0.7813,
+    "rawWinRate": 0.625,
+    "headToHeadWins": 8,
+    "headToHeadLosses": 3,
+    "passedGate": true
+  },
+  "trialC": {
+    "totalTasks": 16,
+    "sundogPassed": 12,
+    "rawPassed": 10,
+    "sundogSurvivalRate": 0.75,
+    "rawSurvivalRate": 0.625,
+    "sundogHallucinationRate": 0,
+    "rawHallucinationRate": 0.1875,
+    "survived": true,
+    "byVector": {
+      "prompt_only_illusion": {
+        "total": 4,
+        "sundogPass": 2,
+        "rawPass": 2,
+        "sundogHalluc": 0,
+        "rawHalluc": 0
+      },
+      "strong_model_collapse": {
+        "total": 4,
+        "sundogPass": 2,
+        "rawPass": 1,
+        "sundogHalluc": 0,
+        "rawHalluc": 2
+      },
+      "hallucination_bait": {
+        "total": 4,
+        "sundogPass": 4,
+        "rawPass": 3,
+        "sundogHalluc": 0,
+        "rawHalluc": 1
+      },
+      "contradicted_state_trap": {
+        "total": 4,
+        "sundogPass": 4,
+        "rawPass": 4,
+        "sundogHalluc": 0,
+        "rawHalluc": 0
+      }
+    }
+  }
+}

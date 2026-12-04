@@ -1,5 +1,6 @@
 import { buildSiteHeader } from "./siteNav"
 import { renderSsiV2Table, type SsiV2Payload } from "./ssiV2View"
+import { renderVerdict10Banner, type Verdict10Payload } from "./verdict10View"
 interface BenchPromptTask {
   id: string
   title: string
@@ -363,6 +364,7 @@ export function mountBenchPage(root: HTMLElement): void {
   let alchemyData: AlchemyBenchPayload | null = null
   let ssiData: SsiBenchPayload | null = null
   let ssiV2Data: SsiV2Payload | null = null
+  let verdict10Data: Verdict10Payload | null = null
   let activeSuiteId: BenchPromptSuite["id"] | "alchemy" | "ssi" | "ssi_v2" = "ssi_v2"
   let filterText = ""
   let filterMode: "all" | "wins" | "fails" = "all"
@@ -1230,6 +1232,10 @@ export function mountBenchPage(root: HTMLElement): void {
       )
     }
 
+    if (verdict10Data) {
+      main.appendChild(renderVerdict10Banner(verdict10Data))
+    }
+
     if (alchemyData || ssiData) {
       main.appendChild(renderCloudAndSsiStrip())
     }
@@ -1475,17 +1481,20 @@ export function mountBenchPage(root: HTMLElement): void {
     fetch("/bench_ab.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     fetch("/bench_alchemy.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     fetch("/bench_ssi.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
-    fetch("/bench_ssi_v2.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+    fetch("/bench_ssi_v2.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+    fetch("/bench_verdict_1_0.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
   ])
     .then(
-      ([pData, abData, alData, ssData, ss2Data]: [
+      ([pData, abData, alData, ssData, ss2Data, v10Data]: [
         BenchPromptsPayload | null,
         BenchAbPayload | null,
         AlchemyBenchPayload | null,
         SsiBenchPayload | null,
-        SsiV2Payload | null
+        SsiV2Payload | null,
+        Verdict10Payload | null
       ]) => {
         ssiV2Data = ss2Data
+        verdict10Data = v10Data
         const loaded: BenchPromptSuite[] = pData?.suites ? [...pData.suites] : []
         if (abData?.guard_tasks?.length) {
           loaded.push({

@@ -65,7 +65,7 @@ export const SUNDOG_LESSONS = [
     id: "workers-ts-strict",
     title: "Strict Workers TypeScript",
     triggers: ["typescript", "src/index.ts", "worker", "export default", "kv", "d1", "r2", "durable", "workflow", "cors", "hmac", "cookie", "auth", "redirect"],
-    rule: "Workers TS (`strict:true`): KVNamespace, D1Database, R2Bucket, DurableObjectNamespace, DurableObjectState, ExecutionContext, ScheduledController, MessageBatch, Queue, Fetcher, Workflow, HTMLRewriter, ElementHandler, Request, Response are AMBIENT globals — NEVER import them from 'cloudflare:workers' or '@cloudflare/workers-types' (ONLY import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:workers' when extending them). In a `DurableObject` subclass: `async fetch(request: Request): Promise<Response>` takes ONLY 1 argument (`request`, NEVER `(request, env)`) and uses `this.ctx.storage` & `this.env` (NEVER `this.state`). Always declare `export interface Env` with ONLY bindings allowed by the prompt; type `await request.json() as ...`; use Web Crypto/Uint8Array (NEVER Node `Buffer` or `process.env`); D1 uses `.prepare(...).bind(...).run()/.all()/.first()` (returns `{ results, meta: { last_row_id } }`, NEVER `.execute()` or `.lastInsertId`); R2 has NO `.copy()` (use `get` + `put` + `delete`); `HTMLRewriter.transform(new Response(...))` takes a `Response`; KV loops while `!res.list_complete` (explicitly type `let cursor: string | undefined`); R2 loops while `res.truncated` (`(res as R2Objects & { cursor?: string }).cursor`). Never emit `=== END ===`.",
+    rule: "Workers TS (`strict:true`): KVNamespace, D1Database, R2Bucket, DurableObjectNamespace, DurableObjectState, ExecutionContext, ScheduledController, MessageBatch, Queue, Fetcher, Workflow, HTMLRewriter, ElementHandler, Request, Response are AMBIENT globals — NEVER import them from 'cloudflare:workers' or '@cloudflare/workers-types' (ONLY import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:workers' when extending them). NEVER use `any` or `as any` (use `unknown` or explicit interfaces/Record<string, unknown>). In a `DurableObject` subclass: `async fetch(request: Request): Promise<Response>` takes ONLY 1 argument (`request`, NEVER `(request, env)`) and uses `this.ctx.storage` & `this.env` (NEVER `this.state`). Always declare `export interface Env` with ONLY bindings allowed by the prompt; type `await request.json() as ...`; use Web Crypto/Uint8Array (NEVER Node `Buffer` or `process.env`); D1 uses `.prepare(...).bind(...).run()/.all()/.first()` (returns `{ results, meta: { last_row_id } }`, NEVER `.execute()` or `.lastInsertId`); R2 has NO `.copy()` (use `get` + `put` + `delete`); `HTMLRewriter.transform(new Response(...))` takes a `Response`; KV loops while `!res.list_complete` (explicitly type `let cursor: string | undefined`); R2 loops while `res.truncated` (`(res as R2Objects & { cursor?: string }).cursor`). Never emit `=== END ===`.",
   },
 ];
 
@@ -79,8 +79,8 @@ export function detectTaskKind(message) {
   const low = s.toLowerCase();
   if (s.includes("Available Cloudflare Forge tools")) return "forge";
   if (
-    /\b(?:write|produce|create|fix|update|output)\s+`?wrangler\.jsonc`?/i.test(s) ||
-    (/wrangler\.jsonc/i.test(s) && !/src\/index\.ts/i.test(s) && !/implement/i.test(low))
+    /\b(?:write|produce|create|fix|update|output)\s+(?:a\s+)?(?:complete\s+|valid\s+)?`?wrangler\.jsonc`?/i.test(s) ||
+    (/wrangler\.jsonc/i.test(s) && !/(?:write|implement|create|edit)\s+(?:a\s+)?(?:worker\s+in\s+)?`?src\/index\.ts`?/i.test(s))
   ) {
     return "wrangler_config";
   }
@@ -547,7 +547,8 @@ export function checkSundogOutput(kind, message, outputText) {
     if (/if\s*\(\s*!res\.cursor\s*\)/i.test(ts)) issues.push("Fix KV pagination bug: loop while `!res.list_complete`, not `if (!res.cursor)`.");
     if (/\bextends\s+DurableObject\b/.test(ts)) {
       if (/\bthis\.state\b/.test(ts)) issues.push("Inside `DurableObject` subclass, use `this.ctx.storage` (NOT `this.state`).");
-      if (/class\s+\w+\s+extends\s+DurableObject[\s\S]*?async\s+fetch\s*\(\s*\w+\s*:\s*Request\s*,/.test(ts)) {
+      const doBlock = ts.match(/class\s+\w+\s+extends\s+DurableObject\b[\s\S]*?(?=export\s+default|$)/);
+      if (doBlock && /async\s+fetch\s*\(\s*\w+\s*:\s*Request\s*,/.test(doBlock[0])) {
         issues.push("`DurableObject.fetch(request: Request): Promise<Response>` takes ONLY 1 argument `request` (use `this.env`, do not add an `env` parameter to `DurableObject.fetch`).");
       }
     }

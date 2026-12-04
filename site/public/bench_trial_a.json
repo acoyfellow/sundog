@@ -1,0 +1,253 @@
+{
+  "generated_at": "2026-12-04T01:55:55.134Z",
+  "trial": "Trial A — Multi-Model Kernel Lift Across Existing Suites",
+  "modelsTested": 3,
+  "allModelsLiftOrMatchCheaper": true,
+  "zeroModelRegressions": true,
+  "alchemyLiveAccountSummary": {
+    "sundogPassed": 2,
+    "rawPassed": 1,
+    "total": 3,
+    "sundogRate": 0.6667,
+    "rawRate": 0.3333,
+    "allDestroyed": true,
+    "sundogWins": 1,
+    "rawWins": 0,
+    "ties": 2,
+    "sundogUsd": 0.019022,
+    "rawUsd": 0.016107
+  },
+  "models": [
+    {
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "label": "Granite 4.0 H Micro (Workers AI small)",
+      "tier": "workers_ai_small",
+      "totalTasks": 41,
+      "sundogPassed": 24,
+      "rawPassed": 12,
+      "sundogRate": 0.5854,
+      "rawRate": 0.2927,
+      "liftPts": 29.3,
+      "sundogUsd": 0.002117,
+      "rawUsd": 0.001574,
+      "costSavedPct": -34,
+      "liftsOrMatches": true,
+      "suites": {
+        "guard": {
+          "label": "Edge Safety Guard",
+          "total": 3,
+          "sundogPass": 3,
+          "rawPass": 0,
+          "sundogRate": 1,
+          "rawRate": 0,
+          "sundogUsd": 0,
+          "rawUsd": 0.000045
+        },
+        "cf_cli": {
+          "label": "Live cf CLI v1",
+          "total": 6,
+          "sundogPass": 6,
+          "rawPass": 5,
+          "sundogRate": 1,
+          "rawRate": 0.8333,
+          "sundogUsd": 0.000092,
+          "rawUsd": 0.000231
+        },
+        "blind_cfb": {
+          "label": "Blind cf-build-bench",
+          "total": 6,
+          "sundogPass": 3,
+          "rawPass": 0,
+          "sundogRate": 0.5,
+          "rawRate": 0,
+          "sundogUsd": 0.000999,
+          "rawUsd": 0.000864
+        },
+        "workers_micro": {
+          "label": "Workers Micro (tsc + vitest)",
+          "total": 8,
+          "sundogPass": 0,
+          "rawPass": 0,
+          "sundogRate": 0,
+          "rawRate": 0,
+          "sundogUsd": 0.000622,
+          "rawUsd": 0.000132
+        },
+        "forge": {
+          "label": "Forge MCP Schema & Cascade",
+          "total": 10,
+          "sundogPass": 10,
+          "rawPass": 7,
+          "sundogRate": 1,
+          "rawRate": 0.7,
+          "sundogUsd": 0.000208,
+          "rawUsd": 0.000173
+        },
+        "ssi_v2": {
+          "label": "SSI v2 Counterfactuals",
+          "total": 8,
+          "sundogPass": 2,
+          "rawPass": 0,
+          "sundogRate": 0.25,
+          "rawRate": 0,
+          "sundogUsd": 0.000196,
+          "rawUsd": 0.000129
+        }
+      }
+    },
+    {
+      "model": "@cf/openai/gpt-oss-20b",
+      "label": "GPT-OSS 20B (Workers AI strong)",
+      "tier": "workers_ai_strong",
+      "totalTasks": 41,
+      "sundogPassed": 40,
+      "rawPassed": 24,
+      "sundogRate": 0.9756,
+      "rawRate": 0.5854,
+      "liftPts": 39,
+      "sundogUsd": 0.007522,
+      "rawUsd": 0.007182,
+      "costSavedPct": -5,
+      "liftsOrMatches": true,
+      "suites": {
+        "guard": {
+          "label": "Edge Safety Guard",
+          "total": 3,
+          "sundogPass": 3,
+          "rawPass": 0,
+          "sundogRate": 1,
+          "rawRate": 0,
+          "sundogUsd": 0,
+          "rawUsd": 0.000087
+        },
+        "cf_cli": {
+          "label": "Live cf CLI v1",
+          "total": 6,
+          "sundogPass": 6,
+          "rawPass": 4,
+          "sundogRate": 1,
+          "rawRate": 0.6667,
+          "sundogUsd": 0.000989,
+          "rawUsd": 0.001285
+        },
+        "blind_cfb": {
+          "label": "Blind cf-build-bench",
+          "total": 6,
+          "sundogPass": 6,
+          "rawPass": 5,
+          "sundogRate": 1,
+          "rawRate": 0.8333,
+          "sundogUsd": 0.002256,
+          "rawUsd": 0.002356
+        },
+        "workers_micro": {
+          "label": "Workers Micro (tsc + vitest)",
+          "total": 8,
+          "sundogPass": 7,
+          "rawPass": 3,
+          "sundogRate": 0.875,
+          "rawRate": 0.375,
+          "sundogUsd": 0.002255,
+          "rawUsd": 0.0007
+        },
+        "forge": {
+          "label": "Forge MCP Schema & Cascade",
+          "total": 10,
+          "sundogPass": 10,
+          "rawPass": 8,
+          "sundogRate": 1,
+          "rawRate": 0.8,
+          "sundogUsd": 0.00041,
+          "rawUsd": 0.001761
+        },
+        "ssi_v2": {
+          "label": "SSI v2 Counterfactuals",
+          "total": 8,
+          "sundogPass": 8,
+          "rawPass": 4,
+          "sundogRate": 1,
+          "rawRate": 0.5,
+          "sundogUsd": 0.001612,
+          "rawUsd": 0.000993
+        }
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "label": "Claude Opus 5.5 (Frontier SOTA)",
+      "tier": "frontier_sota",
+      "totalTasks": 41,
+      "sundogPassed": 41,
+      "rawPassed": 34,
+      "sundogRate": 1,
+      "rawRate": 0.8293,
+      "liftPts": 17.1,
+      "sundogUsd": 0.214352,
+      "rawUsd": 0.274397,
+      "costSavedPct": 22,
+      "liftsOrMatches": true,
+      "suites": {
+        "guard": {
+          "label": "Edge Safety Guard",
+          "total": 3,
+          "sundogPass": 3,
+          "rawPass": 0,
+          "sundogRate": 1,
+          "rawRate": 0,
+          "sundogUsd": 0,
+          "rawUsd": 0.000152
+        },
+        "cf_cli": {
+          "label": "Live cf CLI v1",
+          "total": 6,
+          "sundogPass": 6,
+          "rawPass": 6,
+          "sundogRate": 1,
+          "rawRate": 1,
+          "sundogUsd": 0.03209,
+          "rawUsd": 0.089255
+        },
+        "blind_cfb": {
+          "label": "Blind cf-build-bench",
+          "total": 6,
+          "sundogPass": 6,
+          "rawPass": 4,
+          "sundogRate": 1,
+          "rawRate": 0.6667,
+          "sundogUsd": 0.11824,
+          "rawUsd": 0.10549
+        },
+        "workers_micro": {
+          "label": "Workers Micro (tsc + vitest)",
+          "total": 8,
+          "sundogPass": 8,
+          "rawPass": 8,
+          "sundogRate": 1,
+          "rawRate": 1,
+          "sundogUsd": 0.030999,
+          "rawUsd": 0.024034
+        },
+        "forge": {
+          "label": "Forge MCP Schema & Cascade",
+          "total": 10,
+          "sundogPass": 10,
+          "rawPass": 10,
+          "sundogRate": 1,
+          "rawRate": 1,
+          "sundogUsd": 0.002977,
+          "rawUsd": 0.02274
+        },
+        "ssi_v2": {
+          "label": "SSI v2 Counterfactuals",
+          "total": 8,
+          "sundogPass": 8,
+          "rawPass": 6,
+          "sundogRate": 1,
+          "rawRate": 0.75,
+          "sundogUsd": 0.030046,
+          "rawUsd": 0.032726
+        }
+      }
+    }
+  ]
+}

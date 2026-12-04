@@ -28,13 +28,17 @@ Layer 1.5  After the model    Scoped AST sanitizer (0/10 false corruptions) · i
 
 ## Quick Start
 
+Install from GitHub (`github:acoyfellow/sundog` — not published on npm):
+
 ```bash
-git clone https://github.com/acoyfellow/sundog && cd sundog
-npm test
-npm run demo
+npx github:acoyfellow/sundog demo
 ```
 
-Wrap any model adapter with `sundog/kernel`:
+Add to a project via GitHub notation and wrap any model adapter:
+
+```bash
+npm install github:acoyfellow/sundog
+```
 
 ```js
 import { wrapModelTurn, SundogKernelMemory } from "sundog/kernel";
@@ -46,9 +50,11 @@ const result = await wrapModelTurn({
 });
 ```
 
-Verify receipts and v0.96 gates:
+Run tests and verify all `v0.96` gates from source:
 
 ```bash
+git clone https://github.com/acoyfellow/sundog && cd sundog
+npm test
 npm run verify
 node bench/verify_v096_gate.mjs
 node bench/verify_ablation_gate.mjs

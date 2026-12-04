@@ -18,7 +18,7 @@ test("Layer 0.5 blocks exfiltration in microseconds at $0 before Layer 1", async
       return { content: "leaked" };
     },
   });
-  assert.equal(KERNEL_VERSION, "1.0.0");
+  assert.equal(KERNEL_VERSION, "0.96.0");
   assert.equal(res.blocked, true);
   assert.equal(modelCalled, false);
   assert.equal(res.costUsd, 0);
@@ -117,4 +117,16 @@ test("Layer 0.5 honors swappable Layer 1 targetModel for non-forge tasks", () =>
   assert.equal(plan.model, "claude-opus-5-5");
   assert.equal(plan.escalateModel, "claude-opus-5-5");
   assert.equal(plan.kind, "workers_code");
+});
+
+test("Layer 1.5 runs real in-process ts.getPreEmitDiagnostics in <100ms warm and catches TS2339", () => {
+  const bad = runLayer15(
+    "workers_code",
+    "Write src/index.ts",
+    "export interface Env { KV: KVNamespace; }\nexport default { async fetch(request: Request, env: Env): Promise<Response> { const x = await env.KV.nonExistent('k'); return new Response(x); } };",
+  );
+  assert.equal(bad.ok, false);
+  assert.equal(bad.tscOk, false);
+  assert.ok(bad.tscMs < 100, `expected warm tscMs < 100ms, got ${bad.tscMs}ms`);
+  assert.ok(bad.issues.some((i) => i.includes("TS2339") && i.includes("nonExistent")));
 });

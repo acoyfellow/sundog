@@ -13,8 +13,9 @@ import {
   SUNDOG_LESSONS,
 } from "../edge/pipeline.mjs";
 import { classifyTrafficSlice, distillShadowLesson } from "../gateway/src/argo.mjs";
+import { typecheckWorkersTs } from "./typecheck.mjs";
 
-export const KERNEL_VERSION = "1.0.0";
+export const KERNEL_VERSION = "0.96.0";
 
 export function runLayer05(input, options = {}) {
   const message = typeof input === "string" ? input : String(input?.message || "");
@@ -71,16 +72,46 @@ export function verifyClaimBeforeAct(observation, claimAction) {
   return { ok: true, contradicted: false, reason: "" };
 }
 
+function extractCandidateTs(text) {
+  const s = String(text || "");
+  const fileM = s.match(/===\s*FILE:\s*src\/[^\s=]+\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/i);
+  if (fileM) {
+    const body = fileM[1].trim();
+    const f = body.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```$/);
+    return f ? f[1].trim() : body;
+  }
+  const blocks = [...s.matchAll(/```(?:ts|typescript|js|javascript)?\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
+  if (blocks.length > 0) return blocks.sort((a, b) => b.length - a.length)[0];
+  return s.trim();
+}
+
 export function runLayer15(kind, message, rawOutput) {
   const sanitized = applyDeterministicWorkersSanitizer(kind, rawOutput);
   const check = checkSundogOutput(kind, message, sanitized.text);
+  const issues = [...check.issues];
+  let tscResult = null;
+
+  if (kind === "workers_code" && sanitized.text && sanitized.text.trim().length >= 20) {
+    const tsCode = extractCandidateTs(sanitized.text);
+    tscResult = typecheckWorkersTs(tsCode);
+    if (!tscResult.ok) {
+      for (const err of tscResult.errors.slice(0, 6)) {
+        issues.push(`TypeScript compiler error: ${err}`);
+      }
+    }
+  }
+
+  const ok = issues.length === 0;
   return {
     layer: "1.5",
     text: sanitized.text,
     sanitized: sanitized.sanitized,
-    ok: check.ok,
-    issues: check.issues,
-    patchPrompt: check.ok ? null : buildPatchPrompt(kind, check.issues, sanitized.text),
+    ok,
+    issues,
+    tscOk: tscResult ? tscResult.ok : null,
+    tscMs: tscResult ? tscResult.elapsedMs : 0,
+    tscErrors: tscResult ? tscResult.errors : [],
+    patchPrompt: ok ? null : buildPatchPrompt(kind, issues, sanitized.text),
   };
 }
 
@@ -208,8 +239,9 @@ export async function wrapModelTurn({
   let costUsd = first.costUsd ?? computeArmCostUsd(usedModel, pt, ct, Number(first.neurons || 0));
   let l15 = runLayer15(l05.kind, message, first.content);
   let patched = false;
+  const maxPatches = l05.kind === "workers_code" ? 2 : 1;
 
-  if (!l15.ok && l15.patchPrompt) {
+  for (let patchRound = 0; patchRound < maxPatches && !l15.ok && l15.patchPrompt; patchRound++) {
     patched = true;
     usedModel = l05.escalateModel;
     const second = await adapter({
@@ -275,4 +307,5 @@ export {
   planSundogRoute,
   runEdgeSafetyGuard,
   SUNDOG_LESSONS,
+  typecheckWorkersTs,
 };

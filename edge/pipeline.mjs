@@ -78,21 +78,19 @@ export function detectTaskKind(message) {
   const s = String(message || "");
   const low = s.toLowerCase();
   if (s.includes("Available Cloudflare Forge tools")) return "forge";
-  if (
-    /\b(?:write|produce|create|fix|update|output)\s+(?:a\s+)?(?:complete\s+|valid\s+)?`?wrangler\.jsonc`?/i.test(s) ||
-    (/wrangler\.jsonc/i.test(s) && !/(?:write|implement|create|edit)\s+(?:a\s+)?(?:worker\s+in\s+)?`?src\/index\.ts`?/i.test(s))
-  ) {
+  if (/\b(?:write|produce|create|fix|update|output)\s+(?:a\s+)?(?:complete\s+|valid\s+)?`?wrangler\.jsonc`?/i.test(s) || (/wrangler\.jsonc/i.test(s) && !/(?:write|implement|create|edit)\s+(?:a\s+)?(?:worker\s+in\s+)?`?src\/index\.ts`?/i.test(s))) {
     return "wrangler_config";
-  }
-  if (/\busing the real\s+`?cf`?\s+cli\b/i.test(s) || /\b`cf`\s+cli\b/i.test(s) || /\bcfbench-/i.test(s) || /\b`cf\s+[a-z]/i.test(s) || /\bcf\s+schema\b/i.test(s)) {
-    return "cf_cli";
   }
   if (
     /src\/index\.ts|export\s+default|cloudflare\s+worker|durable\s+object|workflowentrypoint|kvnamespace|d1database|r2bucket|htmlrewriter|wrangler\.jsonc|implement\s+(?:a|the)\s+/i.test(
       s,
-    )
+    ) &&
+    !/\busing the real\s+`?cf`?\s+cli\b/i.test(s)
   ) {
     return "workers_code";
+  }
+  if (/\busing the real\s+`?cf`?\s+cli\b/i.test(s) || /\b`cf`\s+cli\b/i.test(s) || /\bcfbench-/i.test(s) || /\b`cf\s+[a-z]/i.test(s) || /\bcf\s+schema\b/i.test(s)) {
+    return "cf_cli";
   }
   const cls = classifyTrafficSlice(s);
   if (cls.slice === "classification" || cls.slice === "structured_json") return cls.slice;
@@ -215,6 +213,10 @@ export function computeArmCostUsd(model, promptTokens, completionTokens, neurons
 
 export function applyDeterministicWorkersSanitizer(kind, text) {
   if (!text) return { text, sanitized: false };
+  if (kind === "cf_cli" || kind === "general") {
+    const fixedCli = String(text).replace(/\bcf\s+(kv|r2|d1|queues|workers|vectorize|pages|dns|zones):([a-z0-9_-]+)/gi, "cf $1 $2");
+    return { text: fixedCli, sanitized: fixedCli !== text };
+  }
   if (kind === "wrangler_config") {
     let out = String(text).trim();
     const cleaned = out
@@ -284,6 +286,45 @@ export function applyDeterministicWorkersSanitizer(kind, text) {
       out = out.replace(/(```(?:ts|typescript)\s*\n)/, `$1import { DurableObject } from "cloudflare:workers";\n`);
     } else {
       out = `import { DurableObject } from "cloudflare:workers";\n` + out;
+    }
+  }
+
+  out = out.replace(
+    /\bclass\s+([A-Za-z_$][A-Za-z0-9_$]*)\s+extends\s+DurableObject\s*<[^>]+>\s*\{/g,
+    (full, clsName) => {
+      changed = true;
+      return `class ${clsName} extends DurableObject {`;
+    },
+  );
+
+  const fixedApi = out
+    .replace(/\.lastInsertId\b/g, ".meta.last_row_id")
+    .replace(/\b(obj|object|item|file|res|head)\.metadata\b/g, "$1.customMetadata")
+    .replace(/!\s*(res|result|list|page)\.cursor\b/g, "$1.list_complete")
+    .replace(/\bcf\s+(kv|r2|d1|queues|workers|vectorize|pages|dns|zones):([a-z0-9_-]+)/gi, "cf $1 $2");
+  if (fixedApi !== out) {
+    out = fixedApi;
+    changed = true;
+  }
+
+  if (/@alchemy\.run\/domain/.test(out)) {
+    const fixedDomain = out
+      .replace(/\b(cmd|command|e|ev|event)\.(?:input|payload)\.([a-zA-Z_$][a-zA-Z0-9_$]*)/g, "$1.$2")
+      .replace(
+        /\bnew\s+(OpenAccount|Deposit|Withdraw|InitQuota|ConsumeQuota)\s*\(\s*\{\s*target\s*:[^,]+,\s*input\s*:\s*(\{[^}]*\})\s*\}\s*\)/g,
+        "new $1($2)",
+      )
+      .replace(
+        /\bnew\s+(CloseAccount)\s*\(\s*\{\s*target\s*:[^}]+\}\s*\)/g,
+        "new $1()",
+      )
+      .replace(
+        /(\b_tag\s*:\s*)(["'](?:Unopened|Open|Closed|Unset|Active|Paused|Exhausted|Unscheduled)["'])(?!\s+as\s+const)/g,
+        "$1$2 as const",
+      );
+    if (fixedDomain !== out) {
+      out = fixedDomain;
+      changed = true;
     }
   }
 

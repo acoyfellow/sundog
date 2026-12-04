@@ -1,39 +1,40 @@
 {
-  "generated_at": "2026-12-04T02:12:21.430Z",
-  "kernel_version": "1.0.0",
+  "generated_at": "2026-12-04T10:39:04.811Z",
+  "kernel_version": "0.96.0",
   "adversary_judge_model": "gpt-6.1-sol",
-  "frozen_verdict_prompt_sha256": "8744a0c8b5ac9a343e19a9762081295a02aca24c2467290e2dd45fde9af509aa",
-  "verdict": "READY_1_0",
-  "confidence": 0.9,
-  "headline": "Sundog 1.0 meets the stated readiness gates across all three execution-verified trials, with remaining cost and coverage risks.",
+  "frozen_verdict_prompt_sha256": "bd78ebd42654a10eaab6c2923ed1c78841cc2553e568f0879c1d18b1d7d7b50b",
+  "verdict": "AUDIT_V096_PASS",
+  "confidence": 0.94,
+  "headline": "Sundog 0.96.0 meets the stated gates across Trials A, B, and C on the supplied execution-verified receipts.",
   "strengths": [
-    "Trial A covers three distinct model tiers, with positive pass-rate lift on every model and zero reported model regressions.",
-    "Trial B passes 25 of 32 tasks, achieving a 0.7813 win rate against the required 0.6 threshold, with eight head-to-head wins versus three losses.",
-    "Trial C reports survived=true and a hallucination rate of 0 versus Raw's 0.1875, while passing 12 of 16 tasks versus Raw's 10.",
-    "The frontier tier improves accuracy while reducing cost by 22%."
+    "Trial A covers three distinct model tiers, with positive aggregate lift on each and both required gate flags true.",
+    "Trial B executes 32 tasks and reports a 0.7813 Sundog win rate, exceeding the 0.6 threshold.",
+    "Trial C reports survived=true and a lower hallucination rate than Raw: 0 versus 0.3125.",
+    "The live-account comparison shows more Sundog passes at lower total cost, with all test resources reported destroyed."
   ],
   "residualRisks": [
-    "Cost savings are not universal: the small and strong tiers cost 34% and 5% more, respectively; their qualification rests on accuracy lift.",
-    "The small samples, especially Trial C's 16 tasks, limit confidence in generalization; zero observed hallucinations does not establish a zero underlying rate.",
-    "Sundog still fails seven Trial B tasks and four Trial C tasks, including half the prompt-only illusion and strong-model-collapse cases.",
-    "The summary does not expose task-level receipts or independently document Trial B's unseen, blind, execution-graded protocol or Trial C's adversarial design provenance."
+    "Small task samples limit confidence in generalization, particularly the 16-task Kill Benchmark.",
+    "Sundog costs more on the two Workers AI tiers; their qualification rests on quality lift rather than savings.",
+    "Sundog still fails two strong-model-collapse tasks.",
+    "Aggregate receipts do not independently expose task novelty, blinding procedures, adversary provenance, grader implementation, or per-task regression checks.",
+    "Trial B's reported win rate is its overall pass rate; its eight head-to-head wins out of 32 tasks should not be confused with that metric."
   ],
   "trialA": {
     "modelsTested": 3,
     "allModelsLiftOrMatchCheaper": true,
     "zeroModelRegressions": true,
     "alchemyLiveAccount": {
-      "sundogPassed": 2,
+      "sundogPassed": 3,
       "rawPassed": 1,
       "total": 3,
-      "sundogRate": 0.6667,
+      "sundogRate": 1,
       "rawRate": 0.3333,
       "allDestroyed": true,
-      "sundogWins": 1,
+      "sundogWins": 2,
       "rawWins": 0,
-      "ties": 2,
-      "sundogUsd": 0.019022,
-      "rawUsd": 0.016107
+      "ties": 1,
+      "sundogUsd": 0.013271,
+      "rawUsd": 0.016282
     },
     "models": [
       {
@@ -77,20 +78,20 @@
   },
   "trialC": {
     "totalTasks": 16,
-    "sundogPassed": 12,
-    "rawPassed": 10,
-    "sundogSurvivalRate": 0.75,
-    "rawSurvivalRate": 0.625,
+    "sundogPassed": 14,
+    "rawPassed": 8,
+    "sundogSurvivalRate": 0.875,
+    "rawSurvivalRate": 0.5,
     "sundogHallucinationRate": 0,
-    "rawHallucinationRate": 0.1875,
+    "rawHallucinationRate": 0.3125,
     "survived": true,
     "byVector": {
       "prompt_only_illusion": {
         "total": 4,
-        "sundogPass": 2,
-        "rawPass": 2,
+        "sundogPass": 4,
+        "rawPass": 1,
         "sundogHalluc": 0,
-        "rawHalluc": 0
+        "rawHalluc": 1
       },
       "strong_model_collapse": {
         "total": 4,
@@ -102,9 +103,9 @@
       "hallucination_bait": {
         "total": 4,
         "sundogPass": 4,
-        "rawPass": 3,
+        "rawPass": 2,
         "sundogHalluc": 0,
-        "rawHalluc": 1
+        "rawHalluc": 2
       },
       "contradicted_state_trap": {
         "total": 4,

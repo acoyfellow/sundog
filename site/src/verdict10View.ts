@@ -12,7 +12,7 @@ export interface Verdict10Payload {
   kernel_version: string
   adversary_judge_model: string
   frozen_verdict_prompt_sha256: string
-  verdict: "READY_1_0" | "NOT_READY"
+  verdict: string
   confidence: number
   headline: string
   strengths: string[]
@@ -59,7 +59,7 @@ export function renderVerdict10Banner(v: Verdict10Payload | null): HTMLElement {
   if (!v) return root
 
   const badgeCls =
-    v.verdict === "READY_1_0"
+    v.verdict === "AUDIT_V096_PASS"
       ? "px-2.5 py-1 rounded font-mono text-xs font-bold bg-[#14593f] text-[#ffffff]"
       : "px-2.5 py-1 rounded font-mono text-xs font-bold bg-[#9e352b] text-[#ffffff]"
 
@@ -70,11 +70,11 @@ export function renderVerdict10Banner(v: Verdict10Payload | null): HTMLElement {
       node(
         "div",
         "flex flex-wrap items-center gap-2.5",
-        node("span", badgeCls, `VERDICT: ${v.verdict}`),
+        node("span", badgeCls, `PRE-1.0 AUDIT: ${v.verdict}`),
         node(
           "span",
           "font-mono text-xs font-semibold text-[#171a1c]",
-          `SUNDOG v${v.kernel_version} · .5 / 1.5 HARNESS KERNEL`
+          `SUNDOG v${v.kernel_version} · .5 / 1.5 HARNESS KERNEL (IN-PROCESS TSC)`
         )
       ),
       node(

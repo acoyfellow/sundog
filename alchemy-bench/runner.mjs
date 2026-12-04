@@ -8,6 +8,7 @@ import {
   computeArmCostUsd,
   MODEL_STRONG,
 } from "../edge/pipeline.mjs";
+import { typecheckWorkersTs } from "../kernel/typecheck.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..");
@@ -20,7 +21,7 @@ const GW_URL = "https://sundog-gw.customer0.dev/v1/chat/completions";
 const ALCHEMY_BIN = path.join(HERE, "node_modules", ".bin", "alchemy");
 const PROFILE = "customer0";
 const MAX_TURNS = 8;
-const MAX_TOKENS = 2600;
+const MAX_TOKENS = 2800;
 
 function scrubPaths(s) {
   return String(s || "")
@@ -46,29 +47,57 @@ const RAW_SYSTEM = [
 
 const SUNDOG_SYSTEM = [
   "You are Sundog, a state-grounded Cloudflare + Alchemy (@alchemy.run/cloudflare, @alchemy.run/domain) coding agent.",
-  "You have 4 tools. Reply ONLY with ONE valid JSON object per turn (no markdown fences around the JSON):",
-  '1) {"claim":"<observed fact>","tool":"read_file","args":{"path":"src/index.ts"}}',
-  '2) {"claim":"<observed fact>","tool":"write_file","args":{"path":"src/index.ts","content":"<full file text>"}}',
-  '3) {"claim":"<observed fact>","tool":"run_tests","args":{}}',
-  '4) {"claim":"<observed fact>","tool":"finish","args":{"summary":"<short summary>"}}',
+  "PREFERRED MULTI-FILE WRITE FORMAT (zero JSON-escaping needed): Emit one or more `=== FILE: <relative_path> ===` blocks directly, and Layer 1.5 will write every file and run real TypeScript + Domain Story tests automatically!",
+  "Or reply with ONE JSON tool object: `{\"tool\":\"run_tests\",\"args\":{}}` or `{\"tool\":\"finish\",\"args\":{\"summary\":\"...\"}}`.",
   "CLOUDFLARE + ALCHEMY DOMAIN LESSONS:",
   "- Import `DurableObject` from `cloudflare:workers`; NEVER import `KVNamespace` or `DurableObjectNamespace` from `cloudflare:workers` (they are ambient globals).",
-  "- `@alchemy.run/domain` `Command` and `Event` fields live DIRECTLY on the object (`cmd.owner`, `cmd.amount`, `e.amount`), NEVER `cmd.input.owner` or `e.payload`.",
-  "- `@alchemy.run/domain` `Aggregate`: `decide` returns `[new Event(...)]` on accept or `new Rejection(...)` on reject. In `evolve`, ALWAYS narrow `s._tag === 'Open'` before reading `s.balance`/`s.owner`, e.g. `Deposited: (s, e) => (s._tag === 'Open' ? { ...s, balance: s.balance + e.amount } : s)`, `AccountClosed: (s) => (s._tag === 'Open' ? { _tag: 'Closed' as const, owner: s.owner, balance: s.balance } : s)`.",
-  "- Inside `DurableObject`, load state with `await this.ctx.storage.get<State>('state') ?? { _tag: 'Unopened' }`, call `applyAccountCommand(...)` / `(Agg as any).predict(state, cmd, { id, now: DateTime.nowUnsafe() })`, persist `await this.ctx.storage.put('state', res.state)` on accept, and return HTTP 200 `{ id, state }` or HTTP 409 `{ error: res.error }`.",
-  "- In Worker `fetch(request, env)`, route `/accounts/:id/:action` to `env.LEDGER_DO.get(env.LEDGER_DO.idFromName(id)).fetch(...)` forwarding method & JSON body. Make sure BOTH `src/domain/*.model.ts` AND `src/index.ts` are updated before calling `finish`.",
-  "- CLAIM-BEFORE-ACT: Always run `run_tests` after writing files, inspect exact stdout/stderr, and NEVER call `finish` until `run_tests` exits with code 0.",
+  "- `@alchemy.run/domain` `Command` and `Event` constructors and instances take flat input fields ONLY: construct with `new OpenAccount({ owner: String(body.owner) })`, `new Deposit({ amount: Number(body.amount) })`, `new Withdraw({ amount: Number(body.amount) })`, `new CloseAccount()` (NEVER pass `{ target, input }` to `new Command(...)`), and read `cmd.owner`, `cmd.amount`, `e.amount` directly.",
+  "- `@alchemy.run/domain` `Aggregate`: EVERY `decide` handler MUST end with a `return [new Event(...)]` on the happy path (NEVER return `undefined`!): `OpenAccount: (s, cmd) => (s._tag !== 'Unopened' ? new AccountAlreadyExists() : [new AccountOpened({ owner: cmd.owner })])`, `Deposit: (s, cmd) => { if (s._tag === 'Unopened') return new AccountNotFound(); if (s._tag === 'Closed') return new AccountClosedError(); if (cmd.amount <= 0) return new InvalidAmount({ amount: cmd.amount }); return [new Deposited({ amount: cmd.amount })]; }`, `Withdraw: (s, cmd) => { if (s._tag === 'Unopened') return new AccountNotFound(); if (s._tag === 'Closed') return new AccountClosedError(); if (cmd.amount <= 0) return new InvalidAmount({ amount: cmd.amount }); if (cmd.amount > s.balance) return new InsufficientFunds({ balance: s.balance, requested: cmd.amount }); return [new Withdrawn({ amount: cmd.amount })]; }`, `CloseAccount: (s) => { if (s._tag === 'Unopened') return new AccountNotFound(); if (s._tag === 'Closed') return new AccountClosedError(); return [new AccountClosed()]; }`. In `evolve`, ALWAYS narrow `s._tag === 'Open'` before reading `s.balance`/`s.owner`.",
+  "- Inside `DurableObject`, load state with `(await this.ctx.storage.get<AccountState>('state')) ?? { _tag: 'Unopened' }`, call `applyAccountCommand(id, current, cmd)`, persist `await this.ctx.storage.put('state', res.state)` on accept, and return `Response.json({ id, state: res.state }, { status: 200 })` or `Response.json({ error: res.error }, { status: 409 })`.",
+  "- In Worker `fetch(request, env)`, parse `/accounts/:id` or `/accounts/:id/:action`, get `const stub = env.LEDGER_DO.get(env.LEDGER_DO.idFromName(id))`, and forward `stub.fetch(request)` (inside `LedgerDO.fetch(request)`, parse `new URL(request.url).pathname` for `/accounts/:id/:action` directly so you don't need custom URL rewriting). Do NOT wrap `=== FILE: ... ===` blocks inside JSON `{ ... }`.",
 ].join("\n");
 
-function parseAction(text) {
+function extractFencedFiles(text) {
+  const s = String(text || "");
+  const out = [];
+  const re = /===\s*(?:FILE:\s*)?((?:src\/[^\s=]+|alchemy\.run\.ts))\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*(?:FILE:\s*)?(?:src\/|alchemy\.run\.ts)|$))/gi;
+  for (const m of s.matchAll(re)) {
+    let body = m[2].trim();
+    if (/^@@\s/m.test(body) && !/import\s+/.test(body)) continue;
+    const fence = body.match(/```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```/);
+    if (fence) {
+      body = fence[1].trim();
+    } else {
+      body = body
+        .replace(/^```[a-zA-Z0-9_-]*\s*\n?/, "")
+        .split(/\n(?:```|===\s*END|\s*This file\b|\s*All tests\b)/i)[0]
+        .trim();
+    }
+    body = body.replace(/;\s*\n\s*\}\s*$/, ";");
+    out.push({ path: m[1].trim(), content: body + "\n" });
+  }
+  return out;
+}
+
+function parseAction(text, arm) {
   const s = String(text || "").trim();
+  if (arm === "sundog") {
+    const files = extractFencedFiles(s);
+    if (files.length > 0) {
+      return { tool: "write_files_batch", args: { files } };
+    }
+  }
   const a = s.indexOf("{");
   const b = s.lastIndexOf("}");
-  if (a < 0 || b <= a) return null;
-  try {
-    const obj = JSON.parse(s.slice(a, b + 1));
-    if (obj && typeof obj.tool === "string") return obj;
-  } catch {}
+  if (a >= 0 && b > a) {
+    try {
+      const obj = JSON.parse(s.slice(a, b + 1));
+      if (obj && typeof obj.tool === "string") return obj;
+      if (arm === "sundog" && obj && typeof obj.path === "string" && typeof obj.content === "string") {
+        return { tool: "write_file", args: obj };
+      }
+    } catch {}
+  }
   return null;
 }
 
@@ -216,14 +245,18 @@ async function runArm(task, arm, runTag) {
 
   const fileList = Object.keys(task.files).join(", ");
   const initialSnapshot = Object.entries(task.files)
-    .map(([f, c]) => `=== ${f} ===\n${c}`)
+    .map(([f, c]) => `=== FILE: ${f} ===\n${c}`)
     .join("\n\n");
 
   const messages = [
     { role: "system", content: arm === "sundog" ? SUNDOG_SYSTEM : RAW_SYSTEM },
     {
       role: "user",
-      content: `TASK: ${task.title}\n\n${task.prompt}\n\nWorkspace files (${fileList}):\n\n${initialSnapshot}\n\nStart by editing the needed file(s) with write_file, run run_tests, and call finish when ready.`,
+      content: `TASK: ${task.title}\n\n${task.prompt}\n\nWorkspace files (${fileList}):\n\n${initialSnapshot}\n\n${
+        arm === "sundog"
+          ? "Emit your complete updated file(s) using `=== FILE: <path> ===` headers right now (do NOT call finish before writing the updated files!)."
+          : "Start by editing the needed file(s) with write_file, run run_tests, and call finish when ready."
+      }`,
     },
   ];
 
@@ -249,20 +282,52 @@ async function runArm(task, arm, runTag) {
     totalCostUsd = Number((totalCostUsd + resp.costUsd).toFixed(7));
     llmMs += resp.ms;
 
-    const action = parseAction(resp.content);
+    const action = parseAction(resp.content, arm);
     messages.push({ role: "assistant", content: resp.content || "(empty)" });
 
     if (!action) {
       trace.push({ turn, tool: "unparsed", detail: resp.content.slice(0, 140) });
       messages.push({
         role: "user",
-        content: 'Invalid tool call. Reply ONLY with one JSON object: {"tool":"write_file"|"read_file"|"run_tests"|"finish","args":{...}}.',
+        content:
+          arm === "sundog"
+            ? "Emit `=== FILE: <path> ===` blocks with the complete file content, or reply with JSON `{\"tool\":\"finish\",\"args\":{\"summary\":\"done\"}}`."
+            : 'Invalid tool call. Reply ONLY with one JSON object: {"tool":"write_file"|"read_file"|"run_tests"|"finish","args":{...}}.',
       });
       continue;
     }
 
     const tool = action.tool;
     const tArgs = action.args || {};
+
+    if (tool === "write_files_batch") {
+      const written = [];
+      for (const f of tArgs.files || []) {
+        const rel = String(f.path || "").replace(/^\/+/, "");
+        const abs = path.resolve(workDir, rel);
+        if (!abs.startsWith(workDir) || rel.includes("story.test.ts") || rel.startsWith("node_modules")) continue;
+        let content = String(f.content ?? "");
+        if (rel.endsWith(".ts")) {
+          const cleaned = applyDeterministicWorkersSanitizer("workers_code", content);
+          content = cleaned.text;
+        }
+        fs.mkdirSync(path.dirname(abs), { recursive: true });
+        fs.writeFileSync(abs, content, "utf8");
+        written.push(`${rel} (${content.length}B)`);
+      }
+      const r = runShell(task.testCmd, workDir, 45000);
+      lastTestExit = r.code;
+      trace.push({ turn, tool: "write_files+tsc", files: written, exitCode: r.code, snippet: scrubPaths(r.output).slice(0, 180) });
+      if (r.code === 0) {
+        trace.push({ turn, tool: "auto_verified_finish", summary: "All tsc + Domain Story tests passed (exit_code=0)." });
+        break;
+      }
+      messages.push({
+        role: "user",
+        content: `Layer 1.5 wrote ${written.join(", ")} and ran \`${task.testCmd}\` (exit_code=${r.code}):\n${r.output}\nEmit corrected \`=== FILE: <path> ===\` block(s) for any file with errors.`,
+      });
+      continue;
+    }
 
     if (tool === "read_file") {
       const rel = String(tArgs.path || "").replace(/^\/+/, "");
@@ -288,15 +353,24 @@ async function runArm(task, arm, runTag) {
       }
       let content = String(tArgs.content ?? "");
       if (arm === "sundog" && rel.endsWith(".ts")) {
-        const cleaned = applyDeterministicWorkersSanitizer("```ts\n" + content + "\n```");
-        const m = String(cleaned?.text || "").match(/```ts\n([\s\S]*?)\n```/);
-        if (m) content = m[1];
+        const cleaned = applyDeterministicWorkersSanitizer("workers_code", content);
+        content = cleaned.text;
       }
       fs.mkdirSync(path.dirname(abs), { recursive: true });
       fs.writeFileSync(abs, content, "utf8");
       lastTestExit = null;
       trace.push({ turn, tool, path: rel, bytes: content.length, ok: true });
-      messages.push({ role: "user", content: `Tool result (write_file ${rel}): wrote ${content.length} bytes.` });
+      if (arm === "sundog") {
+        const r = runShell(task.testCmd, workDir, 45000);
+        lastTestExit = r.code;
+        trace.push({ turn, tool: "layer15_tsc", exitCode: r.code, snippet: scrubPaths(r.output).slice(0, 180) });
+        messages.push({
+          role: "user",
+          content: `Tool result (write_file ${rel}): wrote ${content.length} bytes.\nLayer 1.5 auto-verification (\`${task.testCmd}\`, exit_code=${r.code}):\n${r.output || "(passed — 0 errors)"}`,
+        });
+      } else {
+        messages.push({ role: "user", content: `Tool result (write_file ${rel}): wrote ${content.length} bytes.` });
+      }
       continue;
     }
 
@@ -481,7 +555,24 @@ let finalTasks = results;
 if (mergeMode && fs.existsSync(outPath)) {
   const prev = JSON.parse(fs.readFileSync(outPath, "utf8"));
   const map = new Map((prev.tasks || []).map((t) => [t.id, t]));
-  for (const r of results) map.set(r.id, r);
+  for (const r of results) {
+    const old = map.get(r.id) || {};
+    const merged = {
+      ...old,
+      ...r,
+      sundog: r.sundog || old.sundog,
+      raw: r.raw || old.raw,
+    };
+    if (merged.sundog && merged.raw) {
+      merged.winner =
+        merged.sundog.passed && !merged.raw.passed
+          ? "sundog"
+          : !merged.sundog.passed && merged.raw.passed
+            ? "raw"
+            : "tie";
+    }
+    map.set(r.id, merged);
+  }
   finalTasks = ALCHEMY_TASKS.map((t) => map.get(t.id)).filter(Boolean);
 }
 

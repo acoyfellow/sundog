@@ -59,6 +59,31 @@ function runTscCheck(code) {
   try {
     fs.symlinkSync(path.join(CF4B_GRADER, "node_modules"), path.join(tmp, "node_modules"));
     fs.writeFileSync(
+      path.join(tmp, "cf-workers-stub.d.ts"),
+      `declare module "cloudflare:workers" {
+  export class DurableObject<Env = unknown> {
+    protected ctx: DurableObjectState;
+    protected env: Env;
+    constructor(ctx: DurableObjectState, env: Env);
+    fetch?(request: Request): Response | Promise<Response>;
+    alarm?(): void | Promise<void>;
+    webSocketMessage?(ws: WebSocket, message: string | ArrayBuffer): void | Promise<void>;
+    webSocketClose?(ws: WebSocket, code: number, reason: string, wasClean: boolean): void | Promise<void>;
+    webSocketError?(ws: WebSocket, error: unknown): void | Promise<void>;
+  }
+  export class WorkerEntrypoint<Env = unknown> {
+    protected ctx: ExecutionContext;
+    protected env: Env;
+    fetch?(request: Request): Response | Promise<Response>;
+  }
+  export class WorkflowEntrypoint<Env = unknown, Params = unknown> {
+    protected ctx: ExecutionContext;
+    protected env: Env;
+    run?(event: WorkflowEvent<Params>, step: WorkflowStep): Promise<unknown>;
+  }
+}\n`,
+    );
+    fs.writeFileSync(
       path.join(tmp, "tsconfig.json"),
       JSON.stringify({
         compilerOptions: {
@@ -68,9 +93,13 @@ function runTscCheck(code) {
           strict: true,
           noEmit: true,
           skipLibCheck: true,
-          types: ["@cloudflare/workers-types"],
+          types: [],
         },
-        include: ["index.ts"],
+        files: [
+          path.join(REPO, "alchemy-bench/node_modules/@cloudflare/workers-types/index.d.ts"),
+          "cf-workers-stub.d.ts",
+          "index.ts",
+        ],
       }),
     );
     fs.writeFileSync(path.join(tmp, "index.ts"), code + "\n");
@@ -80,7 +109,8 @@ function runTscCheck(code) {
     });
     if (r.status !== 0) {
       const line = (r.stdout + "\n" + r.stderr).split("\n").find((l) => /error TS/.test(l)) || "tsc_fail";
-      return { ok: false, err: line.slice(0, 90) };
+      const clean = line.replace(/^.*?(index\.ts)/, "$1");
+      return { ok: false, err: clean.slice(0, 120) };
     }
     return { ok: true, err: "" };
   } finally {

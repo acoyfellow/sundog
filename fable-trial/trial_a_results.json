@@ -5,17 +5,17 @@
   "allModelsLiftOrMatchCheaper": true,
   "zeroModelRegressions": true,
   "alchemyLiveAccountSummary": {
-    "sundogPassed": 2,
+    "sundogPassed": 3,
     "rawPassed": 1,
     "total": 3,
-    "sundogRate": 0.6667,
+    "sundogRate": 1,
     "rawRate": 0.3333,
     "allDestroyed": true,
-    "sundogWins": 1,
+    "sundogWins": 2,
     "rawWins": 0,
-    "ties": 2,
-    "sundogUsd": 0.019022,
-    "rawUsd": 0.016107
+    "ties": 1,
+    "sundogUsd": 0.013271,
+    "rawUsd": 0.016282
   },
   "models": [
     {

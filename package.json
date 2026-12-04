@@ -1,6 +1,6 @@
 {
   "name": "sundog",
-  "version": "1.0.0",
+  "version": "0.96.0",
   "type": "module",
   "private": true,
   "description": "Wrap any local or Workers AI model with verified lessons, surgical PATCH repair, and kilobyte self-training edge models.",

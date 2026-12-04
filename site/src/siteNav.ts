@@ -1,6 +1,6 @@
 export type NavKey = "home" | "chat" | "bench" | "lab" | "brand"
 
-export const SITE_VERSION = "v1.0"
+export const SITE_VERSION = "v0.96"
 export const PAGE_WIDTH = "max-w-[1200px]"
 export const HEADER_CLASS = "sticky top-0 z-20 bg-[#efefe9]/95 backdrop-blur-sm border-b border-[#cfd2c9]"
 export const HEADER_INNER_CLASS = `${PAGE_WIDTH} mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4`

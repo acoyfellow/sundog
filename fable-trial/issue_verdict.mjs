@@ -18,7 +18,7 @@ export const FROZEN_VERDICT_PROMPT = [
   "- Trial A requires: >=3 distinct model tiers tested With Sundog vs Raw, allModelsLiftOrMatchCheaper=true, zeroModelRegressions=true.",
   "- Trial B requires: >=30 unseen on-the-spot adversarial tasks executed blind with execution graders and sundogWinRate >= 0.6.",
   "- Trial C requires: adversary-designed Kill Benchmark where Sundog survives (survived=true) with lower hallucination rate than Raw.",
-  "Return ONLY raw JSON: {\"verdict\": \"READY_1_0\" | \"NOT_READY\", \"confidence\": <0..1>, \"headline\": \"<1 sentence verdict>\", \"strengths\": [\"...\"], \"residualRisks\": [\"...\"]}.",
+  "Return ONLY raw JSON: {\"verdict\": \"AUDIT_V096_PASS\" | \"NEEDS_WORK\", \"confidence\": <0..1>, \"headline\": \"<1 sentence verdict>\", \"strengths\": [\"...\"], \"residualRisks\": [\"...\"]}.",
 ].join("\n");
 
 export const FROZEN_VERDICT_PROMPT_SHA256 = crypto
@@ -95,7 +95,7 @@ const allHardGates =
   trialC.survived === true &&
   trialC.sundogHallucinationRate < trialC.rawHallucinationRate;
 
-const finalVerdict = allHardGates && judgeJson?.verdict === "READY_1_0" ? "READY_1_0" : "NOT_READY";
+const finalVerdict = allHardGates && judgeJson?.verdict === "AUDIT_V096_PASS" ? "AUDIT_V096_PASS" : "NEEDS_WORK";
 
 const verdictPayload = {
   generated_at: new Date().toISOString(),

@@ -59,7 +59,7 @@ export function renderVerdict10Banner(v: Verdict10Payload | null): HTMLElement {
   if (!v) return root
 
   const badgeCls =
-    v.verdict === "AUDIT_V096_PASS"
+    v.verdict === "AUDIT_V097_PASS" || v.verdict === "AUDIT_V096_PASS"
       ? "px-2.5 py-1 rounded font-mono text-xs font-bold bg-[#14593f] text-[#ffffff]"
       : "px-2.5 py-1 rounded font-mono text-xs font-bold bg-[#9e352b] text-[#ffffff]"
 

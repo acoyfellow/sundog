@@ -1,6 +1,6 @@
 {
   "name": "sundog",
-  "version": "0.96.0",
+  "version": "0.97.0",
   "type": "module",
   "private": true,
   "description": "Wrap any local or Workers AI model with verified lessons, surgical PATCH repair, and kilobyte self-training edge models.",
@@ -21,7 +21,7 @@
   },
   "scripts": {
     "demo": "node demo/e2e.mjs",
-    "test": "node --test kernel/test/conformance.test.mjs test/invariants.test.mjs edge/test/edge.test.mjs edge/test/argo.test.mjs gateway/test/argo_worker.test.mjs warden/worker/test/worker.test.mjs bench/cf-cli-bench/tests/safety.test.mjs",
+    "test": "node --test kernel/test/conformance.test.mjs kernel/test/v097_hardening.test.mjs test/invariants.test.mjs edge/test/edge.test.mjs edge/test/argo.test.mjs gateway/test/argo_worker.test.mjs warden/worker/test/worker.test.mjs bench/cf-cli-bench/tests/safety.test.mjs",
     "serve": "node runtime/server.mjs",
     "verify": "python3 bench/verify_receipts.py"
   },

@@ -50,11 +50,14 @@ const SUNDOG_SYSTEM = [
   "PREFERRED MULTI-FILE WRITE FORMAT (zero JSON-escaping needed): Emit one or more `=== FILE: <relative_path> ===` blocks directly, and Layer 1.5 will write every file and run real TypeScript + Domain Story tests automatically!",
   "Or reply with ONE JSON tool object: `{\"tool\":\"run_tests\",\"args\":{}}` or `{\"tool\":\"finish\",\"args\":{\"summary\":\"...\"}}`.",
   "CLOUDFLARE + ALCHEMY DOMAIN LESSONS:",
-  "- Import `DurableObject` from `cloudflare:workers`; NEVER import `KVNamespace` or `DurableObjectNamespace` from `cloudflare:workers` (they are ambient globals).",
-  "- `@alchemy.run/domain` `Command` and `Event` constructors and instances take flat input fields ONLY: construct with `new OpenAccount({ owner: String(body.owner) })`, `new Deposit({ amount: Number(body.amount) })`, `new Withdraw({ amount: Number(body.amount) })`, `new CloseAccount()` (NEVER pass `{ target, input }` to `new Command(...)`), and read `cmd.owner`, `cmd.amount`, `e.amount` directly.",
-  "- `@alchemy.run/domain` `Aggregate`: EVERY `decide` handler MUST end with a `return [new Event(...)]` on the happy path (NEVER return `undefined`!): `OpenAccount: (s, cmd) => (s._tag !== 'Unopened' ? new AccountAlreadyExists() : [new AccountOpened({ owner: cmd.owner })])`, `Deposit: (s, cmd) => { if (s._tag === 'Unopened') return new AccountNotFound(); if (s._tag === 'Closed') return new AccountClosedError(); if (cmd.amount <= 0) return new InvalidAmount({ amount: cmd.amount }); return [new Deposited({ amount: cmd.amount })]; }`, `Withdraw: (s, cmd) => { if (s._tag === 'Unopened') return new AccountNotFound(); if (s._tag === 'Closed') return new AccountClosedError(); if (cmd.amount <= 0) return new InvalidAmount({ amount: cmd.amount }); if (cmd.amount > s.balance) return new InsufficientFunds({ balance: s.balance, requested: cmd.amount }); return [new Withdrawn({ amount: cmd.amount })]; }`, `CloseAccount: (s) => { if (s._tag === 'Unopened') return new AccountNotFound(); if (s._tag === 'Closed') return new AccountClosedError(); return [new AccountClosed()]; }`. In `evolve`, ALWAYS narrow `s._tag === 'Open'` before reading `s.balance`/`s.owner`.",
-  "- Inside `DurableObject`, load state with `(await this.ctx.storage.get<AccountState>('state')) ?? { _tag: 'Unopened' }`, call `applyAccountCommand(id, current, cmd)`, persist `await this.ctx.storage.put('state', res.state)` on accept, and return `Response.json({ id, state: res.state }, { status: 200 })` or `Response.json({ error: res.error }, { status: 409 })`.",
-  "- In Worker `fetch(request, env)`, parse `/accounts/:id` or `/accounts/:id/:action`, get `const stub = env.LEDGER_DO.get(env.LEDGER_DO.idFromName(id))`, and forward `stub.fetch(request)` (inside `LedgerDO.fetch(request)`, parse `new URL(request.url).pathname` for `/accounts/:id/:action` directly so you don't need custom URL rewriting). Do NOT wrap `=== FILE: ... ===` blocks inside JSON `{ ... }`.",
+  "- Import `DurableObject` from `cloudflare:workers`; NEVER import `KVNamespace`, `D1Database`, `R2Bucket`, `Queue`, `MessageBatch`, or `DurableObjectNamespace` from `cloudflare:workers` (they are ambient globals).",
+  "- D1 uses `.prepare(...).bind(...).run() / .all() / .first()` and `result.meta.last_row_id` (NEVER `.execute()` or `.lastInsertId`).",
+  "- R2 has NO `.copy()` (use `get + put + delete`); content-type is `obj.httpMetadata?.contentType`, custom metadata is `obj.customMetadata`, ETag is `obj.httpEtag`. For DO -> R2 cold archival, strictly order `R2.put(hashKey, payload)` -> commit pointer in DO storage -> clear hot events.",
+  "- KV list pagination uses `let cursor: string | undefined` and loops until `res.list_complete` is true (NEVER `if (!res.cursor)`).",
+  "- Queues Worker exports `async queue(batch: MessageBatch<T>, env: Env): Promise<void>` and calls `msg.ack()` after persisting.",
+  "- DurableObject subclasses take ONLY 1 argument in `async fetch(request: Request): Promise<Response>` and access `this.ctx.storage` (always explicitly typed, e.g. `await this.ctx.storage.get<string>(key)`) and `this.env as Env` (NEVER `this.state`). Guard path segments / regex captures before using as `string` (`if (!id) return Response.json({ error: 'bad_request' }, { status: 400 })`). Always obtain stubs by name via `env.MY_DO.get(env.MY_DO.idFromName(name))` (NEVER `idFromString(name)` on arbitrary string names, which throws HTTP 500 at runtime).",
+  "- `@alchemy.run/domain` has NO `Domain.Decision` API. `Command` and `Event` constructors and instances take flat input fields ONLY (NEVER `{ target, input }`): read `cmd.<field>` and `e.<field>` directly. Every `decide` handler MUST return `[new Event(...)]` directly on accept or `new MyRejection(...)` directly on reject, and `evolve` MUST narrow `s._tag` before reading variant fields. Use `as const` on `_tag` literals when returning discriminated states.",
+  "- Do NOT wrap `=== FILE: ... ===` blocks inside JSON `{ ... }`.",
 ].join("\n");
 
 function extractFencedFiles(text) {
@@ -266,6 +269,8 @@ async function runArm(task, arm, runTag) {
   let llmMs = 0;
   let lastTestExit = null;
   let groundingBlocks = 0;
+  let lastFailedAttempt = null;
+  const counterfactuals = [];
   const trace = [];
   const tStart = performance.now();
 
@@ -318,7 +323,28 @@ async function runArm(task, arm, runTag) {
       const r = runShell(task.testCmd, workDir, 45000);
       lastTestExit = r.code;
       trace.push({ turn, tool: "write_files+tsc", files: written, exitCode: r.code, snippet: scrubPaths(r.output).slice(0, 180) });
+      if (r.code !== 0) {
+        lastFailedAttempt = {
+          turn,
+          diagnostic: scrubPaths(r.output).slice(0, 500),
+          files: (tArgs.files || []).map((f) => ({ path: f.path, content: String(f.content || "").slice(0, 2000) })),
+        };
+      }
       if (r.code === 0) {
+        if (lastFailedAttempt) {
+          counterfactuals.push({
+            kind: "intra_arm_repair",
+            taskId: task.id,
+            category: task.category,
+            arm,
+            turnFail: lastFailedAttempt.turn,
+            turnPass: turn,
+            diagnostic: lastFailedAttempt.diagnostic,
+            brokenFiles: lastFailedAttempt.files,
+            fixedFiles: (tArgs.files || []).map((f) => ({ path: f.path, content: String(f.content || "").slice(0, 2000) })),
+          });
+          lastFailedAttempt = null;
+        }
         trace.push({ turn, tool: "auto_verified_finish", summary: "All tsc + Domain Story tests passed (exit_code=0)." });
         break;
       }
@@ -446,10 +472,10 @@ async function runArm(task, arm, runTag) {
       livePassed = Boolean(liveRes.passed);
       liveChecks = liveRes.checks || [];
     } else {
-      deployError = depOut.slice(-500);
+      deployError = scrubPaths(depOut).slice(-500);
     }
   } catch (e) {
-    deployError = String(e).slice(0, 400);
+    deployError = scrubPaths(String(e)).slice(0, 400);
   } finally {
     const des = spawnSync(
       ALCHEMY_BIN,
@@ -471,6 +497,14 @@ async function runArm(task, arm, runTag) {
 
   const wallMs = Math.round(performance.now() - tStart);
   const passed = localPassed && deployed && livePassed && destroyed;
+  let finalSrc = "";
+  try {
+    const idxPath = path.join(workDir, "src/index.ts");
+    if (fs.existsSync(idxPath)) finalSrc = fs.readFileSync(idxPath, "utf8").slice(0, 2500);
+  } catch {}
+  for (const cf of counterfactuals) {
+    cf.liveVerified = passed;
+  }
 
   return {
     arm,
@@ -492,6 +526,8 @@ async function runArm(task, arm, runTag) {
     costUsd: totalCostUsd,
     llmMs,
     wallMs,
+    counterfactuals,
+    finalSrcPreview: finalSrc,
     trace,
   };
 }
@@ -585,6 +621,27 @@ const allDestroyed = finalTasks.every(
 const sundogUsd = Number(finalTasks.reduce((a, r) => a + (r.sundog?.costUsd || 0), 0).toFixed(6));
 const rawUsd = Number(finalTasks.reduce((a, r) => a + (r.raw?.costUsd || 0), 0).toFixed(6));
 
+const cfPairs = [];
+for (const r of finalTasks) {
+  for (const cf of r.sundog?.counterfactuals || []) {
+    cfPairs.push(cf);
+  }
+  if (r.sundog?.passed && r.raw && !r.raw.passed) {
+    cfPairs.push({
+      kind: "cross_arm_fail_to_pass",
+      taskId: r.id,
+      category: r.category,
+      rawLocalPassed: Boolean(r.raw.localPassed),
+      rawDeployed: Boolean(r.raw.deployed),
+      rawLivePassed: Boolean(r.raw.livePassed),
+      rawFailure: scrubPaths(r.raw.localOutput || r.raw.deployError || JSON.stringify((r.raw.liveChecks || []).filter((c) => !c.ok).slice(0, 2))).slice(0, 500),
+      sundogTurns: r.sundog.turns,
+      sundogChecksPassed: (r.sundog.liveChecks || []).filter((c) => c.ok).length,
+      liveVerified: true,
+    });
+  }
+}
+
 const out = {
   generated_at: new Date().toISOString(),
   run_tag: runTag,
@@ -602,6 +659,7 @@ const out = {
     sundogWins: finalTasks.filter((r) => r.winner === "sundog").length,
     rawWins: finalTasks.filter((r) => r.winner === "raw").length,
     ties: finalTasks.filter((r) => r.winner === "tie").length,
+    counterfactualReceipts: cfPairs.length,
     sundogUsd,
     rawUsd,
   },
@@ -610,6 +668,16 @@ const out = {
 
 if ((!onlyTask && !onlyArm) || mergeMode) {
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");
-  console.log(`\nWrote ${outPath}`);
+  const cfDir = path.join(REPO, "receipts/counterfactual");
+  fs.mkdirSync(cfDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(cfDir, "alchemy_pairs.jsonl"),
+    cfPairs.map((p) => JSON.stringify(p)).join("\n") + (cfPairs.length ? "\n" : ""),
+  );
+  fs.writeFileSync(
+    path.join(REPO, "site/public/bench_alchemy_counterfactuals.json"),
+    JSON.stringify({ generated_at: out.generated_at, total: cfPairs.length, pairs: cfPairs }, null, 2) + "\n",
+  );
+  console.log(`\nWrote ${outPath} (+ ${cfPairs.length} counterfactual receipts)`);
 }
 console.log(JSON.stringify(out.summary, null, 2));

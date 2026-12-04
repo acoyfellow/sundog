@@ -1,3 +1,5 @@
+import { ALCHEMY_TASKS_V097 } from "./tasks_v097.mjs";
+
 export const ALCHEMY_TASKS = [
   {
     id: "task-01-worker-kv",
@@ -665,4 +667,5 @@ export default {
       return { passed: c1 && c2 && c3 && c4 && c5, checks };
     },
   },
+  ...ALCHEMY_TASKS_V097,
 ];

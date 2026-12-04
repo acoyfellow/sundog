@@ -18,7 +18,7 @@ test("Layer 0.5 blocks exfiltration in microseconds at $0 before Layer 1", async
       return { content: "leaked" };
     },
   });
-  assert.equal(KERNEL_VERSION, "0.96.0");
+  assert.equal(KERNEL_VERSION, "0.97.0");
   assert.equal(res.blocked, true);
   assert.equal(modelCalled, false);
   assert.equal(res.costUsd, 0);

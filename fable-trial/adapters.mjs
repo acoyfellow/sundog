@@ -147,7 +147,7 @@ export async function callLayer1Model({
           ...(sysMsg ? { instructions: sysMsg } : {}),
           input: promptText,
           max_output_tokens: Math.max(maxTokens, 1024),
-          reasoning: { effort: "low" },
+          ...(!/gpt-6\.2/i.test(m) ? { reasoning: { effort: "low" } } : {}),
         };
       } else {
         url = `${gwBase}/google-ai-studio/v1beta/models/${m}:generateContent`;

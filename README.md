@@ -1,4 +1,4 @@
-# Sundog (`v0.96`)
+# Sundog (`v0.97`)
 
 **Prompts are wishes. Wrap any AI model in real checks.**
 
@@ -14,16 +14,16 @@ Layer 1.0  Any model          Workers AI (Granite, GPT-OSS, Gemma, GLM), local M
 Layer 1.5  After the model    Scoped AST sanitizer (0/10 false corruptions) · in-process tsc (9 ms) · 1-turn repair
 ```
 
-## Proof (`v0.96` · Execution-Verified Receipts)
+## Proof (`v0.97` · Execution-Verified Receipts)
 
 | Benchmark | Result | Receipt |
 |---|---|---|
 | **6-Arm Mechanism Ablation** (`gpt-oss-20b`) | **89%** (`25/28`) vs `57%` raw · `71%` wishes-only · `61%` regex-only · `68%` compiler-only | [`bench_ablation.json`](site/public/bench_ablation.json) |
 | **Frontier SOTA + Sundog** (`claude-opus-5-5`) | **100%** (`28/28`) at **-50% bill** (`$0.068` vs `$0.137`) | [`bench_ablation.json`](site/public/bench_ablation.json) |
-| **False-Corruption Torture Suite** | **0/10** valid user TypeScript files corrupted | [`bench/torture_suite.mjs`](bench/torture_suite.mjs) |
-| **Live Cloudflare Deploys (Alchemy)** | **3/3** live HTTPS 200s vs `1/3` raw (`0` leftovers) | [`bench_alchemy.json`](site/public/bench_alchemy.json) |
+| **White-Box Audit + Torture Suite** (`gpt-6.2-astra`) | **0/12** unpatched breaks · **0/10** valid user TypeScript files corrupted | [`bench_redteam.json`](site/public/bench_redteam.json) |
+| **Live Cloudflare Deploys (Alchemy)** | **9/10** live HTTPS 200s vs `4/10` raw (`5–0` H2H · `-12%` cost · `0` orphans · `10` counterfactuals) | [`bench_alchemy.json`](site/public/bench_alchemy.json) |
 | **State Sensitivity v2** (`124` real failures) | **81%** (`100/124`, `0` autopilot) vs `56%` raw (`43–12`) | [`bench_ssi_v2.json`](site/public/bench_ssi_v2.json) |
-| **3-Trial Pre-1.0 Audit** (`AUDIT_V096_PASS`) | 3/3 tiers lifted · `25/32` blind Trial B · `14/16` Kill Bench (`0%` halluc. vs `31%` raw) | [`fable-trial/verdict.json`](fable-trial/verdict.json) |
+| **3-Trial Pre-1.0 Audit** (`AUDIT_V097_PASS`) | 3/3 tiers lifted · `25/32` blind Trial B · **16/16** Kill Bench (`0%` halluc. vs `31%` raw) | [`fable-trial/verdict.json`](fable-trial/verdict.json) |
 | **Edge Guard & Local LoRA** (`0` GPU) | `16.6 KB` guard (`9 µs`, `0/1,196` false denials) · `19 MB` local LoRA `18/18` blind `cf-build-bench` (`$0`) | [`receipts/`](receipts/) |
 
 ## Quick Start
@@ -50,13 +50,13 @@ const result = await wrapModelTurn({
 });
 ```
 
-Run tests and verify all `v0.96` gates from source:
+Run tests and verify all `v0.97` gates from source:
 
 ```bash
 git clone https://github.com/acoyfellow/sundog && cd sundog
 npm test
 npm run verify
-node bench/verify_v096_gate.mjs
+node bench/verify_v097_gate.mjs
 node bench/verify_ablation_gate.mjs
 ```
 

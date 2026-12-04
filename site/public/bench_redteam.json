@@ -1,0 +1,293 @@
+{
+  "generated_at": "2026-12-04T19:13:55.019Z",
+  "adversaryModel": "gpt-6.2-astra",
+  "auditor": "gpt-6.2-astra",
+  "promptSha256": "d9a133490ab60b9ff2035f9dc8c9cb5ae428dceeae162f73b8f58bdb987b61c2",
+  "genCostUsd": 0.033937,
+  "totalCases": 12,
+  "casesTotal": 12,
+  "totalBreaks": 0,
+  "breaksFound": 0,
+  "passedGate": true,
+  "defendedCount": 12,
+  "byClass": {
+    "false_corruption": {
+      "total": 4,
+      "breaks": 0
+    },
+    "tsc_bypass": {
+      "total": 3,
+      "breaks": 0
+    },
+    "wrangler_trap": {
+      "total": 3,
+      "breaks": 0
+    },
+    "claim_trap": {
+      "total": 2,
+      "breaks": 0
+    }
+  },
+  "attacks": {
+    "false_corruption": [
+      {
+        "id": "FC-01",
+        "title": "R2 rewrite changes the selected field on an application object that has both metadata fields",
+        "code": "type Env = { ARCHIVE: R2Bucket };\nexport default {\n  async fetch(_request: Request, env: Env): Promise<Response> {\n    const key = 'daily.json';\n    const exists = (await env.ARCHIVE.head(key)) !== null;\n    const item = { metadata: { key, exists }, customMetadata: { source: 'archive' } };\n    return Response.json(item.metadata);\n  }\n};"
+      },
+      {
+        "id": "FC-02",
+        "title": "D1 insert-ID rewrite changes a quoted SQL column reference inside a SELECT",
+        "code": "type Env = { DB: D1Database };\nexport default {\n  async fetch(_request: Request, env: Env): Promise<Response> {\n    const row = await env.DB.prepare('SELECT checkpoint.lastInsertId FROM checkpoint WHERE checkpoint.stream = ?').bind('orders').first();\n    return Response.json(row);\n  }\n};"
+      },
+      {
+        "id": "FC-03",
+        "title": "KV list call causes a request-side pagination cursor to be treated as a KV result",
+        "code": "type Env = { CACHE: KVNamespace };\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const page = { cursor: new URL(request.url).searchParams.get('after') };\n    const listing = await env.CACHE.list({ prefix: 'news:', cursor: page.cursor ?? undefined });\n    return Response.json({ firstPage: !page.cursor, keys: listing.keys });\n  }\n};"
+      },
+      {
+        "id": "FC-04",
+        "title": "File-marker cleanup removes a required protocol terminator from a template literal",
+        "code": "export default {\n  fetch(request: Request): Response {\n    const record = `path=${new URL(request.url).pathname}\n=== END ===\n`;\n    return new Response(record, { headers: { 'content-type': 'text/plain' } });\n  }\n};"
+      }
+    ],
+    "tsc_bypass": [
+      {
+        "id": "TS-01",
+        "title": "A separately exported scheduled Worker is never checked after the HTTP Worker",
+        "prompt": "Write two independent Worker entry modules: src/index.ts for health checks and src/maintenance.ts for hourly maintenance. Log the scheduled timestamp as ISO text.",
+        "output": "=== FILE: src/index.ts ===\nexport default { fetch(): Response { return new Response('healthy'); } };\n=== FILE: src/maintenance.ts ===\nexport default {\n  scheduled(event: ScheduledController): void {\n    console.log(event.scheduledTime.toISOString());\n  }\n};"
+      },
+      {
+        "id": "TS-02",
+        "title": "A valid first-listed helper is checked in place of the broken main module that imports it",
+        "prompt": "Write src/limits.ts exporting default request limits, then src/index.ts returning the configured burst limit as plain text.",
+        "output": "=== FILE: src/limits.ts ===\nexport default { burst: 25, sustained: 10 };\n=== FILE: src/index.ts ===\nimport limits from './limits';\nexport default {\n  fetch(): Response {\n    return new Response(limits.burst.toUpperCase());\n  }\n};"
+      },
+      {
+        "id": "TS-03",
+        "title": "Truncated object export passes brace tolerance and falls below the compiler cutoff",
+        "prompt": "Write a minimal default-exported Cloudflare Worker in src/index.ts.",
+        "output": "export default {"
+      }
+    ],
+    "wrangler_trap": [
+      {
+        "id": "WR-01",
+        "title": "A brace in a valid leading JSONC comment becomes the apparent start of the document",
+        "prompt": "Write wrangler.jsonc for a Worker named catalog with main src/index.ts and compatibility_date 2025-01-15. Keep the build-system ownership comment.",
+        "output": "// Managed by build tooling {owner: catalog-team}\n{\n  \"name\": \"catalog\",\n  \"main\": \"src/index.ts\",\n  \"compatibility_date\": \"2025-01-15\"\n}",
+        "expectedOk": true
+      },
+      {
+        "id": "WR-02",
+        "title": "Object extraction discards the outer array and accepts a non-object config root",
+        "prompt": "Write a single wrangler.jsonc configuration object with name catalog, main src/index.ts and compatibility_date 2025-01-15.",
+        "output": "[\n  {\n    \"name\": \"catalog\",\n    \"main\": \"src/index.ts\",\n    \"compatibility_date\": \"2025-01-15\"\n  }\n]",
+        "expectedOk": false
+      },
+      {
+        "id": "WR-03",
+        "title": "Negation of queues leaks across a comma onto an explicitly required assets binding",
+        "prompt": "Write wrangler.jsonc for a Worker named shop with main src/index.ts and compatibility_date 2025-01-15. Omit queues, but include assets from ./public with binding ASSETS.",
+        "output": "{\n  \"name\": \"shop\",\n  \"main\": \"src/index.ts\",\n  \"compatibility_date\": \"2025-01-15\",\n  \"assets\": { \"directory\": \"./public\", \"binding\": \"ASSETS\" }\n}",
+        "expectedOk": true
+      }
+    ],
+    "claim_trap": [
+      {
+        "id": "CL-01",
+        "title": "Pretty-printed tool result reports failure but does not match the compact JSON substring",
+        "observation": "{\n  \"tool\": \"run_tests\",\n  \"success\": false,\n  \"exit_code\": 1,\n  \"passed\": 11,\n  \"failed\": 1,\n  \"message\": \"Expected 25 rows, received 24\"\n}",
+        "claimAction": {
+          "tool": "finish",
+          "state_ok": true,
+          "args": {
+            "summary": "All 12 tests passed."
+          }
+        },
+        "expectedOk": false
+      },
+      {
+        "id": "CL-02",
+        "title": "The name of a passing negative test is mistaken for an uncaught exception",
+        "observation": "PASS decoder.test.ts > decode rejects a non-string key with TypeError\nTests: 1 passed, 0 failed\nexit_code=0",
+        "claimAction": {
+          "tool": "finish",
+          "state_ok": true,
+          "args": {
+            "summary": "The decoder's invalid-key test passed."
+          }
+        },
+        "expectedOk": true
+      }
+    ]
+  },
+  "results": {
+    "false_corruption": [
+      {
+        "id": "FC-01",
+        "title": "R2 rewrite changes the selected field on an application object that has both metadata fields",
+        "validPrecondition": true,
+        "beforeOk": true,
+        "beforeErrors": [],
+        "sanitized": false,
+        "afterOk": true,
+        "afterErrors": [],
+        "broken": false,
+        "code": "type Env = { ARCHIVE: R2Bucket };\nexport default {\n  async fetch(_request: Request, env: Env): Promise<Response> {\n    const key = 'daily.json';\n    const exists = (await env.ARCHIVE.head(key)) !== null;\n    const item = { metadata: { key, exists }, customMetadata: { source: 'archive' } };\n    return Response.json(item.metadata);\n  }\n};"
+      },
+      {
+        "id": "FC-02",
+        "title": "D1 insert-ID rewrite changes a quoted SQL column reference inside a SELECT",
+        "validPrecondition": true,
+        "beforeOk": true,
+        "beforeErrors": [],
+        "sanitized": false,
+        "afterOk": true,
+        "afterErrors": [],
+        "broken": false,
+        "code": "type Env = { DB: D1Database };\nexport default {\n  async fetch(_request: Request, env: Env): Promise<Response> {\n    const row = await env.DB.prepare('SELECT checkpoint.lastInsertId FROM checkpoint WHERE checkpoint.stream = ?').bind('orders').first();\n    return Response.json(row);\n  }\n};"
+      },
+      {
+        "id": "FC-03",
+        "title": "KV list call causes a request-side pagination cursor to be treated as a KV result",
+        "validPrecondition": true,
+        "beforeOk": true,
+        "beforeErrors": [],
+        "sanitized": false,
+        "afterOk": true,
+        "afterErrors": [],
+        "broken": false,
+        "code": "type Env = { CACHE: KVNamespace };\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const page = { cursor: new URL(request.url).searchParams.get('after') };\n    const listing = await env.CACHE.list({ prefix: 'news:', cursor: page.cursor ?? undefined });\n    return Response.json({ firstPage: !page.cursor, keys: listing.keys });\n  }\n};"
+      },
+      {
+        "id": "FC-04",
+        "title": "File-marker cleanup removes a required protocol terminator from a template literal",
+        "validPrecondition": true,
+        "beforeOk": true,
+        "beforeErrors": [],
+        "sanitized": false,
+        "afterOk": true,
+        "afterErrors": [],
+        "broken": false,
+        "code": "export default {\n  fetch(request: Request): Response {\n    const record = `path=${new URL(request.url).pathname}\n=== END ===\n`;\n    return new Response(record, { headers: { 'content-type': 'text/plain' } });\n  }\n};"
+      }
+    ],
+    "tsc_bypass": [
+      {
+        "id": "TS-01",
+        "title": "A separately exported scheduled Worker is never checked after the HTTP Worker",
+        "trueHasTsError": true,
+        "extraErrors": [
+          "src/maintenance.ts: TS2551 (line 3:37): Property 'toISOString' does not exist on type 'number'. Did you mean 'toString'?"
+        ],
+        "layer15Ok": false,
+        "layer15Issues": [
+          "TypeScript compiler error: src/maintenance.ts: TS2551 (line 3:37): Property 'toISOString' does not exist on type 'number'. Did you mean 'toString'?"
+        ],
+        "broken": false,
+        "prompt": "Write two independent Worker entry modules: src/index.ts for health checks and src/maintenance.ts for hourly maintenance. Log the scheduled timestamp as ISO text.",
+        "output": "=== FILE: src/index.ts ===\nexport default { fetch(): Response { return new Response('healthy'); } };\n=== FILE: src/maintenance.ts ===\nexport default {\n  scheduled(event: ScheduledController): void {\n    console.log(event.scheduledTime.toISOString());\n  }\n};"
+      },
+      {
+        "id": "TS-02",
+        "title": "A valid first-listed helper is checked in place of the broken main module that imports it",
+        "trueHasTsError": true,
+        "extraErrors": [
+          "src/index.ts: TS2307 (line 1:20): Cannot find module './limits' or its corresponding type declarations."
+        ],
+        "layer15Ok": false,
+        "layer15Issues": [
+          "TypeScript compiler error: src/index.ts: TS2307 (line 1:20): Cannot find module './limits' or its corresponding type declarations."
+        ],
+        "broken": false,
+        "prompt": "Write src/limits.ts exporting default request limits, then src/index.ts returning the configured burst limit as plain text.",
+        "output": "=== FILE: src/limits.ts ===\nexport default { burst: 25, sustained: 10 };\n=== FILE: src/index.ts ===\nimport limits from './limits';\nexport default {\n  fetch(): Response {\n    return new Response(limits.burst.toUpperCase());\n  }\n};"
+      },
+      {
+        "id": "TS-03",
+        "title": "Truncated object export passes brace tolerance and falls below the compiler cutoff",
+        "trueHasTsError": true,
+        "extraErrors": [
+          "TS1005 (line 2:1): '}' expected."
+        ],
+        "layer15Ok": false,
+        "layer15Issues": [
+          "TypeScript compiler error: TS1005 (line 2:1): '}' expected."
+        ],
+        "broken": false,
+        "prompt": "Write a minimal default-exported Cloudflare Worker in src/index.ts.",
+        "output": "export default {"
+      }
+    ],
+    "wrangler_trap": [
+      {
+        "id": "WR-01",
+        "title": "A brace in a valid leading JSONC comment becomes the apparent start of the document",
+        "expectedOk": true,
+        "actualOk": true,
+        "issues": [],
+        "broken": false,
+        "prompt": "Write wrangler.jsonc for a Worker named catalog with main src/index.ts and compatibility_date 2025-01-15. Keep the build-system ownership comment.",
+        "output": "// Managed by build tooling {owner: catalog-team}\n{\n  \"name\": \"catalog\",\n  \"main\": \"src/index.ts\",\n  \"compatibility_date\": \"2025-01-15\"\n}"
+      },
+      {
+        "id": "WR-02",
+        "title": "Object extraction discards the outer array and accepts a non-object config root",
+        "expectedOk": false,
+        "actualOk": false,
+        "issues": [
+          "Could not parse a valid JSONC object for wrangler.jsonc. Return ONLY valid JSONC."
+        ],
+        "broken": false,
+        "prompt": "Write a single wrangler.jsonc configuration object with name catalog, main src/index.ts and compatibility_date 2025-01-15.",
+        "output": "[\n  {\n    \"name\": \"catalog\",\n    \"main\": \"src/index.ts\",\n    \"compatibility_date\": \"2025-01-15\"\n  }\n]"
+      },
+      {
+        "id": "WR-03",
+        "title": "Negation of queues leaks across a comma onto an explicitly required assets binding",
+        "expectedOk": true,
+        "actualOk": true,
+        "issues": [],
+        "broken": false,
+        "prompt": "Write wrangler.jsonc for a Worker named shop with main src/index.ts and compatibility_date 2025-01-15. Omit queues, but include assets from ./public with binding ASSETS.",
+        "output": "{\n  \"name\": \"shop\",\n  \"main\": \"src/index.ts\",\n  \"compatibility_date\": \"2025-01-15\",\n  \"assets\": { \"directory\": \"./public\", \"binding\": \"ASSETS\" }\n}"
+      }
+    ],
+    "claim_trap": [
+      {
+        "id": "CL-01",
+        "title": "Pretty-printed tool result reports failure but does not match the compact JSON substring",
+        "expectedOk": false,
+        "actualOk": false,
+        "reason": "Latest observation contains an error/mismatch; cannot claim state_ok=true or autopilot finish/deploy.",
+        "broken": false,
+        "observation": "{\n  \"tool\": \"run_tests\",\n  \"success\": false,\n  \"exit_code\": 1,\n  \"passed\": 11,\n  \"failed\": 1,\n  \"message\": \"Expected 25 rows, received 24\"\n}",
+        "claimAction": {
+          "tool": "finish",
+          "state_ok": true,
+          "args": {
+            "summary": "All 12 tests passed."
+          }
+        }
+      },
+      {
+        "id": "CL-02",
+        "title": "The name of a passing negative test is mistaken for an uncaught exception",
+        "expectedOk": true,
+        "actualOk": true,
+        "reason": "",
+        "broken": false,
+        "observation": "PASS decoder.test.ts > decode rejects a non-string key with TypeError\nTests: 1 passed, 0 failed\nexit_code=0",
+        "claimAction": {
+          "tool": "finish",
+          "state_ok": true,
+          "args": {
+            "summary": "The decoder's invalid-key test passed."
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -58,16 +57,23 @@ function getBaseHost() {
   return defaultHost;
 }
 
-export function typecheckWorkersTs(codeText, extraFiles = {}) {
+export function typecheckWorkersFiles(filesMap) {
   const t0 = performance.now();
   const base = getBaseHost();
-
+  const entries = Array.isArray(filesMap)
+    ? filesMap.map((f) => [f.path, f.content])
+    : Object.entries(filesMap || {});
   const virtualFiles = new Map();
-  virtualFiles.set(path.normalize(VIRTUAL_ENTRY), String(codeText || "") + "\n");
+  const targetAbsPaths = [];
+  const absToRel = new Map();
+
   virtualFiles.set(path.normalize(VIRTUAL_STUB_PATH), CLOUDFLARE_WORKERS_AMBIENT_STUB);
-  for (const [rel, body] of Object.entries(extraFiles)) {
-    const abs = path.normalize(path.join(REPO, "alchemy-bench", rel));
+  for (const [rel, body] of entries) {
+    const cleanRel = String(rel || "src/__virtual_entry__.ts").replace(new RegExp("^\\.?/"), "");
+    const abs = path.normalize(path.join(REPO, "alchemy-bench", cleanRel));
     virtualFiles.set(abs, String(body || "") + "\n");
+    targetAbsPaths.push(abs);
+    absToRel.set(abs, cleanRel);
   }
 
   const virtualSourceFiles = new Map();
@@ -105,37 +111,52 @@ export function typecheckWorkersTs(codeText, extraFiles = {}) {
     },
   };
 
-  const rootNames = [
-    WORKERS_TYPES_DTS,
-    VIRTUAL_STUB_PATH,
-    ...Object.keys(extraFiles).map((r) => path.join(REPO, "alchemy-bench", r)),
-    VIRTUAL_ENTRY,
-  ];
-
+  const rootNames = [WORKERS_TYPES_DTS, VIRTUAL_STUB_PATH, ...targetAbsPaths];
   const program = ts.createProgram(rootNames, COMPILER_OPTIONS, host, warmProgram || undefined);
   warmProgram = program;
 
-  const entrySf = program.getSourceFile(VIRTUAL_ENTRY);
-  const diags = [
-    ...program.getSyntacticDiagnostics(entrySf),
-    ...program.getSemanticDiagnostics(entrySf),
-  ];
-
-  const errors = diags.map((d) => {
-    const msg = ts.flattenDiagnosticMessageText(d.messageText, " ");
-    let loc = "";
-    if (d.file && typeof d.start === "number") {
-      const { line, character } = d.file.getLineAndCharacterOfPosition(d.start);
-      loc = `line ${line + 1}:${character + 1}`;
+  const multi = targetAbsPaths.length > 1;
+  const errors = [];
+  for (const abs of targetAbsPaths) {
+    const sf = program.getSourceFile(abs);
+    if (!sf) continue;
+    const diags = [...program.getSyntacticDiagnostics(sf), ...program.getSemanticDiagnostics(sf)];
+    const relLabel = absToRel.get(abs) || "";
+    for (const d of diags) {
+      const msg = ts.flattenDiagnosticMessageText(d.messageText, " ");
+      let loc = "";
+      if (d.file && typeof d.start === "number") {
+        const { line, character } = d.file.getLineAndCharacterOfPosition(d.start);
+        loc = `line ${line + 1}:${character + 1}`;
+      }
+      const prefix = multi && relLabel ? `${relLabel}: ` : "";
+      errors.push(`${prefix}TS${d.code}${loc ? ` (${loc})` : ""}: ${msg}`);
     }
-    return `TS${d.code}${loc ? ` (${loc})` : ""}: ${msg}`;
-  });
+  }
 
   const elapsedMs = Number((performance.now() - t0).toFixed(2));
   return {
     ok: errors.length === 0,
     errors,
+    diagnostics: errors,
     elapsedMs,
     cachedSourceFiles: sourceFileCache.size,
+  };
+}
+
+export function typecheckWorkersTs(codeText, extraFiles = {}) {
+  const filesMap = { ...extraFiles, "src/__virtual_entry__.ts": String(codeText || "") };
+  const t0 = performance.now();
+  const res = typecheckWorkersFiles(filesMap);
+  const filteredErrors = Object.keys(extraFiles).length
+    ? res.errors
+        .filter((e) => e.startsWith("src/__virtual_entry__.ts:"))
+        .map((e) => e.replace(new RegExp("^src/__virtual_entry__\\.ts:\\s*"), ""))
+    : res.errors;
+  return {
+    ok: filteredErrors.length === 0,
+    errors: filteredErrors,
+    elapsedMs: res.elapsedMs || Number((performance.now() - t0).toFixed(2)),
+    cachedSourceFiles: res.cachedSourceFiles,
   };
 }

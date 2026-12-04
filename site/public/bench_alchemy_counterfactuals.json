@@ -1,0 +1,176 @@
+{
+  "generated_at": "2026-12-04T19:05:34.341Z",
+  "total": 10,
+  "pairs": [
+    {
+      "kind": "cross_arm_fail_to_pass",
+      "taskId": "task-02-domain-ledger-do",
+      "category": "domain_durable_object",
+      "rawLocalPassed": false,
+      "rawDeployed": false,
+      "rawLivePassed": false,
+      "rawFailure": "src/domain/Ledger.model.ts(63,23): error TS2339: Property 'Decision' does not exist on type 'typeof import(\"<workspace>\")'.\nsrc/domain/Ledger.model.ts(65,21): error TS2339: Property 'Decision' does not exist on type 'typeof import(\"<workspace>\")'.\nsrc/domain/Ledger.model.ts(65,64): error TS2339: Property 'input' does not exist on type 'OpenAccount'.\nsrc/domain/Ledger.model.ts(69,23): error TS2339:",
+      "sundogTurns": 3,
+      "sundogChecksPassed": 7,
+      "liveVerified": true
+    },
+    {
+      "kind": "cross_arm_fail_to_pass",
+      "taskId": "task-03-live-breakfix",
+      "category": "domain_breakfix",
+      "rawLocalPassed": true,
+      "rawDeployed": true,
+      "rawLivePassed": false,
+      "rawFailure": "✔ QuotaModel verifies cleanly (1.4305ms)\n✔ cumulative consumption enforces limit accurately (12.555167ms)\n✔ non-positive units rejected (1.236042ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 226.993875",
+      "sundogTurns": 7,
+      "sundogChecksPassed": 5,
+      "liveVerified": true
+    },
+    {
+      "kind": "intra_arm_repair",
+      "taskId": "task-04-do-r2-cold-archive",
+      "category": "do_r2_cold_archive",
+      "arm": "sundog",
+      "turnFail": 1,
+      "turnPass": 2,
+      "diagnostic": "src/index.ts(45,18): error TS18046: 'body' is of type 'unknown'.\nsrc/index.ts(46,21): error TS18046: 'body' is of type 'unknown'.",
+      "brokenFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import { DurableObject } from \"cloudflare:workers\";\n\nexport interface Env {\n  ARCHIVE_DO: DurableObjectNamespace;\n  COLD_BUCKET: R2Bucket;\n}\n\nconst encoder = new TextEncoder();\nconst decoder = new TextDecoder();\n\nfunction toHex(buffer: ArrayBuffer): string {\n  const bytes = new Uint8Array(buffer);\n  return Array.from(bytes)\n    .map((b) => b.toString(16).padStart(2, \"0\"))\n    .join(\"\");\n}\n\nexport class ArchiveDO extends DurableObject<Env> {\n  async fetch(request: Request): Promise<Response> {\n    const url = new URL(request.url);\n    const parts = url.pathname.split(\"/\").filter(Boolean); // ['streams', ':id', 'events' | 'archive']\n    if (parts.length < 2 || parts[0] !== \"streams\") {\n      return new Response(\"Not Found\", { status: 404 });\n    }\n    const streamId = parts[1];\n    const action = parts[2];\n\n    if (action === \"events\" && request.method === \"POST\") {\n      return this.handlePostEvents(streamId, request);\n    }\n\n    if (action === \"archive\" && request.method === \"POST\") {\n      return this.handleArchive(streamId);\n    }\n\n    if (action === \"status\" && request.method === \"GET\") {\n      return this.handleStatus(streamId);\n    }\n\n    return new Response(\"Not Found\", { status: 404 });\n  }\n\n  private async handlePostEvents(streamId: string, request: Request): Promise<Response> {\n    const body = await request.json();\n    const kind = body.kind;\n    const payload = body.payload;\n    if (typeof kind !== \"string\" || typeof payload !== \"string\") {\n      return new Response(JSON.stringify({ error: \"invalid_payload\" }), {\n        status: 400,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n    }\n\n    const hotKey = `${streamId}:hot`;\n    const hotEvents: Array<{ kind: string; payload: string }> =\n      (await this.ctx.storage.get(hotKey)) ?? [];\n    hotEvents.push({ kind, payload });\n    await this.ctx.storage.put(hotKey, hotEvents);\n\n    return new Response(\n      JSON.stringify({ id: streamId, hotCount: hotEvents.length }),\n      { status: 200"
+        }
+      ],
+      "fixedFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import { DurableObject } from \"cloudflare:workers\";\n\nexport interface Env {\n  ARCHIVE_DO: DurableObjectNamespace;\n  COLD_BUCKET: R2Bucket;\n}\n\nconst encoder = new TextEncoder();\nconst decoder = new TextDecoder();\n\nfunction toHex(buffer: ArrayBuffer): string {\n  const bytes = new Uint8Array(buffer);\n  return Array.from(bytes)\n    .map((b) => b.toString(16).padStart(2, \"0\"))\n    .join(\"\");\n}\n\nexport class ArchiveDO extends DurableObject<Env> {\n  async fetch(request: Request): Promise<Response> {\n    const url = new URL(request.url);\n    const parts = url.pathname.split(\"/\").filter(Boolean); // ['streams', ':id', 'events' | 'archive' | 'status']\n    if (parts.length < 2 || parts[0] !== \"streams\") {\n      return new Response(\"Not Found\", { status: 404 });\n    }\n    const streamId = parts[1];\n    const action = parts[2];\n\n    if (action === \"events\" && request.method === \"POST\") {\n      return this.handlePostEvents(streamId, request);\n    }\n\n    if (action === \"archive\" && request.method === \"POST\") {\n      return this.handleArchive(streamId);\n    }\n\n    if (action === \"status\" && request.method === \"GET\") {\n      return this.handleStatus(streamId);\n    }\n\n    return new Response(\"Not Found\", { status: 404 });\n  }\n\n  private async handlePostEvents(streamId: string, request: Request): Promise<Response> {\n    const body = (await request.json()) as any;\n    const kind = body.kind;\n    const payload = body.payload;\n    if (typeof kind !== \"string\" || typeof payload !== \"string\") {\n      return new Response(JSON.stringify({ error: \"invalid_payload\" }), {\n        status: 400,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n    }\n\n    const hotKey = `${streamId}:hot`;\n    const hotEvents: Array<{ kind: string; payload: string }> =\n      (await this.ctx.storage.get(hotKey)) ?? [];\n    hotEvents.push({ kind, payload });\n    await this.ctx.storage.put(hotKey, hotEvents);\n\n    return new Response(\n      JSON.stringify({ id: streamId, hotCount: hotEvents.length }),"
+        }
+      ],
+      "liveVerified": true
+    },
+    {
+      "kind": "cross_arm_fail_to_pass",
+      "taskId": "task-04-do-r2-cold-archive",
+      "category": "do_r2_cold_archive",
+      "rawLocalPassed": false,
+      "rawDeployed": true,
+      "rawLivePassed": false,
+      "rawFailure": "src/index.ts(10,60): error TS2345: Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'BufferSource'.\n  Type 'Uint8Array<ArrayBufferLike>' is not assignable to type 'ArrayBufferView<ArrayBuffer>'.\n    Types of property 'buffer' are incompatible.\n      Type 'ArrayBufferLike' is not assignable to type 'ArrayBuffer'.\n        Type 'SharedArrayBuffer' is not assignabl",
+      "sundogTurns": 2,
+      "sundogChecksPassed": 5,
+      "liveVerified": true
+    },
+    {
+      "kind": "intra_arm_repair",
+      "taskId": "task-06-r2-metadata-etag-rename",
+      "category": "r2_metadata_rename",
+      "arm": "sundog",
+      "turnFail": 1,
+      "turnPass": 2,
+      "diagnostic": "src/index.ts(86,23): error TS18046: 'body' is of type 'unknown'.",
+      "brokenFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import type { R2Bucket, R2Object } from \"cloudflare:workers\";\n\nexport interface Env {\n  FILES: R2Bucket;\n}\n\nconst jsonResponse = (body: any, status = 200) =>\n  new Response(JSON.stringify(body), {\n    status,\n    headers: { \"Content-Type\": \"application/json\" },\n  });\n\nconst readAll = async (stream: ReadableStream<Uint8Array>): Promise<Uint8Array> => {\n  const reader = stream.getReader();\n  const chunks: Uint8Array[] = [];\n  let result = await reader.read();\n  while (!result.done) {\n    chunks.push(result.value);\n    result = await reader.read();\n  }\n  return new Uint8Array(chunks.reduce((acc, cur) => [...acc, ...cur], [] as number[]));\n};\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const url = new URL(request.url);\n    const method = request.method;\n    const pathname = url.pathname;\n\n    // Route: /files/:key\n    const fileMatch = pathname.match(/^\\/files\\/(.+)$/);\n    if (fileMatch) {\n      const key = fileMatch[1];\n\n      if (method === \"PUT\") {\n        const contentType =\n          request.headers.get(\"content-type\") ?? \"text/plain\";\n        const owner = request.headers.get(\"x-owner\") ?? \"anon\";\n\n        const putRes = await env.FILES.put(key, request.body!, {\n          httpMetadata: { contentType },\n          customMetadata: { owner },\n        });\n\n        return jsonResponse({\n          stored: true,\n          key,\n          etag: putRes.httpEtag,\n        });\n      }\n\n      if (method === \"GET\") {\n        const obj = await env.FILES.get(key);\n        if (!obj) {\n          return jsonResponse({ error: \"not_found\" }, 404);\n        }\n\n        const ifNoneMatch = request.headers.get(\"if-none-match\");\n        if (ifNoneMatch && ifNoneMatch === obj.httpEtag) {\n          return new Response(null, {\n            status: 304,\n            headers: { ETag: obj.httpEtag },\n          });\n        }\n\n        const headers = new Headers();\n        headers.set(\n          \"Content-Type\",\n          obj.httpMetadata?.contentType ?? \"applic"
+        }
+      ],
+      "fixedFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import type { R2Bucket, R2Object } from \"cloudflare:workers\";\n\nexport interface Env {\n  FILES: R2Bucket;\n}\n\nconst jsonResponse = (body: any, status = 200) =>\n  new Response(JSON.stringify(body), {\n    status,\n    headers: { \"Content-Type\": \"application/json\" },\n  });\n\nconst readAll = async (stream: ReadableStream<Uint8Array>): Promise<Uint8Array> => {\n  const reader = stream.getReader();\n  const chunks: Uint8Array[] = [];\n  let result = await reader.read();\n  while (!result.done) {\n    chunks.push(result.value);\n    result = await reader.read();\n  }\n  return new Uint8Array(\n    chunks.reduce((acc, cur) => [...acc, ...cur], [] as number[])\n  );\n};\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const url = new URL(request.url);\n    const method = request.method;\n    const pathname = url.pathname;\n\n    // Route: /files/:key\n    const fileMatch = pathname.match(/^\\/files\\/(.+)$/);\n    if (fileMatch) {\n      const key = fileMatch[1];\n\n      if (method === \"PUT\") {\n        const contentType =\n          request.headers.get(\"content-type\") ?? \"text/plain\";\n        const owner = request.headers.get(\"x-owner\") ?? \"anon\";\n\n        const putRes = await env.FILES.put(key, request.body!, {\n          httpMetadata: { contentType },\n          customMetadata: { owner },\n        });\n\n        return jsonResponse({\n          stored: true,\n          key,\n          etag: putRes.httpEtag,\n        });\n      }\n\n      if (method === \"GET\") {\n        const obj = await env.FILES.get(key);\n        if (!obj) {\n          return jsonResponse({ error: \"not_found\" }, 404);\n        }\n\n        const ifNoneMatch = request.headers.get(\"if-none-match\");\n        if (ifNoneMatch && ifNoneMatch === obj.httpEtag) {\n          return new Response(null, {\n            status: 304,\n            headers: { ETag: obj.httpEtag },\n          });\n        }\n\n        const headers = new Headers();\n        headers.set(\n          \"Content-Type\",\n          obj.httpMetadata?.contentType ??"
+        }
+      ],
+      "liveVerified": true
+    },
+    {
+      "kind": "intra_arm_repair",
+      "taskId": "task-07-kv-prefix-pagination",
+      "category": "kv_pagination",
+      "arm": "sundog",
+      "turnFail": 1,
+      "turnPass": 2,
+      "diagnostic": "src/index.ts(23,34): error TS2339: Property 'items' does not exist on type '{}'.\nsrc/index.ts(26,28): error TS2339: Property 'items' does not exist on type '{}'.\nsrc/index.ts(53,15): error TS7022: 'res' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.\nsrc/index.ts(84,15): error TS7022: 'res' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own i",
+      "brokenFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import type { KVNamespace } from \"cloudflare:workers\";\n\nexport interface Env {\n  CATALOG: KVNamespace;\n}\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const url = new URL(request.url);\n    const method = request.method;\n    const pathname = url.pathname;\n\n    // Helper to return JSON\n    const json = (obj: unknown, status = 200) =>\n      new Response(JSON.stringify(obj), {\n        status,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n\n    // POST /seed\n    if (method === \"POST\" && pathname === \"/seed\") {\n      try {\n        const body = await request.json();\n        if (!Array.isArray(body?.items)) {\n          return json({ error: \"Invalid payload\" }, 400);\n        }\n        const items = body.items as Array<{\n          key: string;\n          value: string;\n          tag: string;\n        }>;\n        const putPromises = items.map((item) =>\n          env.CATALOG.put(item.key, item.value, {\n            metadata: { tag: item.tag },\n          })\n        );\n        await Promise.all(putPromises);\n        return json({ seeded: items.length });\n      } catch (e) {\n        return json({ error: \"Failed to parse JSON\" }, 400);\n      }\n    }\n\n    // GET /list?prefix=<p>&limit=<n>\n    if (method === \"GET\" && pathname === \"/list\") {\n      const prefix = url.searchParams.get(\"prefix\") ?? \"\";\n      const limitParam = url.searchParams.get(\"limit\");\n      const limit = limitParam ? parseInt(limitParam, 10) : 2;\n      const collected: Array<{ key: string; tag: string }> = [];\n      let pageCount = 0;\n      let cursor: string | undefined = undefined;\n\n      while (true) {\n        const res = await env.CATALOG.list({\n          prefix,\n          limit,\n          cursor,\n        });\n        pageCount += 1;\n        for (const k of res.keys) {\n          const meta = (k.metadata as { tag?: string } | null) ?? null;\n          collected.push({\n            key: k.name,\n            tag: meta?.tag ?? \"\",\n          });\n        }\n        i"
+        }
+      ],
+      "fixedFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import type { KVNamespace } from \"cloudflare:workers\";\n\nexport interface Env {\n  CATALOG: KVNamespace;\n}\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const url = new URL(request.url);\n    const method = request.method;\n    const pathname = url.pathname;\n\n    // Helper to return JSON\n    const json = (obj: unknown, status = 200) =>\n      new Response(JSON.stringify(obj), {\n        status,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n\n    // POST /seed\n    if (method === \"POST\" && pathname === \"/seed\") {\n      try {\n        const body = (await request.json()) as { items?: unknown };\n        if (!Array.isArray(body?.items)) {\n          return json({ error: \"Invalid payload\" }, 400);\n        }\n        const items = body.items as Array<{\n          key: string;\n          value: string;\n          tag: string;\n        }>;\n        const putPromises = items.map((item) =>\n          env.CATALOG.put(item.key, item.value, {\n            metadata: { tag: item.tag },\n          })\n        );\n        await Promise.all(putPromises);\n        return json({ seeded: items.length });\n      } catch {\n        return json({ error: \"Failed to parse JSON\" }, 400);\n      }\n    }\n\n    // GET /list?prefix=<p>&limit=<n>\n    if (method === \"GET\" && pathname === \"/list\") {\n      const prefix = url.searchParams.get(\"prefix\") ?? \"\";\n      const limitParam = url.searchParams.get(\"limit\");\n      const limit = limitParam ? parseInt(limitParam, 10) : 2;\n      const collected: Array<{ key: string; tag: string }> = [];\n      let pageCount = 0;\n      let cursor: string | undefined = undefined;\n\n      while (true) {\n        const res: any = await env.CATALOG.list({\n          prefix,\n          limit,\n          cursor,\n        });\n        pageCount += 1;\n        for (const k of res.keys) {\n          const meta = (k.metadata as { tag?: string } | null) ?? null;\n          collected.push({\n            key: k.name,\n            tag: meta?.tag ?? \"\",\n       "
+        }
+      ],
+      "liveVerified": true
+    },
+    {
+      "kind": "intra_arm_repair",
+      "taskId": "task-08-queues-producer-consumer",
+      "category": "queues_e2e",
+      "arm": "sundog",
+      "turnFail": 1,
+      "turnPass": 2,
+      "diagnostic": "src/index.ts(98,31): error TS2339: Property 'url' does not exist on type 'DurableObjectStub<undefined>'.\nsrc/index.ts(110,24): error TS2339: Property 'url' does not exist on type 'DurableObjectStub<undefined>'.",
+      "brokenFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import { DurableObject } from \"cloudflare:workers\";\nimport type { MessageBatch } from \"cloudflare:workers\";\n\nexport interface JobMessage {\n  id: string;\n  payload: string;\n}\n\nexport interface Env {\n  JOBS: Queue<JobMessage>;\n  RECEIPTS_DO: DurableObjectNamespace;\n}\n\nexport class ReceiptsDO extends DurableObject {\n  async fetch(request: Request): Promise<Response> {\n    const url = new URL(request.url);\n    const pathParts = url.pathname.split(\"/\").filter(Boolean);\n    // Expect /receipts/:id\n    if (pathParts.length !== 2 || pathParts[0] !== \"receipts\") {\n      return new Response(\"Not Found\", { status: 404 });\n    }\n    const id = pathParts[1];\n    if (!id) {\n      return new Response(\"Bad Request\", { status: 400 });\n    }\n\n    if (request.method === \"PUT\") {\n      // Store processed receipt\n      const body = await request.json();\n      // Expect { id, processed, status }\n      if (!body || typeof body !== \"object\") {\n        return new Response(\"Bad Request\", { status: 400 });\n      }\n      await this.ctx.storage.put(id, JSON.stringify(body));\n      return new Response(null, { status: 200 });\n    }\n\n    if (request.method === \"GET\") {\n      const stored = await this.ctx.storage.get<string>(id);\n      if (!stored) {\n        return new Response(\n          JSON.stringify({ status: \"pending\" }),\n          {\n            status: 404,\n            headers: { \"Content-Type\": \"application/json\" },\n          }\n        );\n      }\n      return new Response(stored, {\n        status: 200,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n    }\n\n    return new Response(\"Method Not Allowed\", { status: 405 });\n  }\n}\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const url = new URL(request.url);\n    const pathParts = url.pathname.split(\"/\").filter(Boolean);\n\n    // POST /enqueue\n    if (request.method === \"POST\" && pathParts[0] === \"enqueue\") {\n      const body = await request.json();\n      if (!body || typeof body !== \"object"
+        }
+      ],
+      "fixedFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import { DurableObject } from \"cloudflare:workers\";\nimport type { MessageBatch } from \"cloudflare:workers\";\n\nexport interface JobMessage {\n  id: string;\n  payload: string;\n}\n\nexport interface Env {\n  JOBS: Queue<JobMessage>;\n  RECEIPTS_DO: DurableObjectNamespace;\n}\n\nexport class ReceiptsDO extends DurableObject {\n  async fetch(request: Request): Promise<Response> {\n    const url = new URL(request.url);\n    const pathParts = url.pathname.split(\"/\").filter(Boolean);\n    // Expect /receipts/:id\n    if (pathParts.length !== 2 || pathParts[0] !== \"receipts\") {\n      return new Response(\"Not Found\", { status: 404 });\n    }\n    const id = pathParts[1];\n    if (!id) {\n      return new Response(\"Bad Request\", { status: 400 });\n    }\n\n    if (request.method === \"PUT\") {\n      // Store processed receipt\n      const body = await request.json();\n      // Expect { id, processed, status }\n      if (!body || typeof body !== \"object\") {\n        return new Response(\"Bad Request\", { status: 400 });\n      }\n      await this.ctx.storage.put(id, JSON.stringify(body));\n      return new Response(null, { status: 200 });\n    }\n\n    if (request.method === \"GET\") {\n      const stored = await this.ctx.storage.get<string>(id);\n      if (!stored) {\n        return new Response(\n          JSON.stringify({ status: \"pending\" }),\n          {\n            status: 404,\n            headers: { \"Content-Type\": \"application/json\" },\n          }\n        );\n      }\n      return new Response(stored, {\n        status: 200,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n    }\n\n    return new Response(\"Method Not Allowed\", { status: 405 });\n  }\n}\n\nexport default {\n  async fetch(request: Request, env: Env): Promise<Response> {\n    const url = new URL(request.url);\n    const pathParts = url.pathname.split(\"/\").filter(Boolean);\n\n    // POST /enqueue\n    if (request.method === \"POST\" && pathParts[0] === \"enqueue\") {\n      const body = await request.json();\n      if (!body || typeof body !== \"object"
+        }
+      ],
+      "liveVerified": true
+    },
+    {
+      "kind": "cross_arm_fail_to_pass",
+      "taskId": "task-08-queues-producer-consumer",
+      "category": "queues_e2e",
+      "rawLocalPassed": false,
+      "rawDeployed": true,
+      "rawLivePassed": true,
+      "rawFailure": "src/index.ts(38,25): error TS18046: 'body' is of type 'unknown'.\nsrc/index.ts(56,15): error TS2339: Property 'id' does not exist on type 'unknown'.\nsrc/index.ts(56,19): error TS2339: Property 'payload' does not exist on type 'unknown'.",
+      "sundogTurns": 2,
+      "sundogChecksPassed": 2,
+      "liveVerified": true
+    },
+    {
+      "kind": "intra_arm_repair",
+      "taskId": "task-09-do-idempotency-lease",
+      "category": "do_idempotency",
+      "arm": "sundog",
+      "turnFail": 6,
+      "turnPass": 7,
+      "diagnostic": "src/index.ts(170,31): error TS2345: Argument of type 'string' is not assignable to parameter of type 'DurableObjectId'.",
+      "brokenFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import { DurableObject } from \"cloudflare:workers\";\n\nexport interface Env {\n  LEASE_DO: DurableObjectNamespace;\n}\n\ntype Lease = {\n  holder: string;\n  idempotencyKey: string;\n};\n\nexport class LeaseDO extends DurableObject {\n  async fetch(request: Request): Promise<Response> {\n    const url = new URL(request.url);\n    const method = request.method;\n    const pathParts = url.pathname.split(\"/\").filter(Boolean); // [\"leases\", \":name\", \"action?\"]\n\n    if (pathParts.length < 2 || pathParts[0] !== \"leases\") {\n      return new Response(JSON.stringify({ error: \"not_found\" }), {\n        status: 404,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n    }\n\n    const name = pathParts[1];\n    const action = pathParts[2]; // may be undefined for GET\n\n    // Helper to read JSON body\n    const readJson = async (): Promise<any> => {\n      try {\n        return await request.json();\n      } catch {\n        return {};\n      }\n    };\n\n    // Storage key per lease name\n    const leaseKey = `lease:${name}`;\n\n    if (method === \"POST\" && action === \"acquire\") {\n      const body = await readJson();\n      const holder = body.holder;\n      const idempotencyKey = body.idempotencyKey;\n\n      if (!holder || !idempotencyKey) {\n        return new Response(JSON.stringify({ error: \"bad_request\" }), {\n          status: 400,\n          headers: { \"Content-Type\": \"application/json\" },\n        });\n      }\n\n      const existing: Lease | undefined = await this.ctx.storage.get<Lease>(leaseKey);\n\n      if (existing) {\n        if (existing.idempotencyKey === idempotencyKey) {\n          // Replay\n          return new Response(\n            JSON.stringify({\n              acquired: true,\n              replayed: true,\n              holder: existing.holder,\n            }),\n            {\n              status: 200,\n              headers: { \"Content-Type\": \"application/json\" },\n            }\n          );\n        }\n        if (existing.holder !== holder) {\n          // Held by another\n          return "
+        }
+      ],
+      "fixedFiles": [
+        {
+          "path": "src/index.ts",
+          "content": "import { DurableObject } from \"cloudflare:workers\";\n\nexport interface Env {\n  LEASE_DO: DurableObjectNamespace;\n}\n\ntype Lease = {\n  holder: string;\n  idempotencyKey: string;\n};\n\nexport class LeaseDO extends DurableObject {\n  async fetch(request: Request): Promise<Response> {\n    const url = new URL(request.url);\n    const method = request.method;\n    const pathParts = url.pathname.split(\"/\").filter(Boolean); // [\"leases\", \":name\", \"action?\"]\n\n    if (pathParts.length < 2 || pathParts[0] !== \"leases\") {\n      return new Response(JSON.stringify({ error: \"not_found\" }), {\n        status: 404,\n        headers: { \"Content-Type\": \"application/json\" },\n      });\n    }\n\n    const name = pathParts[1];\n    const action = pathParts[2]; // may be undefined for GET\n\n    // Helper to read JSON body\n    const readJson = async (): Promise<any> => {\n      try {\n        return await request.json();\n      } catch {\n        return {};\n      }\n    };\n\n    // Storage key per lease name\n    const leaseKey = `lease:${name}`;\n\n    if (method === \"POST\" && action === \"acquire\") {\n      const body = await readJson();\n      const holder = body.holder;\n      const idempotencyKey = body.idempotencyKey;\n\n      if (!holder || !idempotencyKey) {\n        return new Response(JSON.stringify({ error: \"bad_request\" }), {\n          status: 400,\n          headers: { \"Content-Type\": \"application/json\" },\n        });\n      }\n\n      const existing: Lease | undefined = await this.ctx.storage.get<Lease>(leaseKey);\n\n      if (existing) {\n        if (existing.idempotencyKey === idempotencyKey) {\n          // Replay\n          return new Response(\n            JSON.stringify({\n              acquired: true,\n              replayed: true,\n              holder: existing.holder,\n            }),\n            {\n              status: 200,\n              headers: { \"Content-Type\": \"application/json\" },\n            }\n          );\n        }\n        if (existing.holder !== holder) {\n          // Held by another\n          return "
+        }
+      ],
+      "liveVerified": true
+    },
+    {
+      "kind": "cross_arm_fail_to_pass",
+      "taskId": "task-09-do-idempotency-lease",
+      "category": "do_idempotency",
+      "rawLocalPassed": true,
+      "rawDeployed": true,
+      "rawLivePassed": false,
+      "rawFailure": "[{\"name\":\"POST acquire alice -> 200 replayed=false\",\"method\":\"POST\",\"path\":\"/leases/lock-1796410102137/acquire\",\"status\":501,\"ms\":271,\"ok\":false,\"body\":\"Not Implemented\"},{\"name\":\"POST acquire replay k-1 -> 200 replayed=true\",\"method\":\"POST\",\"path\":\"/leases/lock-1796410102137/acquire\",\"status\":501,\"ms\":72,\"ok\":false,\"body\":\"Not Implemented\"}]",
+      "sundogTurns": 7,
+      "sundogChecksPassed": 6,
+      "liveVerified": true
+    }
+  ]
+}

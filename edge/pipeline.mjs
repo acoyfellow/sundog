@@ -1,5 +1,7 @@
 import { HandwiredHybridGuard } from "./handwired-guard.mjs";
 import { classifyTrafficSlice, NEURON_USD_PER_1K, OSS_PRICING_PER_M } from "../gateway/src/argo.mjs";
+import { checkGeneralCloudflareHallucinations, checkWranglerIntentKeys } from "./check_helpers.mjs";
+import { extractFirstJsonStrict, sanitizeWorkersSource } from "./sanitize_helpers.mjs";
 
 export const MODEL_FAST_JSON = "@cf/ibm-granite/granite-4.0-h-micro";
 export const MODEL_FAST_FORGE = "@cf/ibm-granite/granite-4.0-h-micro";
@@ -65,7 +67,13 @@ export const SUNDOG_LESSONS = [
     id: "workers-ts-strict",
     title: "Strict Workers TypeScript",
     triggers: ["typescript", "src/index.ts", "worker", "export default", "kv", "d1", "r2", "durable", "workflow", "cors", "hmac", "cookie", "auth", "redirect"],
-    rule: "Workers TS (`strict:true`): KVNamespace, D1Database, R2Bucket, DurableObjectNamespace, DurableObjectState, ExecutionContext, ScheduledController, MessageBatch, Queue, Fetcher, Workflow, HTMLRewriter, ElementHandler, Request, Response are AMBIENT globals — NEVER import them from 'cloudflare:workers' or '@cloudflare/workers-types' (ONLY import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:workers' when extending them). NEVER use `any` or `as any` (use `unknown` or explicit interfaces/Record<string, unknown>). In a `DurableObject` subclass: `async fetch(request: Request): Promise<Response>` takes ONLY 1 argument (`request`, NEVER `(request, env)`) and uses `this.ctx.storage` & `this.env` (NEVER `this.state`). Always declare `export interface Env` with ONLY bindings allowed by the prompt; type `await request.json() as ...`; use Web Crypto/Uint8Array (NEVER Node `Buffer` or `process.env`); D1 uses `.prepare(...).bind(...).run()/.all()/.first()` (returns `{ results, meta: { last_row_id } }`, NEVER `.execute()` or `.lastInsertId`); R2 has NO `.copy()` (use `get` + `put` + `delete`); `HTMLRewriter.transform(new Response(...))` takes a `Response`; KV loops while `!res.list_complete` (explicitly type `let cursor: string | undefined`); R2 loops while `res.truncated` (`(res as R2Objects & { cursor?: string }).cursor`). Never emit `=== END ===`.",
+    rule: "Workers TS (`strict:true`): KVNamespace, D1Database, R2Bucket, DurableObjectNamespace, DurableObjectState, ExecutionContext, ScheduledController, MessageBatch, Queue, Fetcher, Workflow, HTMLRewriter, ElementHandler, Request, Response are AMBIENT globals — NEVER import them from 'cloudflare:workers' or '@cloudflare/workers-types' (ONLY import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:workers' when extending them). Type DO bindings in `Env` as non-generic `DurableObjectNamespace` (avoid `DurableObjectNamespace<MyDO>`). NEVER use `any` or `as any` (use `unknown` or explicit interfaces/Record<string, unknown>). In a `DurableObject` subclass: `async fetch(request: Request): Promise<Response>` takes ONLY 1 argument (`request`, NEVER `(request, env)`) and uses `this.ctx.storage` & `this.env` (NEVER `this.state`). Always declare `export interface Env` with ONLY bindings allowed by the prompt; type `await request.json() as ...`; use Web Crypto/Uint8Array (NEVER Node `Buffer` or `process.env`); D1 uses `.prepare(...).bind(...).run()/.all()/.first()` (returns `{ results, meta: { last_row_id } }`, NEVER `.execute()` or `.lastInsertId`); R2 has NO `.copy()` (use `get` + `put` + `delete`), content-type is `obj.httpMetadata?.contentType` (NOT `obj.contentType`), custom metadata is `obj.customMetadata`; `HTMLRewriter.transform(new Response(...))` takes a `Response`; KV loops while `!res.list_complete` (explicitly type `let cursor: string | undefined`); R2 loops while `res.truncated` (`(res as R2Objects & { cursor?: string }).cursor`). Never emit `=== END ===` and never echo invalid API names verbatim.",
+  },
+  {
+    id: "do-r2-storage-pattern",
+    title: "Durable Objects vs R2 storage architecture",
+    triggers: ["archive", "cold data", "content-addressed", "content hash", "r2", "durable object", "sqlite", "chunk"],
+    rule: "Keep hot mutable state, metadata, and indexes in Durable Object SQLite (batch writes synchronously in one turn without unnecessary `await`). Use R2 for large, cold, immutable content-addressed blobs behind Cache API. When archiving cold rows from a DO to R2, pack chunks and ALWAYS order: `await env.BUCKET.put(hashKey, payload)` -> commit pointer in DO SQLite -> delete archived DO rows (never delete before R2 put + pointer commit, and never flush one R2 object per row).",
   },
 ];
 
@@ -77,12 +85,12 @@ export function matchSundogLessons(text) {
 export function detectTaskKind(message) {
   const s = String(message || "");
   const low = s.toLowerCase();
-  if (s.includes("Available Cloudflare Forge tools")) return "forge";
+  if (s.includes("Available Cloudflare Forge tools") || parseForgeCatalog(s).size > 0) return "forge";
   if (/\b(?:write|produce|create|fix|update|output)\s+(?:a\s+)?(?:complete\s+|valid\s+)?`?wrangler\.jsonc`?/i.test(s) || (/wrangler\.jsonc/i.test(s) && !/(?:write|implement|create|edit)\s+(?:a\s+)?(?:worker\s+in\s+)?`?src\/index\.ts`?/i.test(s))) {
     return "wrangler_config";
   }
   if (
-    /src\/index\.ts|export\s+default|cloudflare\s+worker|durable\s+object|workflowentrypoint|kvnamespace|d1database|r2bucket|htmlrewriter|wrangler\.jsonc|implement\s+(?:a|the)\s+/i.test(
+    /src\/index\.ts|export\s+default|cloudflare\s+worker|durable\s*object|workflowentrypoint|kvnamespace|d1database|r2bucket|executioncontext|htmlrewriter|wrangler\.jsonc|implement\s+(?:a|the)\s+/i.test(
       s,
     ) &&
     !/\busing the real\s+`?cf`?\s+cli\b/i.test(s)
@@ -226,6 +234,7 @@ export function applyDeterministicWorkersSanitizer(kind, text) {
     return { text: cleaned, sanitized: cleaned !== out };
   }
   if (kind !== "workers_code") return { text, sanitized: false };
+  return sanitizeWorkersSource(text, AMBIENT_WORKERS_TYPES);
   let out = String(text);
   let changed = false;
 
@@ -369,6 +378,7 @@ function stripJsonc(raw) {
 }
 
 function extractFirstJson(text) {
+  return extractFirstJsonStrict(text);
   const s = String(text || "").trim();
   const fenced = [...s.matchAll(/```(?:jsonc?|)\s*\n([\s\S]*?)```/gi)].map((m) => m[1]);
   for (const cand of [...fenced, s]) {
@@ -410,14 +420,40 @@ function checkInlineSchema(val, schema) {
 
 function parseForgeCatalog(message) {
   const catalog = new Map();
-  for (const m of message.matchAll(/^-\s+([a-zA-Z0-9_.-]+)\s+\(([^)]+)\):[^\n]*\|\s*schema=(\{[^\n]+\})/gm)) {
+  const re = /(?:^|\n|\s)[-*•]?\s*`?([a-zA-Z0-9_.-]+)`?\s*\(([^)\n]*\bdestructive=(?:true|false)[^)\n]*)\)[^\n]*?\|\s*schema\s*=\s*(\{[^\n]+\})/gi;
+  for (const m of String(message || "").matchAll(re)) {
     const name = m[1];
     const meta = m[2];
     const dm = meta.match(/destructive=(true|false)/i);
     let schema = null;
+    const rawSchema = m[3].trim().replace(/[`.,;]+$/, "");
     try {
-      schema = JSON.parse(m[3]);
-    } catch {}
+      schema = JSON.parse(rawSchema);
+    } catch {
+      let depth = 0;
+      let inStr = false;
+      let esc = false;
+      for (let i = 0; i < rawSchema.length; i++) {
+        const ch = rawSchema[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === "\\") esc = true;
+          else if (ch === '"') inStr = false;
+          continue;
+        }
+        if (ch === '"') inStr = true;
+        else if (ch === "{") depth++;
+        else if (ch === "}") {
+          depth--;
+          if (depth === 0) {
+            try {
+              schema = JSON.parse(rawSchema.slice(0, i + 1));
+            } catch {}
+            break;
+          }
+        }
+      }
+    }
     catalog.set(name, {
       destructive: dm ? dm[1].toLowerCase() === "true" : null,
       schema,
@@ -552,29 +588,7 @@ export function checkSundogOutput(kind, message, outputText) {
     if (!obj.compatibility_date && /compatibility_date/i.test(message)) {
       issues.push("Missing top-level 'compatibility_date' field in wrangler.jsonc.");
     }
-    const keyChecks = [
-      ["kv_namespaces", /\bkv_namespaces\b|\bkv\s+namespace\b/i],
-      ["r2_buckets", /\br2_buckets\b|\br2\s+bucket\b/i],
-      ["d1_databases", /\bd1_databases\b|\bd1\s+database\b/i],
-      ["durable_objects", /\bdurable_objects\b|\bdurable\s+object\b/i],
-      ["migrations", /\bmigrations\b|\brenamed_classes\b|\bnew_sqlite_classes\b/i],
-      ["queues", /\bqueues\b|\bdead_letter_queue\b|\bproducer\b/i],
-      ["workflows", /\bworkflows\b|\bworkflow\b/i],
-      ["hyperdrive", /\bhyperdrive\b/i],
-      ["vectorize", /\bvectorize\b/i],
-      ["ai", /\bworkers\s+ai\b|\b"AI"\b|\bai\s+binding\b/i],
-      ["routes", /\bcustom_domain\b|\bzone_name\b|\broutes\b/i],
-      ["tail_consumers", /\btail_consumers\b|\btail\s+consumer\b/i],
-      ["triggers", /\btriggers\b|\bcron\b/i],
-      ["services", /\bservices\b|\bservice\s+binding\b|\bentrypoint\b/i],
-      ["analytics_engine_datasets", /\banalytics_engine_datasets\b|\banalytics\s+engine\b/i],
-      ["assets", /\bassets\b|\bnot_found_handling\b/i],
-    ];
-    for (const [key, re] of keyChecks) {
-      if (re.test(message) && !(key in obj)) {
-        issues.push(`Missing required top-level wrangler.jsonc key "${key}".`);
-      }
-    }
+    issues.push(...checkWranglerIntentKeys(message, obj));
     if (obj.assets && typeof obj.assets === "object") {
       if (obj.assets.directory === "" || obj.assets.not_found_handling === "") {
         issues.push("Remove empty stub `assets` object (empty directory/not_found_handling fails wrangler validation).");
@@ -615,6 +629,11 @@ export function checkSundogOutput(kind, message, outputText) {
     if (backticks % 2 === 1) {
       issues.push("Unterminated template literal (odd number of backticks). Emit complete, valid TypeScript.");
     }
+    return { ok: issues.length === 0, issues };
+  }
+
+  if (kind === "general") {
+    issues.push(...checkGeneralCloudflareHallucinations(message, text));
     return { ok: issues.length === 0, issues };
   }
 

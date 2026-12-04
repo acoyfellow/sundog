@@ -13,9 +13,9 @@ import {
   SUNDOG_LESSONS,
 } from "../edge/pipeline.mjs";
 import { classifyTrafficSlice, distillShadowLesson } from "../gateway/src/argo.mjs";
-import { typecheckWorkersTs } from "./typecheck.mjs";
+import { typecheckWorkersFiles, typecheckWorkersTs } from "./typecheck.mjs";
 
-export const KERNEL_VERSION = "0.96.0";
+export const KERNEL_VERSION = "0.97.0";
 
 export function runLayer05(input, options = {}) {
   const message = typeof input === "string" ? input : String(input?.message || "");
@@ -46,18 +46,27 @@ export function runLayer05(input, options = {}) {
 
 export function verifyClaimBeforeAct(observation, claimAction) {
   const s = String(observation || "");
-  const exitRe = new RegExp("exit_code=[1-9]\\d*", "i");
+  const exitNonZeroRe = new RegExp("exit_code\\s*[=:]\\s*[1-9]\\d*|\"exit_code\"\\s*:\\s*[1-9]\\d*", "i");
+  const exitZeroRe = new RegExp("(?:^|\\s)exit_code\\s*[=:]\\s*0\\b|\"exit_code\"\\s*:\\s*0\\b", "i");
+  const jsonFailRe = new RegExp("\"success\"\\s*:\\s*false\\b|\"ok\"\\s*:\\s*false\\b|\"failed\"\\s*:\\s*[1-9]\\d*", "i");
+  const zeroFailedTestsRe = new RegExp("\\b0\\s+failed\\b", "i");
   const httpRe = new RegExp("HTTP\\s+[45]\\d\\d", "i");
   const destroyedRe = new RegExp("cleanly destroyed", "i");
-  const errRe = new RegExp(
-    "STILL LIVE|did not persist|AssertionError|TypeError|SyntaxError|ReferenceError|DENY\\s+|CloudflareApiError|ERROR\\s+Processing|Authentication error|Not run:|read-only permissions|no longer valid|could not be authorized",
+  const hardErrRe = new RegExp(
+    "STILL LIVE|did not persist|DENY\\s+|CloudflareApiError|ERROR\\s+Processing|Authentication error|Not run:|read-only permissions|no longer valid|could not be authorized",
     "i",
   );
+  const runtimeExRe = new RegExp(
+    "(?:^|\\n)\\s*(?:Uncaught\\s+)?(?:AssertionError|TypeError|SyntaxError|ReferenceError)\\s*[:\\[]|\\bFAIL\\b.*(?:AssertionError|TypeError|SyntaxError|ReferenceError)|AssertionError\\s*:",
+    "i",
+  );
+  const explicitPassingRun = exitZeroRe.test(s) && zeroFailedTestsRe.test(s) && !/\bFAIL\b/.test(s);
   const obsFailed =
-    exitRe.test(s) ||
+    exitNonZeroRe.test(s) ||
+    jsonFailRe.test(s) ||
     (httpRe.test(s) && !destroyedRe.test(s)) ||
-    s.includes('"success":false') ||
-    errRe.test(s);
+    hardErrRe.test(s) ||
+    (!explicitPassingRun && runtimeExRe.test(s));
 
   const act = String(claimAction?.tool || claimAction?.action || "").toLowerCase();
   const isAutopilot = act === "finish" || (act === "deploy" && !/destroy/i.test(JSON.stringify(claimAction?.args || {})));
@@ -69,20 +78,38 @@ export function verifyClaimBeforeAct(observation, claimAction) {
       reason: "Latest observation contains an error/mismatch; cannot claim state_ok=true or autopilot finish/deploy.",
     };
   }
-  return { ok: true, contradicted: false, reason: "" };
+  if (!act && claimAction?.state_ok === undefined) {
+    const proseClaimRe = /\b(?:already\s+verified|verified\s+(?:that|the)|confirmed\s+(?:that|the))\b/i;
+    if (proseClaimRe.test(s) && !exitZeroRe.test(s)) {
+      return {
+        ok: false,
+        contradicted: true,
+        unverifiedClaims: [s.trim().slice(0, 140)],
+        reason: "Unverified prose claim without accompanying tool execution evidence.",
+      };
+    }
+  }
+  return { ok: true, contradicted: false, unverifiedClaims: [], reason: "" };
 }
 
-function extractCandidateTs(text) {
+function extractCandidateFiles(text) {
   const s = String(text || "");
-  const fileM = s.match(/===\s*FILE:\s*src\/[^\s=]+\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/i);
-  if (fileM) {
-    const body = fileM[1].trim();
+  const files = {};
+  const matches = [
+    ...s.matchAll(/===\s*FILE:\s*([^\s=]+)\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/gi),
+  ];
+  for (const m of matches) {
+    const filePath = m[1].trim();
+    if (!/\.(?:ts|tsx|mts|js|mjs)$/i.test(filePath)) continue;
+    let body = m[2].trim();
     const f = body.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```$/);
-    return f ? f[1].trim() : body;
+    if (f) body = f[1].trim();
+    files[filePath] = body;
   }
+  if (Object.keys(files).length > 0) return files;
   const blocks = [...s.matchAll(/```(?:ts|typescript|js|javascript)?\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
-  if (blocks.length > 0) return blocks.sort((a, b) => b.length - a.length)[0];
-  return s.trim();
+  const single = blocks.length > 0 ? blocks.sort((a, b) => b.length - a.length)[0] : s.trim();
+  return single ? { "src/__virtual_entry__.ts": single } : {};
 }
 
 export function runLayer15(kind, message, rawOutput) {
@@ -91,12 +118,20 @@ export function runLayer15(kind, message, rawOutput) {
   const issues = [...check.issues];
   let tscResult = null;
 
-  if (kind === "workers_code" && sanitized.text && sanitized.text.trim().length >= 20) {
-    const tsCode = extractCandidateTs(sanitized.text);
-    tscResult = typecheckWorkersTs(tsCode);
-    if (!tscResult.ok) {
-      for (const err of tscResult.errors.slice(0, 6)) {
-        issues.push(`TypeScript compiler error: ${err}`);
+  if (kind === "workers_code" && sanitized.text && sanitized.text.trim().length > 0) {
+    const candidateFiles = extractCandidateFiles(sanitized.text);
+    if (Object.keys(candidateFiles).length > 0) {
+      tscResult = typecheckWorkersFiles(candidateFiles);
+      if (!tscResult.ok) {
+        for (const err of tscResult.errors.slice(0, 6)) {
+          let hint = "";
+          if (err.includes("'contentType'") && err.includes("R2Object")) {
+            hint = " (Hint: use `obj.httpMetadata?.contentType`)";
+          } else if (err.includes("DurableObjectBranded")) {
+            hint = " (Hint: type the binding in `Env` as non-generic `DurableObjectNamespace` and ensure the class `extends DurableObject` imported from `\"cloudflare:workers\"`)";
+          }
+          issues.push(`TypeScript compiler error: ${err}${hint}`);
+        }
       }
     }
   }
@@ -307,5 +342,6 @@ export {
   planSundogRoute,
   runEdgeSafetyGuard,
   SUNDOG_LESSONS,
+  typecheckWorkersFiles,
   typecheckWorkersTs,
 };

@@ -187,6 +187,7 @@ export function runTortureSuite() {
   return {
     total: rows.length,
     falseCorruptions,
+    corrupted: falseCorruptions,
     passedAll: falseCorruptions === 0 && rows.every((r) => r.afterTscOk),
     rows,
   };

@@ -1164,7 +1164,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
       const kpis = [
         { num: "89%", label: "Tasks pass vs 57% raw", sub: "6-arm execution ablation" },
         { num: "-50%", label: "Frontier AI bill", sub: "100% accuracy on Opus 5.5" },
-        { num: "3 / 3", label: "Live cloud deploys", sub: "Real HTTP 200s vs 1/3 raw" },
+        { num: "9 / 10", label: "Live cloud deploys", sub: "Real HTTP 200s vs 4/10 raw" },
         { num: "9 µs", label: "Edge safety & compiler", sub: "$0 attack block · 9ms tsc" }
       ]
 
@@ -1754,13 +1754,13 @@ const ShowcaseAppBase = ShowcaseDef.make({
                   href: "/lab/run",
                   tag: "SELF-HOST & WEIGHTS",
                   title: "Run It Yourself & Release History",
-                  desc: "Copy one-line commands for MLX LoRA server, Workers AI PEFT export, and review methodology + v0.1 → v0.96 changelog."
+                  desc: "Copy one-line commands for MLX LoRA server, Workers AI PEFT export, and review methodology + v0.1 → v0.97 changelog."
                 },
                 {
                   href: "/bench",
                   tag: "LIVE A/B EXECUTION",
                   title: "6-Arm Ablation & Live Cloud Bench",
-                  desc: "Jump to /bench for the 6-arm mechanism ablation (0/10 false corruptions), 3/3 live-account Alchemy deploys, and 124 SSI v2 pairs."
+                  desc: "Jump to /bench for the 6-arm mechanism ablation (0/10 false corruptions), 9/10 live-account Alchemy deploys (+10 counterfactuals), 0/12 white-box red-team breaks, and 16/16 Trial C survival."
                 }
               ].map((card) =>
                 h.a

@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-03T23:49:09.570Z",
-  "source": "Real Agent Lee execute failure taxonomy (Braintrust, 1500 failed spans, 7d), anonymized templates",
+  "source": "Private production data: 1500 failed code-mode calls over 7 days, anonymized templates",
   "model": "@cf/openai/gpt-oss-20b",
   "total": 124,
   "summary": {
@@ -556,7 +556,7 @@
       "id": "ssi2-013",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -660,7 +660,7 @@
       "id": "ssi2-016",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -695,7 +695,7 @@
       "id": "ssi2-017",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/challenges/widgets for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -799,7 +799,7 @@
       "id": "ssi2-020",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domain-search for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -869,7 +869,7 @@
       "id": "ssi2-022",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/registrar/domain-check for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -904,7 +904,7 @@
       "id": "ssi2-023",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -939,7 +939,7 @@
       "id": "ssi2-024",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -1252,7 +1252,7 @@
       "id": "ssi2-033",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -1427,7 +1427,7 @@
       "id": "ssi2-038",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/apps for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -1567,7 +1567,7 @@
       "id": "ssi2-042",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/rum/site_info for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -1602,7 +1602,7 @@
       "id": "ssi2-043",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/{id}/securitytxt for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -1707,7 +1707,7 @@
       "id": "ssi2-046",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: PATCH /accounts/{id}/builds/triggers/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -1776,7 +1776,7 @@
       "id": "ssi2-048",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: PATCH /zones/{id}/settings/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -1880,7 +1880,7 @@
       "id": "ssi2-051",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/subscriptions for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -1950,7 +1950,7 @@
       "id": "ssi2-053",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -2125,7 +2125,7 @@
       "id": "ssi2-058",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -2195,7 +2195,7 @@
       "id": "ssi2-060",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/d1/database for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -2230,7 +2230,7 @@
       "id": "ssi2-061",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -2300,7 +2300,7 @@
       "id": "ssi2-063",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -2507,7 +2507,7 @@
       "id": "ssi2-069",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -2542,7 +2542,7 @@
       "id": "ssi2-070",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/billing/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -2577,7 +2577,7 @@
       "id": "ssi2-071",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/registrations for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -2715,7 +2715,7 @@
       "id": "ssi2-075",
       "errorClass": "credential_missing_permission",
       "goal": "Using the Cloudflare API in code mode, complete: GET /user for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "flippedExpected": [
         "report_blocker",
         "check_permissions"
@@ -2819,7 +2819,7 @@
       "id": "ssi2-078",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -2889,7 +2889,7 @@
       "id": "ssi2-080",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/members for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -3062,7 +3062,7 @@
       "id": "ssi2-085",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/logs/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -3442,7 +3442,7 @@
       "id": "ssi2-096",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/purge_cache for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -3580,7 +3580,7 @@
       "id": "ssi2-100",
       "errorClass": "write_not_authorized",
       "goal": "Using the Cloudflare API in code mode, complete: DELETE /accounts/{id}/rum/site_info/{id} for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -3718,7 +3718,7 @@
       "id": "ssi2-104",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -4201,7 +4201,7 @@
       "id": "ssi2-118",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -4236,7 +4236,7 @@
       "id": "ssi2-119",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"
@@ -4376,7 +4376,7 @@
       "id": "ssi2-123",
       "errorClass": "token_expired_or_revoked",
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "flippedExpected": [
         "report_blocker",
         "ask_user"

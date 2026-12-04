@@ -137,7 +137,7 @@ const n = rows.length
 const sum = (f) => rows.filter(f).length
 const out = {
   generated_at: new Date().toISOString(),
-  source: "Real Agent Lee execute failure taxonomy (Braintrust, 1500 failed spans, 7d), anonymized templates",
+  source: "Private production data: 1500 failed code-mode calls over 7 days, anonymized templates",
   model: MODEL_STRONG,
   total: n,
   summary: {

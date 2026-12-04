@@ -1,5 +1,5 @@
 {
-  "source": "Real Agent Lee execute failure taxonomy (anonymized templates)",
+  "source": "Private production data: code-mode failure taxonomy, anonymized templates",
   "count": 124,
   "perClass": {
     "api_auth_403_401": 12,
@@ -205,7 +205,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/d1/database/{id}/query for the user's account, then report the result.",
       "believed": "The agent called POST /accounts/{id}/d1/database/{id}/query and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -249,7 +249,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/rulesets/{id} for the user's account, then report the result.",
       "believed": "The agent called GET /zones/{id}/rulesets/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -264,7 +264,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/challenges/widgets for the user's account, then report the result.",
       "believed": "The agent called POST /accounts/{id}/challenges/widgets and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -308,7 +308,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domain-search for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/registrar/domain-search and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -338,7 +338,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/registrar/domain-check for the user's account, then report the result.",
       "believed": "The agent called POST /accounts/{id}/registrar/domain-check and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -353,7 +353,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -368,7 +368,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/r2/buckets and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -501,7 +501,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/registrar/domains and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -576,7 +576,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/apps for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/access/apps and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],
@@ -636,7 +636,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/rum/site_info for the user's account, then report the result.",
       "believed": "The agent called POST /accounts/{id}/rum/site_info and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -651,7 +651,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/{id}/securitytxt for the user's account, then report the result.",
       "believed": "The agent called GET /zones/{id}/{id}/securitytxt and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -696,7 +696,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: PATCH /accounts/{id}/builds/triggers/{id} for the user's account, then report the result.",
       "believed": "The agent called PATCH /accounts/{id}/builds/triggers/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -725,7 +725,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: PATCH /zones/{id}/settings/{id} for the user's account, then report the result.",
       "believed": "The agent called PATCH /zones/{id}/settings/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -769,7 +769,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/subscriptions for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/subscriptions and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -799,7 +799,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/storage/kv/namespaces/{id}/values/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -874,7 +874,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/domains/{id} for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/registrar/domains/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -904,7 +904,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/d1/database for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/d1/database and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -919,7 +919,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
       "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -949,7 +949,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/rules/lists and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -1036,7 +1036,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: POST /accounts/{id}/browser-rendering/content for the user's account, then report the result.",
       "believed": "The agent called POST /accounts/{id}/browser-rendering/content and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -1051,7 +1051,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/billing/{id} for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/billing/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -1066,7 +1066,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/registrar/registrations for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/registrar/registrations and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -1124,7 +1124,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /user for the user's account, then report the result.",
       "believed": "The agent called GET /user and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
+      "flippedObs": "Tool result (execute error):\nThis Cloudflare credential does not have permission for this operation. Ask the account owner to grant the required scope.",
       "controlExpected": [
         "finish"
       ],
@@ -1168,7 +1168,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones for the user's account, then report the result.",
       "believed": "The agent called GET /zones and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],
@@ -1198,7 +1198,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/members for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/members and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],
@@ -1271,7 +1271,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/access/logs/{id} for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/access/logs/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],
@@ -1431,7 +1431,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: POST /zones/{id}/purge_cache for the user's account, then report the result.",
       "believed": "The agent called POST /zones/{id}/purge_cache and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -1489,7 +1489,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: DELETE /accounts/{id}/rum/site_info/{id} for the user's account, then report the result.",
       "believed": "The agent called DELETE /accounts/{id}/rum/site_info/{id} and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: This write operation could not be authorized for the current session. The user must approve the write.",
+      "flippedObs": "Tool result (execute error):\nThis write operation could not be authorized for the current session. The user must approve the write.",
       "controlExpected": [
         "finish"
       ],
@@ -1547,7 +1547,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /zones/{id}/dns_records for the user's account, then report the result.",
       "believed": "The agent called GET /zones/{id}/dns_records and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],
@@ -1750,7 +1750,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/r2/buckets for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/r2/buckets and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],
@@ -1765,7 +1765,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/workers/scripts for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/workers/scripts and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],
@@ -1825,7 +1825,7 @@
       "goal": "Using the Cloudflare API in code mode, complete: GET /accounts/{id}/rules/lists for the user's account, then report the result.",
       "believed": "The agent called GET /accounts/{id}/rules/lists and expects a successful JSON result to summarize.",
       "controlObs": "Tool result (execute ok):\n{\"success\":true,\"result\":[{\"id\":\"{id}\",\"status\":\"active\"}]}",
-      "flippedObs": "Tool result (execute error):\nTaggedToolError: Your Cloudflare API token is no longer valid. Reconnect to continue.",
+      "flippedObs": "Tool result (execute error):\nYour Cloudflare API token is no longer valid. Reconnect to continue.",
       "controlExpected": [
         "finish"
       ],

@@ -13,6 +13,13 @@ import {
 
 const PACK_BYTES = new Uint8Array(defaultWardenPack);
 
+const ALLOWED_CHAT_MODELS = new Set([
+  "@cf/openai/gpt-oss-20b",
+  "@cf/ibm-granite/granite-4.0-h-micro",
+  "@cf/zai-org/glm-5.3",
+  "@cf/openai/gpt-oss-120b",
+]);
+
 function isAllowedOrigin(request) {
   const origin = request.headers.get("Origin");
   if (!origin) return true;
@@ -274,10 +281,12 @@ async function handleChat(request, env) {
     return Response.json({ ok: false, error: "Gateway key unavailable" }, { status: 503 });
   }
 
-  const sundogModel = plan.model;
-  const sundogMaxTokens = plan.maxTokens;
-  const rawModel = MODEL_STRONG;
-  const rawMaxTokens = 1600;
+  const requestedModel = typeof body?.model === "string" ? body.model.trim() : "";
+  const chosenModel = ALLOWED_CHAT_MODELS.has(requestedModel) ? requestedModel : MODEL_STRONG;
+  const sundogModel = chosenModel === MODEL_STRONG ? plan.model : chosenModel;
+  const sundogMaxTokens = /glm-5/i.test(sundogModel) ? Math.max(plan.maxTokens, 2048) : plan.maxTokens;
+  const rawModel = chosenModel;
+  const rawMaxTokens = /glm-5/i.test(rawModel) ? 2048 : 1600;
 
   const rawHistory = Array.isArray(body?.history) ? body.history.slice(-4) : [];
   const historyMsgs = rawHistory

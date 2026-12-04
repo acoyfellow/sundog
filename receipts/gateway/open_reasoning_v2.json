@@ -1,0 +1,102 @@
+{
+  "benchmark": "argo_open_reasoning_v2_formal_audit_gate",
+  "generated_at": "2026-12-04T20:55:15.615Z",
+  "ossModel": "@cf/zai-org/glm-5.3",
+  "sotaBaseline": "gemini-4-neon",
+  "thirdPartyJudges": [
+    "claude-opus-5-5",
+    "gpt-6.1-sol"
+  ],
+  "positionBalanced": true,
+  "summary": {
+    "tasks": 4,
+    "claudeWinsOrTies": 2,
+    "gptWinsOrTies": 0,
+    "consensusPasses": 0,
+    "consensusRate": 0,
+    "previousConsensusPasses": 2,
+    "verdict": "IMPROVED_KEEP_VERIFYING"
+  },
+  "rows": [
+    {
+      "taskId": "reas-01",
+      "ossSide": "A",
+      "patched": true,
+      "finish": "stop",
+      "sotaChars": 8991,
+      "sundogChars": 15876,
+      "sundogMs": 76719,
+      "sundogNeurons": 5845.09,
+      "auditPreview": "- **Matrix contradiction for Pattern C, \"2-of-3 regions down\" cell:** \"local region writes survive if its sync peer is alive\" is vacuously impossible — with 2 of 3 regions down, the sole survivor's sync peer is necessarily down, so under C's synchronous semantics writes are unavailable (or must degrade to async, silent",
+      "claudeJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "A is deeper on RPO and quorum math and has explicit 2-of-3 semantics; B is correct but shallower. A errs on egress (1× vs 2×) and fence inversion."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B is stronger overall; A's semi-sync design lacks conflict safety and misstates Raft failover. B's witness durability needs care."
+      },
+      "consensusPass": false
+    },
+    {
+      "taskId": "reas-04",
+      "ossSide": "B",
+      "patched": true,
+      "finish": "stop",
+      "sotaChars": 7769,
+      "sundogChars": 14773,
+      "sundogMs": 104227,
+      "sundogNeurons": 6629.35,
+      "auditPreview": "**Bugs found:**\n\n- **Self-contradicting `_Atomic` declaration.** The struct declares `head`/`tail` as `_Atomic uint32_t`, but the \"naive broken\" code accesses them with plain syntax (`r->head = h + 1`). In C11, plain assignment to an `_Atomic` object *is* a `memory_order_seq_cst` atomic operation — the code as literall",
+      "claudeJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A gives precise interleavings for MP and load-store slot reuse. B is broader but misstates LDAPR's RCpc relaxation and claims no control dependency."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A covers both failure paths accurately; B adds incorrect LDAPR, DMA, and control-dependency claims. A omits C++ payload-race UB."
+      },
+      "consensusPass": false
+    },
+    {
+      "taskId": "reas-06",
+      "ossSide": "A",
+      "patched": true,
+      "finish": "stop",
+      "sotaChars": 10946,
+      "sundogChars": 21186,
+      "sundogMs": 105781,
+      "sundogNeurons": 6555.98,
+      "auditPreview": "**Critical fencing bug (repeated in §1, §2 rule 1, §3 caveat 2, and Recommendation 1):** the verifier rule `epoch ≤ max_seen → reject` is inverted. A credential whose epoch *equals* `max_seen` is the **current** credential; rejecting it locks out every honest worker the moment the newest epoch is observed. The correct ",
+      "claudeJudge": {
+        "verdict": "OSS_WINS",
+        "summary": "A gets quorum math, epoch fencing, and W>0 rigor right. B's HKDF shared-KEK design lets verifiers forge, and its signer-side deny-list skips verifier revocation."
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "B has caveats, but A adds unsafe pre-validation epoch updates, flawed quorum reasoning, and overlap/fencing contradictions."
+      },
+      "consensusPass": false
+    },
+    {
+      "taskId": "reas-07",
+      "ossSide": "B",
+      "patched": true,
+      "finish": "stop",
+      "sotaChars": 10782,
+      "sundogChars": 19693,
+      "sundogMs": 85967,
+      "sundogNeurons": 6396.27,
+      "auditPreview": "- **§3.1 vs §3.3 self-contradiction on HoL cost:** §3.1 states \"Cost ≈ 1 RTT + retransmit RTO per loss event,\" which double-counts — RTO-based recovery costs ~1 RTO (200 ms–1 s), fast retransmit costs ~1 RTT, not \"1 RTT + RTO.\" §3.3 gets it right; fix §3.1's formula to match.\n\n- **§4.3 leak diagnostic contradicts §4.2:",
+      "claudeJudge": {
+        "verdict": "PARSE_ERR",
+        "summary": ""
+      },
+      "gptJudge": {
+        "verdict": "SOTA_WINS",
+        "summary": "A better distinguishes H2 stream capacity from connections; B mis-sizes multiplexed pools and makes false TLS/Nagle claims."
+      },
+      "consensusPass": false
+    }
+  ]
+}

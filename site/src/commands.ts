@@ -68,9 +68,9 @@ export class LoadSiteData extends Command.Service<LoadSiteData>()(
     Effect.tryPromise({
       try: async () => {
         const [bRes, sRes, fRes] = await Promise.all([
-          fetch("./benchmarks.json", { cache: "no-store" }),
-          fetch("./snippets.json", { cache: "no-store" }),
-          fetch("./field_knowledge.json", { cache: "no-store" }).catch(() => null)
+          fetch("/benchmarks.json", { cache: "no-store" }),
+          fetch("/snippets.json", { cache: "no-store" }),
+          fetch("/field_knowledge.json", { cache: "no-store" }).catch(() => null)
         ])
         if (!bRes.ok) throw new Error(`benchmarks.json HTTP ${bRes.status}`)
         if (!sRes.ok) throw new Error(`snippets.json HTTP ${sRes.status}`)

@@ -95,43 +95,43 @@ const HERO_STEPS: ReadonlyArray<{
 }> = [
   {
     num: "01",
-    tag: "RUN GREEN",
-    title: "Run Green",
+    tag: "BEFORE THE MODEL",
+    title: "Before the Model",
     tone: "green",
     badgeText: "PASS",
-    headline: "1. Requests stream through a tiny edge gate into frozen weights + a swappable patch.",
-    narration: "A 16 KB INT8 gate routes each request in microseconds (0 GPUs) into an unchanged base model wearing a small LoRA or LessonDO patch, then verifies the output with real checks.",
-    proof: "48/48 slices · 13 µs · 0 GPUs"
+    headline: "1. Requests pass through a 16.6 KB edge gate before your LLM runs.",
+    narration: "Layer 0.5 blocks unsafe commands in 9 µs at $0, routes simple tool calls to smaller models, and attaches verified rules from LessonDO.",
+    proof: "9 µs guard · 0/1,196 false denials"
   },
   {
     num: "02",
-    tag: "CATCH BREAK",
-    title: "Catch Break",
+    tag: "CATCH MISTAKES",
+    title: "Catch Mistakes",
     tone: "red",
     badgeText: "FAIL",
-    headline: "2. When a request breaks, real checks stop it before output leaves.",
-    narration: "Instead of trusting an LLM judge, deterministic checks (tsc, wrangler, exact JSON/tool diff) catch the mismatch immediately and block broken output with a red stop.",
-    proof: "10/12 bare JSON · exact diff caught"
+    headline: "2. If the model guesses wrong, real checks stop broken output.",
+    narration: "Layer 1.5 runs a real in-process TypeScript compiler (11 ms), schema validator, and claim-before-act check—never relying on an LLM judge alone.",
+    proof: "11 ms tsc · 0/10 false corruptions"
   },
   {
     num: "03",
-    tag: "SELF-HEAL",
-    title: "Self-Heal",
+    tag: "REPAIR & LEARN",
+    title: "Repair & Learn",
     tone: "orange",
-    badgeText: "HEAL",
-    headline: "3. The failure loops back to upgrade the gate and hot-swap the patch — base weights stay frozen.",
-    narration: "LessonDO & Warden turn the caught trace into a verified fix (FAIL → PASS replay), advancing the edge gate (Gen 1 → Gen 2) and hot-swapping the patch (v1 → v2) without touching base weights.",
-    proof: "10/12 → 12/12 held-out JSON"
+    badgeText: "REPAIR",
+    headline: "3. Exact diagnostics loop back for a 1-turn fix and save a verified rule.",
+    narration: "Sundog sends the exact compiler or schema error back to the model, verifies the repair, and promotes the lesson in LessonDO (v1 → v2) for future calls.",
+    proof: "9/10 live deploys · 10 FAIL→PASS"
   },
   {
     num: "04",
-    tag: "GREEN AGAIN",
-    title: "Green Again",
+    tag: "VERIFIED OUTPUT",
+    title: "Verified Output",
     tone: "green",
     badgeText: "FIXED",
-    headline: "4. Traffic flows green again — proven slices switch, hard reasoning stays on SOTA.",
-    narration: "With Gen 2 and v2 live, 3 of 4 slices hit 100% parity (-99.8% bill, 3×–4× faster), while a 2-judge blind panel keeps open reasoning safely on frontier SOTA.",
-    proof: "3/4 switched · -99.8% bill · 0 regressions"
+    headline: "4. Small models score higher and frontier models cost half as much.",
+    narration: "Works with any LLM—Workers AI, Claude, GPT, or an optional 19 MB LoRA if you self-host Qwen locally—with zero model lock-in.",
+    proof: "89% vs 57% · −50% frontier bill"
   }
 ]
 
@@ -1162,52 +1162,53 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
     if (!isLab) {
       const kpis = [
-        { num: "89%", label: "Tasks pass vs 57% raw", sub: "6-arm execution ablation" },
-        { num: "-50%", label: "Frontier AI bill", sub: "100% accuracy on Opus 5.5" },
-        { num: "9 / 10", label: "Live cloud deploys", sub: "Real HTTP 200s vs 4/10 raw" },
-        { num: "9 µs", label: "Edge safety & compiler", sub: "$0 attack block · 9ms tsc" }
+        { num: "89%", label: "Tasks pass vs 57% raw", sub: "25/28 on gpt-oss-20b" },
+        { num: "−50%", label: "Frontier AI bill", sub: "28/28 on claude-opus-5-5" },
+        { num: "9 / 10", label: "Live cloud deploys", sub: "vs 4/10 raw · 0 leftovers" },
+        { num: "16 / 16", label: "Adversarial kill tests", sub: "0% halluc. · 0/12 breaks" }
       ]
 
       const threeSteps = [
         {
-          step: "0.5 · BEFORE THE MODEL",
-          title: "Block bad commands & route cheaply",
-          desc: "A 16 KB edge guard stops secret leaks in 9 microseconds at $0, routes simple tool calls to a tiny model (-77% cost), and attaches verified Cloudflare rules."
+          step: "0.5 · BEFORE",
+          title: "Edge Gate & LessonDO",
+          desc: "Blocks bad commands in 9 µs, routes simple calls cheaply, and attaches verified rules."
         },
         {
-          step: "1.0 · ANY AI MODEL",
-          title: "Keep the model you already use",
-          desc: "Works with fast Workers AI models (Granite, GPT-OSS, Gemma, GLM) or frontier clouds (Claude Opus, GPT, Gemini) — no lock-in."
+          step: "1.0 · YOUR MODEL",
+          title: "Any LLM",
+          desc: "Claude, GPT, Workers AI, or local open weights (optional 19 MB LoRA for self-hosted Qwen)."
         },
         {
-          step: "1.5 · AFTER THE MODEL",
-          title: "Compiler-check & auto-repair before shipping",
-          desc: "Runs a real in-memory TypeScript compiler (9 ms) and schema check on the answer. If it fails, Sundog feeds the exact compiler error back for a 1-turn fix."
+          step: "1.5 · AFTER",
+          title: "Real Checks",
+          desc: "Runs an 11 ms TypeScript compiler and schema verifier, feeding exact errors back to fix."
         }
       ]
 
       return h.div.class("min-h-screen w-full overflow-x-clip bg-[#efefe9] text-[#171a1c] flex flex-col justify-between").children(
         SiteHeader(h, "home"),
 
-        h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 py-5 sm:py-7 min-w-0`).children(
-          h.div.class("font-mono text-[11px] uppercase tracking-[0.1em] text-[#c45508] font-semibold mb-2.5").children(
-            "SELF-HEALING CLOUDFLARE AI HARNESS · LAYER 0.5 + MODEL + LAYER 1.5"
+        h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 min-w-0`).children(
+          h.div.class("inline-flex items-center gap-2 font-mono text-xs text-[#61676d] mb-3").children(
+            h.span.class("px-2 py-0.5 rounded-full bg-[#e4f0ea] text-[#14593f] font-semibold").children(`Sundog ${SITE_VERSION}`),
+            h.span.children("Open AI Harness Architecture")
           ),
 
-          h.h1.class("text-[30px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[22ch]").children(
-            "Prompts are wishes. Wrap any AI model in real checks."
+          h.h1.class("text-[30px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[20ch]").children(
+            "Wrap any LLM in real checks."
           ),
 
-          h.p.class("mt-3.5 text-[15px] sm:text-[18px] text-[#454b52] leading-[1.52] max-w-[62ch]").children(
-            "Even frontier AI models guess wrong APIs, ignore markdown instructions, and autopilot past errors. Sundog sits before and after any model on Cloudflare's edge — blocking unsafe commands, routing simple calls for pennies, and verifying code with a real compiler before you ever see it."
+          h.p.class("mt-3 text-[15px] sm:text-[17px] text-[#454b52] leading-[1.55] max-w-[60ch]").children(
+            "Sundog sits before and after any LLM—blocking unsafe commands in 9 µs, routing simple calls cheaply, and checking generated code with a real TypeScript compiler before you see it."
           ),
 
           h.div.attr("data-testid", "home-mental-snapshot").class("mt-5 grid grid-cols-1 md:grid-cols-3 gap-px bg-[#cfd2c9] p-px").children(
             threeSteps.map((st) =>
-              h.div.key(st.step).class("bg-[#f6f6f2] p-4 min-w-0").children(
-                h.div.class("font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#c45508]").children(st.step),
-                h.div.class("mt-1 text-[14px] font-semibold text-[#171a1c]").children(st.title),
-                h.p.class("mt-1 text-xs text-[#52585e] leading-relaxed").children(st.desc)
+              h.div.key(st.step).class("bg-[#f6f6f2] px-4 py-3 min-w-0").children(
+                h.div.class("font-mono text-[10px] font-semibold tracking-[0.06em] text-[#c45508]").children(st.step),
+                h.div.class("mt-0.5 text-[14px] font-semibold text-[#171a1c]").children(st.title),
+                h.p.class("mt-0.5 text-xs text-[#52585e] leading-snug").children(st.desc)
               )
             )
           ),
@@ -1364,7 +1365,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
                         .on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 2 })),
 
                       h.path
-                        .attr("d", "M 712 346 L 712 96 L 652 96")
+                        .attr("d", "M 712 346 L 712 101 L 640 101")
                         .attr("fill", "none")
                         .attr("stroke", healWireColor)
                         .attr("stroke-opacity", isHeal ? "0.85" : "0.18")
@@ -1374,8 +1375,8 @@ const ShowcaseAppBase = ShowcaseDef.make({
                         .class(isHeal ? "bp-wire-flow" : ""),
 
                       h.g.class("cursor-pointer").on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 2 })).children(
-                        h.rect.attr("x", "392").attr("y", "337").attr("width", "276").attr("height", "24").attr("rx", "12").attr("fill", isHeal ? "#FFF7ED" : "#FAF9F6").attr("stroke", isHeal ? "#F38020" : "#141413").attr("stroke-opacity", isHeal ? "0.85" : "0.16").attr("stroke-width", "1.1"),
-                        h.svgText.attr("x", "530").attr("y", "353").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("letter-spacing", "0.1em").attr("font-weight", isHeal ? "600" : "500").attr("fill", isHeal ? "#9A4500" : "#64625B").children("TRACE → SELF-HEAL GATE + PATCH")
+                        h.rect.attr("x", "398").attr("y", "337").attr("width", "264").attr("height", "24").attr("rx", "12").attr("fill", isHeal ? "#FFF7ED" : "#FAF9F6").attr("stroke", isHeal ? "#F38020" : "#141413").attr("stroke-opacity", isHeal ? "0.85" : "0.16").attr("stroke-width", "1.1"),
+                        h.svgText.attr("x", "530").attr("y", "353").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("letter-spacing", "0.08em").attr("font-weight", isHeal ? "600" : "500").attr("fill", isHeal ? "#9A4500" : "#64625B").children("FAIL → REPAIR & SAVE RULE")
                       ),
 
                       h.g.key(`pkt-d-${step}-${model.heroEpoch}`).class(desktopPacketCls).children(
@@ -1384,57 +1385,43 @@ const ShowcaseAppBase = ShowcaseDef.make({
                       ),
 
                       h.g.class("cursor-pointer").on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 0 })).children(
-                        h.rect.attr("x", "136").attr("y", "160").attr("width", "170").attr("height", "124").attr("rx", "9").attr("fill", "#FFFFFF").attr("stroke", gateStroke).attr("stroke-width", gateStrokeW),
-                        h.svgText.attr("x", "154").attr("y", "184").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("letter-spacing", "0.13em").attr("fill", "#7A776F").children("01 · GATE"),
-                        h.svgText.attr("x", "154").attr("y", "216").attr("font-family", "var(--font-sans)").attr("font-size", "17.5").attr("font-weight", "600").attr("fill", "#141413").children("16 KB Gate"),
-                        h.svgText.attr("x", "154").attr("y", "238").attr("font-family", "var(--font-mono)").attr("font-size", "11").attr("fill", "#64625B").children("route / block"),
-                        h.line.attr("x1", "154").attr("y1", "252").attr("x2", "288").attr("y2", "252").attr("stroke", "#141413").attr("stroke-opacity", "0.1").attr("stroke-width", "1"),
-                        h.svgText.attr("x", "154").attr("y", "270").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("letter-spacing", "0.08em").attr("font-weight", upgraded ? "600" : "500").attr("fill", upgraded ? "#15803D" : "#7A776F").children(upgraded ? "INT8 · GEN 2" : "INT8 · GEN 1"),
+                        h.rect.attr("x", "136").attr("y", "168").attr("width", "170").attr("height", "108").attr("rx", "10").attr("fill", "#FFFFFF").attr("stroke", gateStroke).attr("stroke-width", gateStrokeW),
+                        h.svgText.attr("x", "156").attr("y", "194").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("font-weight", "600").attr("fill", "#C45508").children("0.5"),
+                        h.svgText.attr("x", "156").attr("y", "224").attr("font-family", "var(--font-sans)").attr("font-size", "18").attr("font-weight", "600").attr("fill", "#141413").children("Edge Gate"),
+                        h.svgText.attr("x", "156").attr("y", "248").attr("font-family", "var(--font-mono)").attr("font-size", "11.5").attr("fill", "#64625B").children("guard · route · 9 µs"),
                         isHeal
                           ? h.circle.key(`ring-d-${model.heroEpoch}`).attr("cx", "221").attr("cy", "222").attr("r", "12").attr("fill", "none").attr("stroke", "#F38020").attr("stroke-width", "2.2").class("bp-heal-ring")
                           : null
                       ),
 
                       h.g.children(
-                        h.rect.attr("x", "390").attr("y", "160").attr("width", "280").attr("height", "124").attr("rx", "9").attr("fill", "#F3F1EC").attr("stroke", "#141413").attr("stroke-width", "1.5"),
-                        h.rect.attr("x", "390").attr("y", "160").attr("width", "280").attr("height", "124").attr("rx", "9").attr("fill", "url(#bpHatchD)"),
-                        h.svgText.attr("x", "410").attr("y", "184").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("letter-spacing", "0.13em").attr("fill", "#7A776F").children("02 · FOUNDATION"),
-                        h.svgText.attr("x", "530").attr("y", "222").attr("text-anchor", "middle").attr("font-family", "var(--font-sans)").attr("font-size", "18").attr("font-weight", "600").attr("fill", "#141413").children("Frozen Base Weights"),
-                        h.svgText.attr("x", "530").attr("y", "244").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "11").attr("fill", "#64625B").children("open weights · never retrained"),
-                        h.line.attr("x1", "410").attr("y1", "256").attr("x2", "650").attr("y2", "256").attr("stroke", "#141413").attr("stroke-opacity", "0.1").attr("stroke-width", "1"),
-                        h.svgText.attr("x", "530").attr("y", "271").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("letter-spacing", "0.1em").attr("fill", "#7A776F").children("UNCHANGED CORE"),
+                        h.rect.attr("x", "390").attr("y", "168").attr("width", "280").attr("height", "108").attr("rx", "10").attr("fill", "#F3F1EC").attr("stroke", "#141413").attr("stroke-width", "1.5"),
+                        h.rect.attr("x", "390").attr("y", "168").attr("width", "280").attr("height", "108").attr("rx", "10").attr("fill", "url(#bpHatchD)"),
+                        h.svgText.attr("x", "530").attr("y", "194").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("font-weight", "600").attr("fill", "#7A776F").children("1.0"),
+                        h.svgText.attr("x", "530").attr("y", "224").attr("text-anchor", "middle").attr("font-family", "var(--font-sans)").attr("font-size", "20").attr("font-weight", "600").attr("fill", "#141413").children("Any LLM"),
+                        h.svgText.attr("x", "530").attr("y", "248").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "11.5").attr("fill", "#64625B").children("Claude · GPT · Workers AI · local"),
 
                         h.g
                           .key(`lora-d-${isHeal ? model.heroEpoch : "idle"}`)
                           .class(isHeal ? "bp-lora-active cursor-pointer" : "cursor-pointer")
                           .on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 2 }))
                           .children(
-                            h.line.attr("x1", "454").attr("y1", "140").attr("x2", "454").attr("y2", "160").attr("stroke", "#F38020").attr("stroke-width", "1.5").attr("stroke-dasharray", "2 2"),
-                            h.line.attr("x1", "606").attr("y1", "140").attr("x2", "606").attr("y2", "160").attr("stroke", "#F38020").attr("stroke-width", "1.5").attr("stroke-dasharray", "2 2"),
-                            h.rect.attr("x", "412").attr("y", "56").attr("width", "236").attr("height", "84").attr("rx", "9").attr("fill", loraFill).attr("stroke", loraStroke).attr("stroke-width", isHeal ? "2.4" : "1.8"),
-                            h.svgText.attr("x", "430").attr("y", "78").attr("font-family", "var(--font-mono)").attr("font-size", "9.8").attr("letter-spacing", "0.12em").attr("fill", "#7A776F").children("SWAPPABLE PATCH"),
-                            h.svgText.attr("x", "630").attr("y", "78").attr("text-anchor", "end").attr("font-family", "var(--font-mono)").attr("font-size", "9.8").attr("fill", "#7A776F").children("LoRA / Lesson"),
-                            h.svgText.attr("x", "430").attr("y", "104").attr("font-family", "var(--font-sans)").attr("font-size", "16").attr("font-weight", "600").attr("fill", "#141413").children("Adapter + LessonDO"),
-                            h.rect.attr("x", "430").attr("y", "113").attr("width", "76").attr("height", "18").attr("rx", "4").attr("fill", upgraded ? "#DCFCE7" : "#FFF1E5").attr("stroke", upgraded ? "#15803D" : "#F38020").attr("stroke-width", "1"),
-                            h.svgText.attr("x", "468").attr("y", "125.5").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("font-weight", "600").attr("fill", upgraded ? "#166534" : "#9A4500").children(upgraded ? "PATCH · v2" : "PATCH · v1"),
-                            isHeal
-                              ? h.g.children(
-                                  h.rect.attr("x", "514").attr("y", "113").attr("width", "100").attr("height", "18").attr("rx", "4").attr("fill", "#FFEDD5").attr("stroke", "#F38020").attr("stroke-width", "1"),
-                                  h.svgText.attr("x", "564").attr("y", "125.5").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("font-weight", "600").attr("fill", "#9A4500").children("HOT-SWAPPING")
-                                )
-                              : null
+                            h.line.attr("x1", "530").attr("y1", "134").attr("x2", "530").attr("y2", "168").attr("stroke", "#F38020").attr("stroke-width", "1.5").attr("stroke-dasharray", "3 3"),
+                            h.rect.attr("x", "424").attr("y", "68").attr("width", "212").attr("height", "66").attr("rx", "10").attr("fill", loraFill).attr("stroke", loraStroke).attr("stroke-width", isHeal ? "2.4" : "1.6"),
+                            h.svgText.attr("x", "444").attr("y", "96").attr("font-family", "var(--font-sans)").attr("font-size", "15.5").attr("font-weight", "600").attr("fill", "#141413").children("LessonDO Rules"),
+                            h.rect.attr("x", "584").attr("y", "81").attr("width", "36").attr("height", "20").attr("rx", "10").attr("fill", upgraded ? "#DCFCE7" : "#FFF1E5").attr("stroke", upgraded ? "#15803D" : "#F38020").attr("stroke-width", "1"),
+                            h.svgText.attr("x", "602").attr("y", "94.5").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("font-weight", "600").attr("fill", upgraded ? "#166534" : "#9A4500").children(upgraded ? "v2" : "v1"),
+                            h.svgText.attr("x", "444").attr("y", "118").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("fill", "#64625B").children(isHeal ? "saving verified rule…" : "verified fixes · any model")
                           )
                       ),
 
                       h.g.class("cursor-pointer").on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 1 })).children(
-                        h.rect.attr("x", "754").attr("y", "160").attr("width", "170").attr("height", "124").attr("rx", "9").attr("fill", "#FFFFFF").attr("stroke", checkStroke).attr("stroke-width", checkStrokeW),
-                        h.svgText.attr("x", "770").attr("y", "184").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("letter-spacing", "0.1em").attr("fill", "#7A776F").children("03 · CHECK"),
-                        h.rect.attr("x", "862").attr("y", "171").attr("width", "50").attr("height", "18").attr("rx", "9").attr("fill", badgeBg).attr("stroke", checkStroke).attr("stroke-width", "1"),
-                        h.svgText.attr("x", "887").attr("y", "183.5").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "9.2").attr("font-weight", "600").attr("fill", badgeTextFill).children(active.badgeText),
-                        h.svgText.attr("x", "770").attr("y", "216").attr("font-family", "var(--font-sans)").attr("font-size", "17.5").attr("font-weight", "600").attr("fill", "#141413").children("Real Checks"),
-                        h.svgText.attr("x", "770").attr("y", "238").attr("font-family", "var(--font-mono)").attr("font-size", "11").attr("fill", "#64625B").children("tsc · diff · cf"),
-                        h.line.attr("x1", "770").attr("y1", "252").attr("x2", "908").attr("y2", "252").attr("stroke", "#141413").attr("stroke-opacity", "0.1").attr("stroke-width", "1"),
-                        h.svgText.attr("x", "770").attr("y", "270").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("letter-spacing", "0.08em").attr("fill", "#7A776F").children("DETERMINISTIC")
+                        h.rect.attr("x", "754").attr("y", "168").attr("width", "170").attr("height", "108").attr("rx", "10").attr("fill", "#FFFFFF").attr("stroke", checkStroke).attr("stroke-width", checkStrokeW),
+                        h.svgText.attr("x", "772").attr("y", "194").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("font-weight", "600").attr("fill", "#C45508").children("1.5"),
+                        h.rect.attr("x", "854").attr("y", "180").attr("width", "54").attr("height", "20").attr("rx", "10").attr("fill", badgeBg).attr("stroke", checkStroke).attr("stroke-width", "1"),
+                        h.svgText.attr("x", "881").attr("y", "193.5").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("font-weight", "600").attr("fill", badgeTextFill).children(active.badgeText),
+                        h.svgText.attr("x", "772").attr("y", "224").attr("font-family", "var(--font-sans)").attr("font-size", "18").attr("font-weight", "600").attr("fill", "#141413").children("Real Checks"),
+                        h.svgText.attr("x", "772").attr("y", "248").attr("font-family", "var(--font-mono)").attr("font-size", "11.5").attr("fill", "#64625B").children("tsc · schema · diff")
                       ),
 
                       isBreak
@@ -1521,40 +1508,38 @@ const ShowcaseAppBase = ShowcaseDef.make({
 
                       h.g.class("cursor-pointer").on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 0 })).children(
                         h.rect.attr("x", "24").attr("y", "46").attr("width", "224").attr("height", "70").attr("rx", "9").attr("fill", "#FFFFFF").attr("stroke", gateStroke).attr("stroke-width", gateStrokeW),
-                        h.svgText.attr("x", "38").attr("y", "66").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("letter-spacing", "0.12em").attr("fill", "#7A776F").children("01 · GATE"),
-                        h.svgText.attr("x", "234").attr("y", "66").attr("text-anchor", "end").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("font-weight", upgraded ? "600" : "500").attr("fill", upgraded ? "#15803D" : "#7A776F").children(upgraded ? "GEN 2" : "GEN 1"),
-                        h.svgText.attr("x", "38").attr("y", "92").attr("font-family", "var(--font-sans)").attr("font-size", "16").attr("font-weight", "600").attr("fill", "#141413").children("16 KB Gate"),
-                        h.svgText.attr("x", "38").attr("y", "108").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("fill", "#64625B").children("route / block · 13 µs")
+                        h.svgText.attr("x", "38").attr("y", "66").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("font-weight", "600").attr("fill", "#C45508").children("0.5"),
+                        h.svgText.attr("x", "38").attr("y", "91").attr("font-family", "var(--font-sans)").attr("font-size", "16").attr("font-weight", "600").attr("fill", "#141413").children("Edge Gate"),
+                        h.svgText.attr("x", "38").attr("y", "108").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("fill", "#64625B").children("guard · route · 9 µs")
                       ),
 
                       h.g.children(
                         h.rect.attr("x", "24").attr("y", "218").attr("width", "224").attr("height", "70").attr("rx", "9").attr("fill", "#F3F1EC").attr("stroke", "#141413").attr("stroke-width", "1.5"),
                         h.rect.attr("x", "24").attr("y", "218").attr("width", "224").attr("height", "70").attr("rx", "9").attr("fill", "url(#bpHatchM)"),
-                        h.svgText.attr("x", "38").attr("y", "238").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("letter-spacing", "0.12em").attr("fill", "#7A776F").children("02 · FOUNDATION"),
-                        h.svgText.attr("x", "38").attr("y", "263").attr("font-family", "var(--font-sans)").attr("font-size", "16").attr("font-weight", "600").attr("fill", "#141413").children("Frozen Base Weights"),
-                        h.svgText.attr("x", "38").attr("y", "279").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("fill", "#64625B").children("unchanged · never retrained"),
+                        h.svgText.attr("x", "38").attr("y", "238").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("font-weight", "600").attr("fill", "#7A776F").children("1.0"),
+                        h.svgText.attr("x", "38").attr("y", "263").attr("font-family", "var(--font-sans)").attr("font-size", "16.5").attr("font-weight", "600").attr("fill", "#141413").children("Any LLM"),
+                        h.svgText.attr("x", "38").attr("y", "279").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("fill", "#64625B").children("Claude · GPT · Workers AI · local"),
 
                         h.g
                           .key(`lora-m-${isHeal ? model.heroEpoch : "idle"}`)
                           .class(isHeal ? "bp-lora-active cursor-pointer" : "cursor-pointer")
                           .on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 2 }))
                           .children(
-                            h.line.attr("x1", "82").attr("y1", "205").attr("x2", "82").attr("y2", "218").attr("stroke", "#F38020").attr("stroke-width", "1.5").attr("stroke-dasharray", "2 2"),
-                            h.line.attr("x1", "190").attr("y1", "205").attr("x2", "190").attr("y2", "218").attr("stroke", "#F38020").attr("stroke-width", "1.5").attr("stroke-dasharray", "2 2"),
-                            h.rect.attr("x", "34").attr("y", "148").attr("width", "204").attr("height", "57").attr("rx", "8").attr("fill", loraFill).attr("stroke", loraStroke).attr("stroke-width", isHeal ? "2.2" : "1.7"),
-                            h.svgText.attr("x", "46").attr("y", "166").attr("font-family", "var(--font-mono)").attr("font-size", "9").attr("letter-spacing", "0.1em").attr("fill", "#7A776F").children("SWAPPABLE PATCH"),
-                            h.svgText.attr("x", "226").attr("y", "166").attr("text-anchor", "end").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("font-weight", "600").attr("fill", upgraded ? "#166534" : "#9A4500").children(upgraded ? "v2" : "v1"),
-                            h.svgText.attr("x", "46").attr("y", "191").attr("font-family", "var(--font-sans)").attr("font-size", "14.5").attr("font-weight", "600").attr("fill", "#141413").children("LoRA + LessonDO")
+                            h.line.attr("x1", "136").attr("y1", "205").attr("x2", "136").attr("y2", "218").attr("stroke", "#F38020").attr("stroke-width", "1.5").attr("stroke-dasharray", "2 2"),
+                            h.rect.attr("x", "34").attr("y", "152").attr("width", "204").attr("height", "53").attr("rx", "8").attr("fill", loraFill).attr("stroke", loraStroke).attr("stroke-width", isHeal ? "2.2" : "1.6"),
+                            h.svgText.attr("x", "48").attr("y", "177").attr("font-family", "var(--font-sans)").attr("font-size", "14.5").attr("font-weight", "600").attr("fill", "#141413").children("LessonDO Rules"),
+                            h.svgText.attr("x", "224").attr("y", "177").attr("text-anchor", "end").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("font-weight", "600").attr("fill", upgraded ? "#166534" : "#9A4500").children(upgraded ? "v2" : "v1"),
+                            h.svgText.attr("x", "48").attr("y", "195").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("fill", "#64625B").children("verified fixes · any model")
                           )
                       ),
 
                       h.g.class("cursor-pointer").on("click", () => ShowcaseMessage.HeroSelectedStep({ step: 1 })).children(
                         h.rect.attr("x", "24").attr("y", "320").attr("width", "224").attr("height", "72").attr("rx", "9").attr("fill", "#FFFFFF").attr("stroke", checkStroke).attr("stroke-width", checkStrokeW),
-                        h.svgText.attr("x", "38").attr("y", "340").attr("font-family", "var(--font-mono)").attr("font-size", "9.5").attr("letter-spacing", "0.12em").attr("fill", "#7A776F").children("03 · VERIFY"),
-                        h.rect.attr("x", "184").attr("y", "328").attr("width", "52").attr("height", "17").attr("rx", "8.5").attr("fill", badgeBg).attr("stroke", checkStroke).attr("stroke-width", "1"),
-                        h.svgText.attr("x", "210").attr("y", "340").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "9").attr("font-weight", "600").attr("fill", badgeTextFill).children(active.badgeText),
-                        h.svgText.attr("x", "38").attr("y", "366").attr("font-family", "var(--font-sans)").attr("font-size", "16").attr("font-weight", "600").attr("fill", "#141413").children("Real Checks"),
-                        h.svgText.attr("x", "38").attr("y", "383").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("fill", "#64625B").children("tsc · diff · cf")
+                        h.svgText.attr("x", "38").attr("y", "340").attr("font-family", "var(--font-mono)").attr("font-size", "10").attr("font-weight", "600").attr("fill", "#C45508").children("1.5"),
+                        h.rect.attr("x", "180").attr("y", "328").attr("width", "56").attr("height", "18").attr("rx", "9").attr("fill", badgeBg).attr("stroke", checkStroke).attr("stroke-width", "1"),
+                        h.svgText.attr("x", "208").attr("y", "340.5").attr("text-anchor", "middle").attr("font-family", "var(--font-mono)").attr("font-size", "9").attr("font-weight", "600").attr("fill", badgeTextFill).children(active.badgeText),
+                        h.svgText.attr("x", "38").attr("y", "365").attr("font-family", "var(--font-sans)").attr("font-size", "16").attr("font-weight", "600").attr("fill", "#141413").children("Real Checks"),
+                        h.svgText.attr("x", "38").attr("y", "382").attr("font-family", "var(--font-mono)").attr("font-size", "10.5").attr("fill", "#64625B").children("tsc · schema · diff")
                       ),
 
                       isBreak
@@ -1625,11 +1610,11 @@ const ShowcaseAppBase = ShowcaseDef.make({
             h.a
               .attr("href", "/bench")
               .class("px-4 py-3 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#171a1c] transition")
-              .children("A/B Bench →"),
+              .children("Benchmarks →"),
             h.a
               .attr("href", "/lab")
               .class("px-4 py-3 bg-[#f6f6f2] border border-[#cfd2c9] text-[#171a1c] hover:border-[#171a1c] transition")
-              .children("Lab & Weights")
+              .children("Lab & Local LoRA")
           )
         ),
 
@@ -2112,7 +2097,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
               .attr("playsinline", "true")
               .attr("preload", "metadata")
               .attr("poster", "./poster.jpg")
-              .attr("src", "./demo.mp4")
+              .attr("src", "/demo.mp4")
               .class("w-full max-w-[840px] max-h-[760px] block")
           ),
           h.div.class("mt-4 grid grid-cols-1 md:grid-cols-3 gap-px bg-[#cfd2c9] p-px").children(

@@ -85,6 +85,13 @@ interface ChatThread {
 const THREADS_KEY = "sundog.chat.threads.v1"
 const DRAFT_KEY = "sundog.chat.draft.v1"
 const SIDEBAR_KEY = "sundog.chat.sidebar.v1"
+const MODEL_KEY = "sundog.chat.model.v1"
+const CHAT_MODELS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: "@cf/openai/gpt-oss-20b", label: "GPT-OSS 20B" },
+  { id: "@cf/ibm-granite/granite-4.0-h-micro", label: "Granite 4.0 Micro" },
+  { id: "@cf/zai-org/glm-5.3", label: "GLM 5.3" },
+  { id: "@cf/openai/gpt-oss-120b", label: "GPT-OSS 120B" }
+]
 const DRAFT_TTL_MS = 60 * 60 * 1000
 const DEFAULT_SIDEBAR_W = 288
 const MIN_SIDEBAR_W = 220
@@ -583,10 +590,40 @@ export function mountChatPage(root: HTMLElement): void {
       "h-9 px-3.5 rounded-lg font-mono text-xs font-semibold transition cursor-pointer shrink-0"
   })
 
+  let selectedModel = (() => {
+    try {
+      const saved = window.localStorage.getItem(MODEL_KEY) || ""
+      if (CHAT_MODELS.some((m) => m.id === saved)) return saved
+    } catch {}
+    return CHAT_MODELS[0].id
+  })()
+
+  const modelSelect = el(
+    "select",
+    {
+      id: "chat-model-select",
+      "data-testid": "chat-model-select",
+      "aria-label": "Base LLM model",
+      class:
+        "h-8 px-2.5 rounded-lg border border-[#cfd2c9] bg-[#f6f6f2] hover:border-[#f38020] font-mono text-[11px] text-[#171a1c] outline-none cursor-pointer transition max-w-[175px]"
+    },
+    ...CHAT_MODELS.map((m) => {
+      const opt = el("option", { value: m.id }, m.label)
+      if (m.id === selectedModel) opt.selected = true
+      return opt
+    })
+  ) as HTMLSelectElement
+  modelSelect.addEventListener("change", () => {
+    selectedModel = modelSelect.value
+    try {
+      window.localStorage.setItem(MODEL_KEY, selectedModel)
+    } catch {}
+  })
+
   const composerFooter = el(
     "div",
     { class: "flex items-center justify-between gap-2 px-3 pb-2.5 pt-1" },
-    hintEl,
+    el("div", { class: "flex items-center gap-2 min-w-0 flex-1" }, modelSelect, hintEl),
     actionBtn
   )
   composerBox.append(composerLabel, textarea, composerFooter)
@@ -1864,7 +1901,7 @@ export function mountChatPage(root: HTMLElement): void {
           "content-type": "application/json",
           accept: "text/event-stream"
         },
-        body: JSON.stringify({ message: text, history, stream: true }),
+        body: JSON.stringify({ message: text, history, stream: true, model: selectedModel }),
         signal: abortCtrl.signal
       })
 

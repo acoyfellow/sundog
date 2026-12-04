@@ -513,11 +513,17 @@ function deepEqSimple(a, b) {
 
 function extractTsBody(text) {
   const s = String(text || "");
-  const fileM = s.match(/===\s*FILE:\s*src\/[^\s=]+\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/i);
-  if (fileM) {
-    const body = fileM[1].trim();
-    const f = body.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```$/);
-    return f ? f[1] : body;
+  const fileMatches = [
+    ...s.matchAll(/===\s*FILE:\s*src\/[^\s=]+\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/gi),
+  ];
+  if (fileMatches.length > 0) {
+    return fileMatches
+      .map((m) => {
+        const body = m[1].trim();
+        const f = body.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```$/);
+        return f ? f[1] : body;
+      })
+      .join("\n\n");
   }
   const blocks = [...s.matchAll(/```(ts|typescript|js|javascript|)\s*\n([\s\S]*?)```/gi)].map((m) => m[2]);
   if (blocks.length > 0) return blocks.sort((a, b) => b.length - a.length)[0];

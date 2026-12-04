@@ -14,6 +14,14 @@ import {
 } from "../edge/pipeline.mjs";
 import { classifyTrafficSlice, distillShadowLesson } from "../gateway/src/argo.mjs";
 import { typecheckWorkersFiles, typecheckWorkersTs } from "./typecheck.mjs";
+import {
+  DEFAULT_WORKERS_SEMGUARD_LIBS,
+  DEFAULT_WORKERS_SEMGUARD_RULES,
+  formatSemguardIssues,
+  parseSemguardJson,
+  resolveSemguardBin,
+  runSemguardCheck,
+} from "./semguard.mjs";
 
 export const KERNEL_VERSION = "0.97.0";
 
@@ -112,14 +120,16 @@ function extractCandidateFiles(text) {
   return single ? { "src/__virtual_entry__.ts": single } : {};
 }
 
-export function runLayer15(kind, message, rawOutput) {
+export function runLayer15(kind, message, rawOutput, options = {}) {
   const sanitized = applyDeterministicWorkersSanitizer(kind, rawOutput);
   const check = checkSundogOutput(kind, message, sanitized.text);
   const issues = [...check.issues];
   let tscResult = null;
+  let semguardResult = null;
+  let candidateFiles = null;
 
   if (kind === "workers_code" && sanitized.text && sanitized.text.trim().length > 0) {
-    const candidateFiles = extractCandidateFiles(sanitized.text);
+    candidateFiles = extractCandidateFiles(sanitized.text);
     if (Object.keys(candidateFiles).length > 0) {
       tscResult = typecheckWorkersFiles(candidateFiles);
       if (!tscResult.ok) {
@@ -136,6 +146,22 @@ export function runLayer15(kind, message, rawOutput) {
     }
   }
 
+  if (options.semguard) {
+    const sgCfg = options.semguard === true ? {} : options.semguard;
+    const filesForSemguard = sgCfg.files || candidateFiles || extractCandidateFiles(sanitized.text);
+    if (sgCfg.rootDir || Object.keys(filesForSemguard).length > 0) {
+      semguardResult = runSemguardCheck({
+        ...sgCfg,
+        files: sgCfg.rootDir ? undefined : filesForSemguard,
+      });
+      if (!semguardResult.ok && Array.isArray(semguardResult.issues)) {
+        for (const sgIssue of semguardResult.issues) {
+          issues.push(sgIssue);
+        }
+      }
+    }
+  }
+
   const ok = issues.length === 0;
   return {
     layer: "1.5",
@@ -146,6 +172,10 @@ export function runLayer15(kind, message, rawOutput) {
     tscOk: tscResult ? tscResult.ok : null,
     tscMs: tscResult ? tscResult.elapsedMs : 0,
     tscErrors: tscResult ? tscResult.errors : [],
+    semguard: semguardResult,
+    semguardOk: semguardResult ? semguardResult.ok : null,
+    semguardMs: semguardResult ? semguardResult.elapsedMs : 0,
+    semguardViolations: semguardResult ? semguardResult.violations : [],
     patchPrompt: ok ? null : buildPatchPrompt(kind, issues, sanitized.text),
   };
 }
@@ -187,6 +217,7 @@ export async function wrapModelTurn({
   targetModel = MODEL_STRONG,
   memory = null,
   bypassLayer = false,
+  semguard = null,
 }) {
   if (typeof adapter !== "function") {
     throw new Error("wrapModelTurn requires a Layer 1 adapter(request) function");
@@ -272,9 +303,9 @@ export async function wrapModelTurn({
   let pt = Number(first.promptTokens || 0);
   let ct = Number(first.completionTokens || 0);
   let costUsd = first.costUsd ?? computeArmCostUsd(usedModel, pt, ct, Number(first.neurons || 0));
-  let l15 = runLayer15(l05.kind, message, first.content);
+  let l15 = runLayer15(l05.kind, message, first.content, { semguard });
   let patched = false;
-  const maxPatches = l05.kind === "workers_code" ? 2 : 1;
+  const maxPatches = l05.kind === "workers_code" || semguard ? 2 : 1;
 
   for (let patchRound = 0; patchRound < maxPatches && !l15.ok && l15.patchPrompt; patchRound++) {
     patched = true;
@@ -295,7 +326,7 @@ export async function wrapModelTurn({
     pt += pt2;
     ct += ct2;
     costUsd += second.costUsd ?? computeArmCostUsd(usedModel, pt2, ct2, Number(second.neurons || 0));
-    const afterPatch = runLayer15(l05.kind, message, second.content || l15.text);
+    const afterPatch = runLayer15(l05.kind, message, second.content || l15.text, { semguard });
     if (afterPatch.text && afterPatch.text.trim().length > 10) {
       l15 = {
         ...afterPatch,
@@ -317,6 +348,9 @@ export async function wrapModelTurn({
     patched,
     checkOk: l15.ok,
     issues: l15.issues,
+    semguardOk: l15.semguardOk,
+    semguardMs: l15.semguardMs,
+    semguardViolations: l15.semguardViolations,
     lessons: l05.lessons,
     promptTokens: pt,
     completionTokens: ct,
@@ -341,6 +375,12 @@ export {
   MODEL_STRONG,
   planSundogRoute,
   runEdgeSafetyGuard,
+  DEFAULT_WORKERS_SEMGUARD_LIBS,
+  DEFAULT_WORKERS_SEMGUARD_RULES,
+  formatSemguardIssues,
+  parseSemguardJson,
+  resolveSemguardBin,
+  runSemguardCheck,
   SUNDOG_LESSONS,
   typecheckWorkersFiles,
   typecheckWorkersTs,

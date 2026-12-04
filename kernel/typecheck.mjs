@@ -64,16 +64,25 @@ export function typecheckWorkersFiles(filesMap) {
     ? filesMap.map((f) => [f.path, f.content])
     : Object.entries(filesMap || {});
   const virtualFiles = new Map();
+  const virtualDirs = new Set();
   const targetAbsPaths = [];
   const absToRel = new Map();
 
   virtualFiles.set(path.normalize(VIRTUAL_STUB_PATH), CLOUDFLARE_WORKERS_AMBIENT_STUB);
+  virtualDirs.add(path.dirname(path.normalize(VIRTUAL_STUB_PATH)));
   for (const [rel, body] of entries) {
     const cleanRel = String(rel || "src/__virtual_entry__.ts").replace(new RegExp("^\\.?/"), "");
     const abs = path.normalize(path.join(REPO, "alchemy-bench", cleanRel));
     virtualFiles.set(abs, String(body || "") + "\n");
     targetAbsPaths.push(abs);
     absToRel.set(abs, cleanRel);
+    let dir = path.dirname(abs);
+    while (dir && dir.startsWith(REPO)) {
+      virtualDirs.add(dir);
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
   }
 
   const virtualSourceFiles = new Map();
@@ -83,6 +92,11 @@ export function typecheckWorkersFiles(filesMap) {
 
   const host = {
     ...base,
+    directoryExists(dirName) {
+      const norm = path.normalize(dirName);
+      if (virtualDirs.has(norm)) return true;
+      return base.directoryExists ? base.directoryExists(dirName) : false;
+    },
     fileExists(fileName) {
       const norm = path.normalize(fileName);
       if (virtualFiles.has(norm)) return true;

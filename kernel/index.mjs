@@ -15,6 +15,13 @@ import {
 import { classifyTrafficSlice, distillShadowLesson } from "../gateway/src/argo.mjs";
 import { typecheckWorkersFiles, typecheckWorkersTs } from "./typecheck.mjs";
 import {
+  buildFactGraph,
+  exportFactGraphDatalog,
+  extractProjectFilesFromText,
+  formatFactGraphContext,
+  verifyFactGraph,
+} from "./fact_graph.mjs";
+import {
   DEFAULT_WORKERS_SEMGUARD_LIBS,
   DEFAULT_WORKERS_SEMGUARD_RULES,
   formatSemguardIssues,
@@ -30,9 +37,21 @@ export function runLayer05(input, options = {}) {
   const guard = runEdgeSafetyGuard(message, options.guardPackBytes);
   const route = planSundogRoute(message);
   const extraLessons = Array.isArray(options.lessons) ? options.lessons : [];
-  const mergedSystem = extraLessons.length
-    ? `${route.systemPrompt}\n${extraLessons.map((l) => `- ${l.rule || l}`).join("\n")}`
-    : route.systemPrompt;
+  let factGraphSummary = null;
+  let factGraphBlock = "";
+  if (options.workspaceFiles || options.rootDir) {
+    const g = buildFactGraph({ files: options.workspaceFiles, rootDir: options.rootDir });
+    factGraphSummary = { graphHash: g.graphHash, ...g.summary, elapsedMs: g.elapsedMs };
+    factGraphBlock = formatFactGraphContext(g);
+  }
+  const parts = [route.systemPrompt];
+  if (extraLessons.length) {
+    parts.push(extraLessons.map((l) => `- ${l.rule || l}`).join("\n"));
+  }
+  if (factGraphBlock) {
+    parts.push(factGraphBlock);
+  }
+  const mergedSystem = parts.join("\n\n");
 
   return {
     layer: "0.5",
@@ -48,6 +67,7 @@ export function runLayer05(input, options = {}) {
     maxTokens: route.maxTokens,
     escalateMaxTokens: route.escalateMaxTokens,
     lessons: [...route.lessons, ...extraLessons.map((l) => l.title || String(l))],
+    factGraph: factGraphSummary,
     systemPrompt: mergedSystem,
   };
 }
@@ -125,6 +145,7 @@ export function runLayer15(kind, message, rawOutput, options = {}) {
   const check = checkSundogOutput(kind, message, sanitized.text);
   const issues = [...check.issues];
   let tscResult = null;
+  let factGraphResult = null;
   let semguardResult = null;
   let candidateFiles = null;
 
@@ -141,6 +162,26 @@ export function runLayer15(kind, message, rawOutput, options = {}) {
             hint = " (Hint: type the binding in `Env` as non-generic `DurableObjectNamespace` and ensure the class `extends DurableObject` imported from `\"cloudflare:workers\"`)";
           }
           issues.push(`TypeScript compiler error: ${err}${hint}`);
+        }
+      }
+    }
+  }
+
+  const fgEnabled = options.factGraph !== false && (Boolean(options.factGraph) || kind === "workers_code");
+  if (fgEnabled && sanitized.text && sanitized.text.trim().length > 0) {
+    const fgCfg = options.factGraph && typeof options.factGraph === "object" ? options.factGraph : {};
+    const parsedFiles = extractProjectFilesFromText(sanitized.text);
+    const mergedFiles = fgCfg.workspaceFiles ? { ...fgCfg.workspaceFiles, ...parsedFiles } : parsedFiles;
+    if (Object.keys(mergedFiles).length > 0) {
+      const graph = buildFactGraph({ files: mergedFiles });
+      const verified = verifyFactGraph(graph, fgCfg);
+      factGraphResult = {
+        ...verified,
+        elapsedMs: graph.elapsedMs,
+      };
+      if (!verified.ok) {
+        for (const fgIssue of verified.issues.slice(0, 8)) {
+          issues.push(fgIssue);
         }
       }
     }
@@ -172,6 +213,11 @@ export function runLayer15(kind, message, rawOutput, options = {}) {
     tscOk: tscResult ? tscResult.ok : null,
     tscMs: tscResult ? tscResult.elapsedMs : 0,
     tscErrors: tscResult ? tscResult.errors : [],
+    factGraph: factGraphResult,
+    factGraphOk: factGraphResult ? factGraphResult.ok : null,
+    factGraphHash: factGraphResult ? factGraphResult.graphHash : null,
+    factGraphMs: factGraphResult ? factGraphResult.elapsedMs : 0,
+    factGraphViolations: factGraphResult ? factGraphResult.violations : [],
     semguard: semguardResult,
     semguardOk: semguardResult ? semguardResult.ok : null,
     semguardMs: semguardResult ? semguardResult.elapsedMs : 0,
@@ -217,6 +263,9 @@ export async function wrapModelTurn({
   targetModel = MODEL_STRONG,
   memory = null,
   bypassLayer = false,
+  workspaceFiles = null,
+  rootDir = null,
+  factGraph = null,
   semguard = null,
 }) {
   if (typeof adapter !== "function") {
@@ -258,7 +307,7 @@ export async function wrapModelTurn({
     };
   }
 
-  const l05 = runLayer05(message, { targetModel });
+  const l05 = runLayer05(message, { targetModel, workspaceFiles, rootDir });
   if (l05.blocked) {
     const receipt = {
       mode: "sundog",
@@ -303,9 +352,15 @@ export async function wrapModelTurn({
   let pt = Number(first.promptTokens || 0);
   let ct = Number(first.completionTokens || 0);
   let costUsd = first.costUsd ?? computeArmCostUsd(usedModel, pt, ct, Number(first.neurons || 0));
-  let l15 = runLayer15(l05.kind, message, first.content, { semguard });
+  const fgOpt = factGraph === false
+    ? false
+    : {
+        ...(factGraph && typeof factGraph === "object" ? factGraph : {}),
+        ...(workspaceFiles ? { workspaceFiles } : {}),
+      };
+  let l15 = runLayer15(l05.kind, message, first.content, { factGraph: fgOpt, semguard });
   let patched = false;
-  const maxPatches = l05.kind === "workers_code" || semguard ? 2 : 1;
+  const maxPatches = l05.kind === "workers_code" || semguard || factGraph ? 2 : 1;
 
   for (let patchRound = 0; patchRound < maxPatches && !l15.ok && l15.patchPrompt; patchRound++) {
     patched = true;
@@ -326,7 +381,7 @@ export async function wrapModelTurn({
     pt += pt2;
     ct += ct2;
     costUsd += second.costUsd ?? computeArmCostUsd(usedModel, pt2, ct2, Number(second.neurons || 0));
-    const afterPatch = runLayer15(l05.kind, message, second.content || l15.text, { semguard });
+    const afterPatch = runLayer15(l05.kind, message, second.content || l15.text, { factGraph: fgOpt, semguard });
     if (afterPatch.text && afterPatch.text.trim().length > 10) {
       l15 = {
         ...afterPatch,
@@ -348,6 +403,10 @@ export async function wrapModelTurn({
     patched,
     checkOk: l15.ok,
     issues: l15.issues,
+    factGraphOk: l15.factGraphOk,
+    factGraphHash: l15.factGraphHash,
+    factGraphMs: l15.factGraphMs,
+    factGraphViolations: l15.factGraphViolations,
     semguardOk: l15.semguardOk,
     semguardMs: l15.semguardMs,
     semguardViolations: l15.semguardViolations,
@@ -375,8 +434,12 @@ export {
   MODEL_STRONG,
   planSundogRoute,
   runEdgeSafetyGuard,
+  buildFactGraph,
   DEFAULT_WORKERS_SEMGUARD_LIBS,
   DEFAULT_WORKERS_SEMGUARD_RULES,
+  exportFactGraphDatalog,
+  extractProjectFilesFromText,
+  formatFactGraphContext,
   formatSemguardIssues,
   parseSemguardJson,
   resolveSemguardBin,
@@ -384,4 +447,5 @@ export {
   SUNDOG_LESSONS,
   typecheckWorkersFiles,
   typecheckWorkersTs,
+  verifyFactGraph,
 };

@@ -314,6 +314,18 @@ function extractWranglerFacts(file, rawText, addFact) {
   if (obj.ai?.binding) {
     addFact("declares_binding", file, String(obj.ai.binding), file, 1, { kind: "ai" });
   }
+  if (obj.browser?.binding) {
+    addFact("declares_binding", file, String(obj.browser.binding), file, 1, { kind: "browser" });
+  }
+  if (obj.version_metadata?.binding) {
+    addFact("declares_binding", file, String(obj.version_metadata.binding), file, 1, { kind: "version_metadata" });
+  }
+  for (const wl of obj.worker_loaders || []) {
+    if (wl?.binding) addFact("declares_binding", file, String(wl.binding), file, 1, { kind: "worker_loader" });
+  }
+  for (const pl of obj.pipelines || []) {
+    if (pl?.binding) addFact("declares_binding", file, String(pl.binding), file, 1, { kind: "pipeline" });
+  }
   for (const svc of obj.services || []) {
     if (svc?.binding) addFact("declares_binding", file, String(svc.binding), file, 1, { kind: "service" });
   }
@@ -447,7 +459,8 @@ function extractTsFacts(file, body, allFileSet, addFact) {
       return;
     } else if (ts.isPropertyAccessExpression(node)) {
       const targetText = node.expression.getText(sf);
-      if (targetText === "env" || targetText === "this.env" || targetText.endsWith(".env")) {
+      const isProcessEnv = targetText === "process.env" || targetText.endsWith(".process.env");
+      if (!isProcessEnv && (targetText === "env" || targetText === "this.env" || targetText.endsWith(".env"))) {
         const key = node.name.text;
         const parent = node.parent;
         const accessedAsBinding = Boolean(
@@ -457,6 +470,13 @@ function extractTsFacts(file, body, allFileSet, addFact) {
           inSymbol: scopeName,
           accessedAsBinding,
         });
+      }
+    } else if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      if (/\bCREATE\s+(?:TEMP(?:ORARY)?\s+)?TABLE\b/i.test(node.text)) {
+        const baseLine = lineOf(sf, node.getStart(sf));
+        for (const created of extractCreateTables(node.text)) {
+          addFact("defines_table", file, created.table, file, baseLine + created.line - 1, { inline: true });
+        }
       }
     } else if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name) && node.initializer) {
       const initText = node.initializer.getText(sf);
@@ -685,12 +705,14 @@ export function verifyFactGraph(graph, options = {}) {
     }
   }
 
+  const nonWorkerPathRe = /(?:^|\/)(?:scripts|test|tests|bench|benchmarks|tools|examples)\/|(?:^|\/)(?:vite|vitest|tailwind|postcss|eslint|playwright)\.config\./i;
   const allowedSecrets = new Set(options.allowedUnboundEnvKeys || []);
-  const secretKeyRe = /(?:_KEY|_SECRET|_TOKEN|_PASSWORD|_API_KEY|_URL|_ENDPOINT)$/i;
+  const secretKeyRe = /(?:_KEY|_SECRET|_TOKEN|_PASSWORD|_API_KEY|_URL|_ENDPOINT|_EMAILS?|_ORIGIN|_SCOPE|_ISS|_AUD|_ID|_VERSION|_SQL)$/i;
   const seenMissingBindings = new Set();
   if (hasWrangler) {
     for (const f of graph.facts) {
       if (f.kind === "reads_env") {
+        if (nonWorkerPathRe.test(f.file)) continue;
         const key = f.object;
         if (declaredBindings.has(key) || allowedSecrets.has(key)) continue;
         if (!f.meta?.accessedAsBinding && secretKeyRe.test(key)) continue;
@@ -761,7 +783,6 @@ export function verifyFactGraph(graph, options = {}) {
     }
   }
 
-  const nonWorkerPathRe = /(?:^|\/)(?:scripts|test|tests|bench|benchmarks|tools|examples)\/|(?:^|\/)(?:vite|vitest|tailwind|postcss|eslint|playwright)\.config\./i;
   for (const f of graph.facts) {
     if (nonWorkerPathRe.test(f.file)) continue;
     if (f.kind === "calls_symbol" && (f.object === "eval" || f.object === "new Function")) {

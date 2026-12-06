@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "@sinclair/typebox";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const KERNEL_URL = new URL("../kernel/index.mjs", import.meta.url).href;
+const REAL_FILE = fs.realpathSync(fileURLToPath(import.meta.url));
+const HERE = path.dirname(REAL_FILE);
+const KERNEL_URL = pathToFileURL(path.resolve(HERE, "../kernel/index.mjs")).href;
 
 type KernelModule = {
   buildFactGraph: (input: { rootDir?: string }) => {

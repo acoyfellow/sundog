@@ -130,7 +130,7 @@ function extractCandidateFiles(text) {
     const filePath = m[1].trim();
     if (!/\.(?:ts|tsx|mts|js|mjs)$/i.test(filePath)) continue;
     let body = m[2].trim();
-    const f = body.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```$/);
+    const f = body.match(/```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```/);
     if (f) body = f[1].trim();
     files[filePath] = body;
   }
@@ -149,10 +149,30 @@ export function runLayer15(kind, message, rawOutput, options = {}) {
   let semguardResult = null;
   let candidateFiles = null;
 
-  if (kind === "workers_code" && sanitized.text && sanitized.text.trim().length > 0) {
+  const fgCfg = options.factGraph && typeof options.factGraph === "object" ? options.factGraph : {};
+  const hasWorkspaceWrangler = Boolean(
+    fgCfg.workspaceFiles &&
+      Object.keys(fgCfg.workspaceFiles).some((k) => /(?:^|\/)wrangler\.jsonc?$/i.test(k)),
+  );
+  const shouldTypecheck =
+    sanitized.text &&
+    sanitized.text.trim().length > 0 &&
+    (kind === "workers_code" ||
+      (hasWorkspaceWrangler && /===\s*FILE:\s*[^\s=]+\.(?:ts|tsx|mts)\s*===/i.test(sanitized.text)));
+
+  if (shouldTypecheck) {
     candidateFiles = extractCandidateFiles(sanitized.text);
-    if (Object.keys(candidateFiles).length > 0) {
-      tscResult = typecheckWorkersFiles(candidateFiles);
+    const mergedTsFiles = {};
+    if (fgCfg.workspaceFiles) {
+      for (const [k, v] of Object.entries(fgCfg.workspaceFiles)) {
+        if (/\.(?:ts|tsx|mts|js|mjs)$/i.test(k)) mergedTsFiles[k] = v;
+      }
+    }
+    for (const [k, v] of Object.entries(candidateFiles)) {
+      mergedTsFiles[k] = v;
+    }
+    if (Object.keys(mergedTsFiles).length > 0) {
+      tscResult = typecheckWorkersFiles(mergedTsFiles);
       if (!tscResult.ok) {
         for (const err of tscResult.errors.slice(0, 6)) {
           let hint = "";
@@ -160,6 +180,8 @@ export function runLayer15(kind, message, rawOutput, options = {}) {
             hint = " (Hint: use `obj.httpMetadata?.contentType`)";
           } else if (err.includes("DurableObjectBranded")) {
             hint = " (Hint: type the binding in `Env` as non-generic `DurableObjectNamespace` and ensure the class `extends DurableObject` imported from `\"cloudflare:workers\"`)";
+          } else if (err.includes("'enqueue'") && err.includes("Queue")) {
+            hint = " (Hint: Cloudflare Queues uses `await env.<QUEUE>.send(body)`, not `.enqueue()`)";
           }
           issues.push(`TypeScript compiler error: ${err}${hint}`);
         }
@@ -169,7 +191,6 @@ export function runLayer15(kind, message, rawOutput, options = {}) {
 
   const fgEnabled = options.factGraph !== false && (Boolean(options.factGraph) || kind === "workers_code");
   if (fgEnabled && sanitized.text && sanitized.text.trim().length > 0) {
-    const fgCfg = options.factGraph && typeof options.factGraph === "object" ? options.factGraph : {};
     const parsedFiles = extractProjectFilesFromText(sanitized.text);
     const mergedFiles = fgCfg.workspaceFiles ? { ...fgCfg.workspaceFiles, ...parsedFiles } : parsedFiles;
     if (Object.keys(mergedFiles).length > 0) {

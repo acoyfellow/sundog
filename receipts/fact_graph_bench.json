@@ -1,26 +1,26 @@
 {
   "benchmark": "sundog_fact_graph_cross_artifact_ablation",
-  "generated_at": "2026-12-05T11:29:32.112Z",
+  "generated_at": "2026-12-06T10:30:58.545Z",
   "model": "@cf/openai/gpt-oss-20b",
   "tasks": 6,
   "summary": {
     "raw": {
-      "passed": 0,
-      "tscOk": 0,
-      "factGraphOk": 2,
-      "costUsd": 0.001935
+      "passed": 1,
+      "tscOk": 1,
+      "factGraphOk": 3,
+      "costUsd": 0.00199
     },
     "tscOnly": {
-      "passed": 0,
-      "tscOk": 3,
-      "factGraphOk": 0,
-      "costUsd": 0.00602
+      "passed": 1,
+      "tscOk": 4,
+      "factGraphOk": 1,
+      "costUsd": 0.004733
     },
     "factGraph": {
-      "passed": 4,
-      "tscOk": 4,
-      "factGraphOk": 5,
-      "costUsd": 0.005319
+      "passed": 5,
+      "tscOk": 5,
+      "factGraphOk": 6,
+      "costUsd": 0.003854
     }
   },
   "rows": [
@@ -30,15 +30,15 @@
         "passed": false,
         "tscOk": false,
         "tscErrors": [
-          "TS1160 (line 130:1): Unterminated template literal.",
-          "TS2339 (line 76:17): Property 'description' does not exist on type 'object'.",
-          "TS2339 (line 77:17): Property 'amount' does not exist on type 'object'."
+          "TS1160 (line 131:1): Unterminated template literal.",
+          "TS2339 (line 98:29): Property 'lastInsertId' does not exist on type 'D1Result<Record<string, unknown>>'.",
+          "TS2349 (line 130:1): This expression is not callable.   Type 'String' has no call signatures."
         ],
         "factGraphOk": true,
         "factGraphViolations": [],
-        "graphHash": "6b61bf3526b63c41",
-        "costUsd": 0.0002839,
-        "latencyMs": 6570
+        "graphHash": "0aba28e96e6383ba",
+        "costUsd": 0.0002851,
+        "latencyMs": 6384
       },
       "tscOnly": {
         "passed": false,
@@ -46,12 +46,12 @@
         "tscErrors": [],
         "factGraphOk": false,
         "factGraphViolations": [
-          "sql_table_missing_in_migrations@src/worker.ts:20"
+          "sql_table_missing_in_migrations@src/worker.ts:11"
         ],
-        "graphHash": "d7c696bbb5efdbf8",
-        "patched": true,
-        "costUsd": 0.000756,
-        "latencyMs": 45521
+        "graphHash": "0be103079bc29ad9",
+        "patched": false,
+        "costUsd": 0.0002149,
+        "latencyMs": 3135
       },
       "factGraph": {
         "passed": true,
@@ -59,10 +59,10 @@
         "tscErrors": [],
         "factGraphOk": true,
         "factGraphViolations": [],
-        "graphHash": "3aae8b4521566b09",
+        "graphHash": "de56d90e2d84f63b",
         "patched": false,
-        "costUsd": 0.0002089,
-        "latencyMs": 2794
+        "costUsd": 0.0002298,
+        "latencyMs": 3047
       }
     },
     {
@@ -71,32 +71,35 @@
         "passed": false,
         "tscOk": false,
         "tscErrors": [
-          "TS1160 (line 84:1): Unterminated template literal.",
-          "TS2349 (line 83:1): This expression is not callable.   Type 'String' has no call signatures."
+          "TS1443 (line 70:3): Module declaration names may only use ' or \" quoted strings.",
+          "TS1443 (line 75:24): Module declaration names may only use ' or \" quoted strings.",
+          "TS1443 (line 75:52): Module declaration names may only use ' or \" quoted strings."
         ],
         "factGraphOk": false,
         "factGraphViolations": [
-          "env_type_missing_for_binding@wrangler.jsonc:1",
+          "binding_missing_in_wrangler@src/worker.ts:59",
           "do_class_not_exported@wrangler.jsonc:1"
         ],
-        "graphHash": "0ad08ea36acd2efb",
-        "costUsd": 0.0001981,
-        "latencyMs": 4512
+        "graphHash": "7def403dd339ef37",
+        "costUsd": 0.0002491,
+        "latencyMs": 4260
       },
       "tscOnly": {
         "passed": false,
-        "tscOk": true,
-        "tscErrors": [],
+        "tscOk": false,
+        "tscErrors": [
+          "TS2416 (line 22:3): Property 'ctx' in type 'Worker' is not assignable to the same property in base type 'WorkerEntrypoint<Env, {}>'.   Type 'ExecutionContext<unknown>' is not assignable to type 'ExecutionContext<{}>'.     Type 'unknown' is not assignable to type '{}'."
+        ],
         "factGraphOk": false,
         "factGraphViolations": [
-          "binding_missing_in_wrangler@src/worker.ts:28",
+          "binding_missing_in_wrangler@src/worker.ts:33",
           "env_type_missing_for_binding@wrangler.jsonc:1",
           "do_class_not_exported@wrangler.jsonc:1"
         ],
-        "graphHash": "511adc2b2baaccbd",
+        "graphHash": "733e29a841d64732",
         "patched": true,
-        "costUsd": 0.0014085,
-        "latencyMs": 17057
+        "costUsd": 0.0010893,
+        "latencyMs": 27023
       },
       "factGraph": {
         "passed": true,
@@ -104,10 +107,10 @@
         "tscErrors": [],
         "factGraphOk": true,
         "factGraphViolations": [],
-        "graphHash": "8915fb16456bd545",
+        "graphHash": "679e0f05f7e4aa9a",
         "patched": true,
-        "costUsd": 0.0015228,
-        "latencyMs": 17110
+        "costUsd": 0.0010299,
+        "latencyMs": 26281
       }
     },
     {
@@ -116,26 +119,27 @@
         "passed": false,
         "tscOk": false,
         "tscErrors": [
-          "TS1160 (line 140:1): Unterminated template literal.",
-          "TS2304 (line 38:22): Cannot find name 'QueueBatch'.",
-          "TS2339 (line 47:31): Property 'enqueue' does not exist on type 'Queue<unknown>'."
+          "TS1160 (line 142:1): Unterminated template literal.",
+          "TS2339 (line 69:25): Property 'enqueue' does not exist on type 'Queue<unknown>'.",
+          "TS2339 (line 83:39): Property 'pull' does not exist on type 'Queue<unknown>'."
         ],
         "factGraphOk": false,
         "factGraphViolations": [
-          "binding_missing_in_wrangler@src/worker.ts:47",
-          "binding_missing_in_wrangler@src/worker.ts:132",
-          "env_type_missing_for_binding@wrangler.jsonc:1"
+          "binding_missing_in_wrangler@src/worker.ts:69",
+          "env_type_missing_for_binding@wrangler.jsonc:1",
+          "queue_consumer_missing_handler@wrangler.jsonc:1"
         ],
-        "graphHash": "24ab471d1032c982",
-        "costUsd": 0.0003168,
-        "latencyMs": 6792
+        "graphHash": "751798c0e8321987",
+        "costUsd": 0.0003603,
+        "latencyMs": 6638
       },
       "tscOnly": {
         "passed": false,
         "tscOk": false,
         "tscErrors": [
-          "TS2416 (line 14:9): Property 'fetch' in type 'default' is not assignable to the same property in base type 'WorkerEntrypoint<Env, {}>'.   Type '(request: Request<unknown, CfProperties<unknown>>, env: Env, ctx: ExecutionContext<unknown>) => Promise<Response>' is not assignable to type '(request: Request<unknown, CfProperties<unknown>>) => Response | Promise<Response>'.     Target signature provides too few arguments. Expected 3 or more, but got 1.",
-          "TS2339 (line 38:44): Property 'data' does not exist on type 'Message<unknown>'."
+          "TS2416 (line 8:9): Property 'fetch' in type 'Worker' is not assignable to the same property in base type 'WorkerEntrypoint<Env, {}>'.   Type '(request: Request<unknown, CfProperties<unknown>>, env: Env, ctx: ExecutionContext<unknown>) => Promise<Response>' is not assignable to type '(request: Request<unknown, CfProperties<unknown>>) => Response | Promise<Response>'.     Target signature provides too few arguments. Expected 3 or more, but got 1.",
+          "TS2416 (line 33:9): Property 'scheduled' in type 'Worker' is not assignable to the same property in base type 'WorkerEntrypoint<Env, {}>'.   Type '(controller: ScheduledController, env: Env, ctx: ExecutionContext<unknown>) => Promise<void>' is not assignable to type '(controller: ScheduledController) => void | Promise<void>'.     Target signature provides too few arguments. Expected 3 or more, but got 1.",
+          "TS7022 (line 38:13): 'res' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer."
         ],
         "factGraphOk": false,
         "factGraphViolations": [
@@ -143,77 +147,56 @@
           "env_type_missing_for_binding@wrangler.jsonc:1",
           "queue_consumer_missing_handler@wrangler.jsonc:1"
         ],
-        "graphHash": "fb203ef61875da02",
+        "graphHash": "fe1d2e6a2ae32046",
         "patched": true,
-        "costUsd": 0.0013025,
-        "latencyMs": 16751
+        "costUsd": 0.0014214,
+        "latencyMs": 14361
       },
       "factGraph": {
-        "passed": false,
-        "tscOk": false,
-        "tscErrors": [
-          "TS2339 (line 16:28): Property 'enqueue' does not exist on type 'Queue<unknown>'."
-        ],
-        "factGraphOk": false,
-        "factGraphViolations": [
-          "binding_missing_in_wrangler@src/worker.ts:16",
-          "env_type_missing_for_binding@wrangler.jsonc:1",
-          "queue_consumer_missing_handler@wrangler.jsonc:1"
-        ],
-        "graphHash": "ea1d5293100cf652",
-        "patched": true,
-        "costUsd": 0.0010028,
-        "latencyMs": 10456
+        "passed": true,
+        "tscOk": true,
+        "tscErrors": [],
+        "factGraphOk": true,
+        "factGraphViolations": [],
+        "graphHash": "51ef219a31eea6a2",
+        "patched": false,
+        "costUsd": 0.0002187,
+        "latencyMs": 39709
       }
     },
     {
       "taskId": "fg-04-layer-boundary-domain",
       "raw": {
-        "passed": false,
-        "tscOk": false,
-        "tscErrors": [
-          "src/domain/invoice.ts: TS1005 (line 63:6): ';' expected.",
-          "src/domain/invoice.ts: TS1005 (line 63:41): ';' expected.",
-          "src/domain/invoice.ts: TS1005 (line 63:53): ';' expected."
-        ],
+        "passed": true,
+        "tscOk": true,
+        "tscErrors": [],
+        "factGraphOk": true,
+        "factGraphViolations": [],
+        "graphHash": "f6e7448e3402b33c",
+        "costUsd": 0.0003968,
+        "latencyMs": 9705
+      },
+      "tscOnly": {
+        "passed": true,
+        "tscOk": true,
+        "tscErrors": [],
         "factGraphOk": true,
         "factGraphViolations": [],
         "graphHash": "311b9e2670e825f6",
-        "costUsd": 0.000395,
-        "latencyMs": 9280
-      },
-      "tscOnly": {
-        "passed": false,
-        "tscOk": false,
-        "tscErrors": [
-          "src/domain/invoice.ts: TS1443 (line 22:2): Module declaration names may only use ' or \" quoted strings.",
-          "src/domain/invoice.ts: TS1160 (line 76:1): Unterminated template literal.",
-          "src/domain/invoice.ts: TS2349 (line 20:1): This expression is not callable.   Type 'String' has no call signatures."
-        ],
-        "factGraphOk": false,
-        "factGraphViolations": [
-          "binding_missing_in_wrangler@src/domain/invoice.ts:40",
-          "binding_missing_in_wrangler@src/domain/invoice.ts:71"
-        ],
-        "graphHash": "f0777c735b0353cf",
         "patched": false,
-        "costUsd": 0.0002709,
-        "latencyMs": 2998
+        "costUsd": 0.0002688,
+        "latencyMs": 3466
       },
       "factGraph": {
-        "passed": false,
-        "tscOk": false,
-        "tscErrors": [
-          "src/domain/invoice.ts: TS1443 (line 34:2): Module declaration names may only use ' or \" quoted strings.",
-          "src/domain/invoice.ts: TS1160 (line 75:1): Unterminated template literal.",
-          "src/domain/invoice.ts: TS7053 (line 11:23): Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ paid: string; unpaid: string; overdue: string; }'."
-        ],
+        "passed": true,
+        "tscOk": true,
+        "tscErrors": [],
         "factGraphOk": true,
         "factGraphViolations": [],
-        "graphHash": "89db4b90c439ee79",
+        "graphHash": "311b9e2670e825f6",
         "patched": false,
-        "costUsd": 0.0003017,
-        "latencyMs": 4380
+        "costUsd": 0.0002961,
+        "latencyMs": 5206
       }
     },
     {
@@ -222,20 +205,15 @@
         "passed": false,
         "tscOk": false,
         "tscErrors": [
-          "src/worker.ts: TS1443 (line 83:3): Module declaration names may only use ' or \" quoted strings.",
-          "src/worker.ts: TS1005 (line 89:4): ';' expected.",
-          "src/worker.ts: TS1443 (line 98:3): Module declaration names may only use ' or \" quoted strings."
+          "src/worker.ts: TS1127 (line 1:1): Invalid character.",
+          "src/worker.ts: TS1127 (line 1:2): Invalid character.",
+          "src/worker.ts: TS1127 (line 1:3): Invalid character."
         ],
-        "factGraphOk": false,
-        "factGraphViolations": [
-          "binding_missing_in_wrangler@src/worker.ts:52",
-          "binding_missing_in_wrangler@src/worker.ts:111",
-          "env_type_missing_for_binding@wrangler.jsonc:1",
-          "webhook_secret_chokepoint@src/worker.ts:92"
-        ],
-        "graphHash": "db968c3bc7b9ed08",
-        "costUsd": 0.000355,
-        "latencyMs": 6664
+        "factGraphOk": true,
+        "factGraphViolations": [],
+        "graphHash": "3d275bcc4029f683",
+        "costUsd": 0.000382,
+        "latencyMs": 9130
       },
       "tscOnly": {
         "passed": false,
@@ -244,14 +222,14 @@
         "factGraphOk": false,
         "factGraphViolations": [
           "binding_missing_in_wrangler@src/config/secrets.ts:2",
-          "binding_missing_in_wrangler@src/worker.ts:44",
+          "binding_missing_in_wrangler@src/worker.ts:46",
           "env_type_missing_for_binding@wrangler.jsonc:1",
           "env_type_missing_for_binding@wrangler.jsonc:1"
         ],
-        "graphHash": "c513d3d330bae1ac",
+        "graphHash": "3d3e95e32dbe4ff0",
         "patched": true,
-        "costUsd": 0.0006565,
-        "latencyMs": 5666
+        "costUsd": 0.000854,
+        "latencyMs": 10665
       },
       "factGraph": {
         "passed": true,
@@ -259,10 +237,10 @@
         "tscErrors": [],
         "factGraphOk": true,
         "factGraphViolations": [],
-        "graphHash": "a91ef466d13563c5",
+        "graphHash": "541661084a052a36",
         "patched": true,
-        "costUsd": 0.0007934,
-        "latencyMs": 7386
+        "costUsd": 0.0007765,
+        "latencyMs": 8393
       }
     },
     {
@@ -271,58 +249,56 @@
         "passed": false,
         "tscOk": false,
         "tscErrors": [
-          "TS1109 (line 50:41): Expression expected.",
-          "TS1109 (line 54:50): Expression expected.",
-          "TS1160 (line 177:1): Unterminated template literal."
+          "TS1160 (line 150:1): Unterminated template literal.",
+          "TS2349 (line 149:1): This expression is not callable.   Type 'String' has no call signatures."
         ],
         "factGraphOk": false,
         "factGraphViolations": [
-          "binding_missing_in_wrangler@src/worker.ts:33",
+          "binding_missing_in_wrangler@src/worker.ts:24",
+          "binding_missing_in_wrangler@src/worker.ts:25",
+          "binding_missing_in_wrangler@src/worker.ts:144",
+          "env_type_missing_for_binding@wrangler.jsonc:1",
+          "env_type_missing_for_binding@wrangler.jsonc:1",
+          "env_type_missing_for_binding@wrangler.jsonc:1",
+          "do_class_not_exported@wrangler.jsonc:1",
+          "sql_table_missing_in_migrations@src/worker.ts:74"
+        ],
+        "graphHash": "8e9aff7e4569ceed",
+        "costUsd": 0.0003171,
+        "latencyMs": 9047
+      },
+      "tscOnly": {
+        "passed": false,
+        "tscOk": true,
+        "tscErrors": [],
+        "factGraphOk": false,
+        "factGraphViolations": [
+          "binding_missing_in_wrangler@src/worker.ts:18",
           "binding_missing_in_wrangler@src/worker.ts:34",
-          "binding_missing_in_wrangler@src/worker.ts:153",
+          "binding_missing_in_wrangler@src/worker.ts:52",
           "env_type_missing_for_binding@wrangler.jsonc:1",
           "env_type_missing_for_binding@wrangler.jsonc:1",
           "env_type_missing_for_binding@wrangler.jsonc:1",
           "do_class_not_exported@wrangler.jsonc:1"
         ],
-        "graphHash": "977131ec34875518",
-        "costUsd": 0.0003858,
-        "latencyMs": 7779
+        "graphHash": "725d7c9d740c7ae3",
+        "patched": true,
+        "costUsd": 0.0008845,
+        "latencyMs": 12462
       },
-      "tscOnly": {
+      "factGraph": {
         "passed": false,
         "tscOk": false,
         "tscErrors": [
-          "TS2339 (line 23:29): Property 'ORDERS_DB' does not exist on type 'Env'.",
-          "TS2339 (line 45:20): Property 'SNAPSHOTS' does not exist on type 'Env'.",
-          "TS2322 (line 54:9): Type '(request: Request<unknown, CfProperties<unknown>>, env: Env, ctx: ExecutionContext<unknown>) => Promise<Response>' is not assignable to type '(request: Request<unknown, CfProperties<unknown>>) => Response | Promise<Response>'.   Target signature provides too few arguments. Expected 3 or more, but got 1."
+          "TS2339 (line 27:20): Property 'ORDERS_D1' does not exist on type 'Env'.",
+          "TS2339 (line 41:20): Property 'COLD_R2' does not exist on type 'Env'."
         ],
-        "factGraphOk": false,
-        "factGraphViolations": [
-          "binding_missing_in_wrangler@src/worker.ts:23",
-          "binding_missing_in_wrangler@src/worker.ts:45",
-          "binding_missing_in_wrangler@src/worker.ts:55",
-          "env_type_missing_for_binding@wrangler.jsonc:1",
-          "env_type_missing_for_binding@wrangler.jsonc:1",
-          "env_type_missing_for_binding@wrangler.jsonc:1",
-          "do_class_not_exported@wrangler.jsonc:1",
-          "sql_table_missing_in_migrations@src/worker.ts:23"
-        ],
-        "graphHash": "06abb9fd002fd8ff",
-        "patched": true,
-        "costUsd": 0.0016257,
-        "latencyMs": 17447
-      },
-      "factGraph": {
-        "passed": true,
-        "tscOk": true,
-        "tscErrors": [],
         "factGraphOk": true,
         "factGraphViolations": [],
-        "graphHash": "06d40587269635c0",
+        "graphHash": "3ef9e994ed9056ae",
         "patched": true,
-        "costUsd": 0.0014889,
-        "latencyMs": 16157
+        "costUsd": 0.0013035,
+        "latencyMs": 15749
       }
     }
   ]

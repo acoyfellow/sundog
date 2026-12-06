@@ -132,34 +132,42 @@ const TASKS = [
 ];
 
 async function gwAdapter(req) {
-  const res = await fetch(GW_URL, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${GW_KEY}`,
-    },
-    body: JSON.stringify({
-      model: req.model || BASE_MODEL,
-      messages: req.messages,
-      max_tokens: Math.max(2048, Number(req.maxTokens || 2048)),
-      temperature: 0,
-      sundog_force_tier: "workers_ai",
-      sundog_bypass_lessons: true,
-    }),
-    signal: AbortSignal.timeout(90000),
-  });
-  if (!res.ok) {
-    throw new Error(`GW HTTP ${res.status}: ${(await res.text()).slice(0, 180)}`);
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(GW_URL, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${GW_KEY}`,
+        },
+        body: JSON.stringify({
+          model: req.model || BASE_MODEL,
+          messages: req.messages,
+          max_tokens: Math.max(2048, Number(req.maxTokens || 2048)),
+          temperature: 0,
+          sundog_force_tier: "workers_ai",
+          sundog_bypass_lessons: true,
+        }),
+        signal: AbortSignal.timeout(150000),
+      });
+      if (!res.ok) {
+        throw new Error(`GW HTTP ${res.status}: ${(await res.text()).slice(0, 180)}`);
+      }
+      const d = await res.json();
+      const content = String(d?.choices?.[0]?.message?.content || "").trim();
+      const u = d?.usage || {};
+      return {
+        content,
+        promptTokens: Number(u.prompt_tokens || 0),
+        completionTokens: Number(u.completion_tokens || 0),
+        neurons: Number(u.neurons || 0),
+      };
+    } catch (err) {
+      lastErr = err;
+    }
   }
-  const d = await res.json();
-  const content = String(d?.choices?.[0]?.message?.content || "").trim();
-  const u = d?.usage || {};
-  return {
-    content,
-    promptTokens: Number(u.prompt_tokens || 0),
-    completionTokens: Number(u.completion_tokens || 0),
-    neurons: Number(u.neurons || 0),
-  };
+  throw lastErr;
 }
 
 function gradeOutput(task, content) {

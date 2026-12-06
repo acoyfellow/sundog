@@ -162,7 +162,7 @@ export function extractProjectFilesFromText(text) {
   for (const m of matches) {
     const filePath = normalizeRel(m[1].trim());
     let body = m[2].trim();
-    const fenced = body.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```$/);
+    const fenced = body.match(/```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```/);
     if (fenced) body = fenced[1].trim();
     files[filePath] = body;
   }
@@ -240,16 +240,14 @@ function extractSqlTableRefs(sqlText) {
 
 function extractCreateTables(sqlText) {
   const tables = [];
-  const lines = String(sqlText || "").split("\n");
+  const s = String(sqlText || "");
   const re = /\bCREATE\s+(?:TEMP(?:ORARY)?\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`"\]]?/gi;
-  for (let i = 0; i < lines.length; i++) {
-    re.lastIndex = 0;
-    let m;
-    while ((m = re.exec(lines[i])) !== null) {
-      const table = m[1];
-      if (table && !SQL_KEYWORDS.has(table.toLowerCase())) {
-        tables.push({ table, line: i + 1 });
-      }
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    const table = m[1];
+    if (table && !SQL_KEYWORDS.has(table.toLowerCase())) {
+      const line = s.slice(0, m.index).split("\n").length;
+      tables.push({ table, line });
     }
   }
   return tables;
@@ -451,7 +449,14 @@ function extractTsFacts(file, body, allFileSet, addFact) {
       const targetText = node.expression.getText(sf);
       if (targetText === "env" || targetText === "this.env" || targetText.endsWith(".env")) {
         const key = node.name.text;
-        addFact("reads_env", file, key, file, lineOf(sf, node.getStart(sf)), { inSymbol: scopeName });
+        const parent = node.parent;
+        const accessedAsBinding = Boolean(
+          parent && ts.isPropertyAccessExpression(parent) && parent.expression === node,
+        );
+        addFact("reads_env", file, key, file, lineOf(sf, node.getStart(sf)), {
+          inSymbol: scopeName,
+          accessedAsBinding,
+        });
       }
     } else if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name) && node.initializer) {
       const initText = node.initializer.getText(sf);
@@ -681,12 +686,14 @@ export function verifyFactGraph(graph, options = {}) {
   }
 
   const allowedSecrets = new Set(options.allowedUnboundEnvKeys || []);
+  const secretKeyRe = /(?:_KEY|_SECRET|_TOKEN|_PASSWORD|_API_KEY|_URL|_ENDPOINT)$/i;
   const seenMissingBindings = new Set();
   if (hasWrangler) {
     for (const f of graph.facts) {
       if (f.kind === "reads_env") {
         const key = f.object;
         if (declaredBindings.has(key) || allowedSecrets.has(key)) continue;
+        if (!f.meta?.accessedAsBinding && secretKeyRe.test(key)) continue;
         if (seenMissingBindings.has(`${f.file}:${key}`)) continue;
         seenMissingBindings.add(`${f.file}:${key}`);
         addViolation(
@@ -754,7 +761,9 @@ export function verifyFactGraph(graph, options = {}) {
     }
   }
 
+  const nonWorkerPathRe = /(?:^|\/)(?:scripts|test|tests|bench|benchmarks|tools|examples)\/|(?:^|\/)(?:vite|vitest|tailwind|postcss|eslint|playwright)\.config\./i;
   for (const f of graph.facts) {
+    if (nonWorkerPathRe.test(f.file)) continue;
     if (f.kind === "calls_symbol" && (f.object === "eval" || f.object === "new Function")) {
       addViolation(
         "no_eval_in_worker",
@@ -835,6 +844,9 @@ export function formatFactGraphContext(graph, maxChars = 2400) {
   const bindings = graph.facts
     .filter((f) => f.kind === "declares_binding")
     .map((f) => `${f.object}:${f.meta.kind}${f.meta.className ? `(${f.meta.className})` : ""}`);
+  const queueConsumers = graph.facts
+    .filter((f) => f.kind === "declares_queue_consumer")
+    .map((f) => f.object);
   const migrations = graph.facts
     .filter((f) => f.kind === "declares_do_migration")
     .map((f) => `${f.object}[${f.meta.mode}]`);
@@ -853,7 +865,11 @@ export function formatFactGraphContext(graph, maxChars = 2400) {
 
   const lines = [
     `PROJECT FACT GRAPH (hash=${graph.graphHash}, files=${graph.summary.files}, facts=${graph.summary.facts}):`,
+    `- workspace files: ${graph.files.slice(0, 20).join(", ")}`,
     bindings.length ? `- wrangler bindings: ${bindings.join(", ")}` : "- wrangler bindings: none",
+    queueConsumers.length
+      ? `- queue consumers: ${queueConsumers.join(", ")} (Worker must export async queue(batch, env) and producers use env.<BINDING>.send(...))`
+      : null,
     migrations.length ? `- DO migrations: ${migrations.join(", ")}` : null,
     tables.length ? `- SQL tables: ${tables.join(", ")}` : null,
     classes.length ? `- exported classes: ${classes.join(", ")}` : null,

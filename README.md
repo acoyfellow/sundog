@@ -2,7 +2,7 @@
 
 **Prompts are wishes. Wrap any AI model in real checks.**
 
-Sundog is a model-agnostic `.5 / 1.5` harness kernel that sits before and after any LLM at the Cloudflare execution boundary.
+Sundog is a **Model-Agnostic Guard & Verifier** (`Layer 0.5 / 1.5`) delivered as a drop-in JavaScript library, CLI, and Cloudflare Worker proxy. It runs before and after any LLM or coding agent to block unsafe commands in `9 µs`, route easy calls cheaply, and check generated code with a real TypeScript compiler and project Fact Graph before you see it.
 
 [Live Overview](https://sundog.customer0.dev) · [Chat A/B](https://sundog.customer0.dev/chat) · [Benchmarks](https://sundog.customer0.dev/bench) · [Lab](https://sundog.customer0.dev/lab) · [Architecture](docs/ARCHITECTURE.md)
 

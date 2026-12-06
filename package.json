@@ -3,7 +3,7 @@
   "version": "0.97.0",
   "type": "module",
   "private": true,
-  "description": "Wrap any local or Workers AI model with verified lessons, surgical PATCH repair, and kilobyte self-training edge models.",
+  "description": "Model-Agnostic Guard & Verifier (Layer 0.5 / 1.5): 16.6 KB safety guard, AST + Wrangler + SQL Fact Graph, in-process Workers tsc, and bounded repair for any LLM or coding agent.",
   "bin": {
     "sundog": "./bin/sundog.mjs"
   },

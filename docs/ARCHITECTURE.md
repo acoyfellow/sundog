@@ -1,6 +1,6 @@
-# Sundog v0.96 Architecture — The `.5` and `1.5` Model-Wrapping Harness Kernel
+# Sundog v0.97 Architecture: Model-Agnostic Guard & Verifier (Layer 0.5 / 1.5)
 
-Sundog is **not a single model**. It is a **model-agnostic harness kernel** that sits between coding/agent harnesses (Pi, OpenCode, Claude Code, `/chat`, `/bench`) and any underlying LLM (Workers AI 2B–120B, local MLX LoRAs, or frontier SOTAs).
+Sundog is a **Model-Agnostic Guard & Verifier** that sits between coding agents (Pi, OpenCode, Claude Code, `/chat`, `/bench`) and any underlying LLM (Workers AI 2B-120B, local MLX LoRAs, or frontier models).
 
 ```
 Agent Harness (Pi / OpenCode / HTTP / MCP)

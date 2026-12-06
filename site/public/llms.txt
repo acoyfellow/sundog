@@ -1,6 +1,6 @@
-# Sundog (Rev 0.94)
+# Sundog (v0.97) — Model-Agnostic Guard & Verifier
 
-Core-agnostic outer-ring primitives, glass-box branchless safety circuits, microsecond self-training INT8 Durable Object models (6.2-60.5 KB), and small owned MoE LoRAs (19-28 MB) that lift any local or Workers AI model on Cloudflare CLI, Workers, field API traps, brownfield repos, and edge routing — with 0 GPUs on the edge.
+Drop-in JavaScript library, CLI, and Cloudflare Worker proxy (Layer 0.5 / 1.5) that runs before and after any LLM or coding agent: 16.6 KB fixed-point safety guard (9 µs, 0 GPUs), AST + wrangler.jsonc + SQL Fact Graph verifier, in-process Workers TypeScript compiler, optional semguard Datalog verifier, Claim-Before-Act grounding, and bounded repair.
 
 ## Live URLs
 - Overview page: https://sundog.customer0.dev/

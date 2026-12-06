@@ -844,7 +844,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
     return $.set(INITIAL_MODEL)
   },
 
-  head: () => [Head.title("Sundog — Self-Healing Cloudflare AI Stack")],
+  head: () => [Head.title("Sundog — Model-Agnostic Guard & Verifier")],
 
   update: {
     LoadedData: ($, { benchmarks, snippets, fieldKnowledge }) =>

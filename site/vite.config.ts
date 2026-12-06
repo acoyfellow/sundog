@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "vite"
 
 export default defineConfig({
-  root: import.meta.dirname,
+  root: new URL(".", import.meta.url).pathname,
   plugins: [tailwindcss()],
   server: {
     host: "127.0.0.1",

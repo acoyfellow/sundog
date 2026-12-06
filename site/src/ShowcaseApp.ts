@@ -1,7 +1,7 @@
 import { EXTERNAL_LINKS, HEADER_CLASS, HEADER_INNER_CLASS, NAV_CLASS, NAV_LINKS, PAGE_WIDTH, SITE_VERSION, navLinkClass } from "./siteNav"
 import { Component, Head } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Layer, Schema } from "effect"
+import { BrowserHost, Html } from "@effect/ui/html"
+import { Effect, Layer, Schema } from "effect"
 import {
   BenchmarksData,
   DropinTab,
@@ -828,11 +828,21 @@ const ExperimentalFooter = ShowcaseDef.fragment((h) =>
 )
 
 const ShowcaseAppBase = ShowcaseDef.make({
-  init: ($) =>
-    $.set(INITIAL_MODEL)
-      .run(LoadSiteData.make({}))
-      .run(RunWardenLab.make({ op: "status", familyId: "dns_tunnel_exfil" }))
-      .run(ScheduleHeroTick.make({ step: 0, playing: true, delayMs: HERO_STEP_MS })),
+  init: ($) => {
+    const pathname = typeof window !== "undefined" ? window.location.pathname : "/"
+    if (pathname === "/lab/warden" || pathname.startsWith("/lab/warden/")) {
+      return $.set(INITIAL_MODEL)
+        .run(LoadSiteData.make({}))
+        .run(RunWardenLab.make({ op: "status", familyId: "dns_tunnel_exfil" }))
+    }
+    if (pathname.startsWith("/lab")) {
+      return $.set(INITIAL_MODEL).run(LoadSiteData.make({}))
+    }
+    if (pathname === "/" || pathname === "") {
+      return $.set(INITIAL_MODEL).run(ScheduleHeroTick.make({ step: 0, playing: true, delayMs: HERO_STEP_MS }))
+    }
+    return $.set(INITIAL_MODEL)
+  },
 
   head: () => [Head.title("Sundog — Self-Healing Cloudflare AI Stack")],
 
@@ -1192,7 +1202,7 @@ const ShowcaseAppBase = ShowcaseDef.make({
         h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 min-w-0`).children(
           h.div.class("inline-flex items-center gap-2 font-mono text-xs text-[#61676d] mb-3").children(
             h.span.class("px-2 py-0.5 rounded-full bg-[#e4f0ea] text-[#14593f] font-semibold").children(`Sundog ${SITE_VERSION}`),
-            h.span.children("Open AI Harness Architecture")
+            h.span.children("Model-Agnostic Harness")
           ),
 
           h.h1.class("text-[30px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[20ch]").children(
@@ -2150,9 +2160,11 @@ const ShowcaseAppBase = ShowcaseDef.make({
             h.span.class("font-mono text-[11px] px-2 py-0.5 border", TIER_TAG.frontier).children("Frontier Cloud"),
             h.span.class("font-mono text-[11px] px-2 py-0.5 border", TIER_TAG.local_small).children("Sundog 0.1 (4B Compact)")
           ),
-          WinnerPlot(h, model),
-          h.div.class("border border-[#cfd2c9] bg-[#f6f6f2]").children(
-            LeaderboardTable(h, model)
+          h.div.class("min-h-[680px]").children(
+            WinnerPlot(h, model),
+            h.div.class("border border-[#cfd2c9] bg-[#f6f6f2]").children(
+              LeaderboardTable(h, model)
+            )
           ),
           h.div.class("mt-6 border border-[#cfd2c9] bg-[#f6f6f2]").children(
             h.div.class("px-4 py-2.5 bg-[#e6e7e1] border-b border-[#cfd2c9] font-mono text-[11px] uppercase tracking-[0.06em] text-[#52585e]").children(
@@ -2461,3 +2473,8 @@ export const ShowcaseApp = ShowcaseAppBase.pipe(
     )
   )
 )
+
+export function mountShowcaseApp(root: HTMLElement): void {
+  const Main = BrowserHost.mount(ShowcaseApp, {}, root)
+  Layer.launch(Main).pipe(Effect.runFork)
+}

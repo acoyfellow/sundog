@@ -1202,15 +1202,21 @@ const ShowcaseAppBase = ShowcaseDef.make({
         h.main.class(`${PAGE_WIDTH} w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 min-w-0`).children(
           h.div.class("inline-flex items-center gap-2 font-mono text-xs text-[#61676d] mb-3").children(
             h.span.class("px-2 py-0.5 rounded-full bg-[#e4f0ea] text-[#14593f] font-semibold").children(`Sundog ${SITE_VERSION}`),
-            h.span.children("Model-Agnostic Harness")
+            h.span.children("Model-Agnostic Guard & Verifier")
           ),
 
           h.h1.class("text-[30px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#171a1c] max-w-[20ch]").children(
             "Wrap any LLM in real checks."
           ),
 
-          h.p.class("mt-3 text-[15px] sm:text-[17px] text-[#454b52] leading-[1.55] max-w-[60ch]").children(
-            "Sundog sits before and after any LLM—blocking unsafe commands in 9 µs, routing simple calls cheaply, and checking generated code with a real TypeScript compiler before you see it."
+          h.p.class("mt-3 text-[15px] sm:text-[17px] text-[#454b52] leading-[1.55] max-w-[62ch]").children(
+            "Sundog is a drop-in JS library, CLI, and Cloudflare Worker proxy that runs before and after any LLM or coding agent. It blocks unsafe commands in 9 µs, routes simple calls cheaply, and verifies generated code with a real TypeScript compiler and project Fact Graph before you see it."
+          ),
+
+          h.div.class("mt-3 flex flex-wrap gap-2 font-mono text-[11px] text-[#454b52]").children(
+            h.span.class("px-2.5 py-1 bg-[#f6f6f2] border border-[#cfd2c9]").children("SDK: wrapModelTurn()"),
+            h.span.class("px-2.5 py-1 bg-[#f6f6f2] border border-[#cfd2c9]").children("CLI / Agent hook: sundog check · sundog guard"),
+            h.span.class("px-2.5 py-1 bg-[#f6f6f2] border border-[#cfd2c9]").children("Edge Proxy: OpenAI-compatible Worker")
           ),
 
           h.div.attr("data-testid", "home-mental-snapshot").class("mt-5 grid grid-cols-1 md:grid-cols-3 gap-px bg-[#cfd2c9] p-px").children(

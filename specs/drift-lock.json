@@ -50,7 +50,7 @@
       "owners": {
         "site/src/BenchPage.ts": "8e12741fe9e878f1edf79ac5d10200b128f858b9d7b0e0cdbe3bdd5f15209c9f",
         "site/src/ChatPage.ts": "2d8f249aaa32aad9e0d82706421ab7bf87d8b51e77b8df8420350edd782835ac",
-        "site/src/ShowcaseApp.ts": "a336931369fb4587171970d769309346c967f1383e577a300f862db5e27e450e",
+        "site/src/ShowcaseApp.ts": "9404f1fe89ee0fca879cb3068ba6a5077d1603415db1bf53d5d54d2c392fcc65",
         "site/src/commands.ts": "6b83d753ea4227db99928c6a506ad71f8db8873d29f76ddc4793f7d4368b55e2",
         "site/src/siteNav.ts": "c26fe621bb604ed3538759c06a73321e32a5eb25c0ad2237b49d8a95db184966",
         "site/worker/index.mjs": "711b0559162f806ffa3874b6cb3c47e1aa5ba81ecaaab06374cd7c3caa983099"

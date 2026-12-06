@@ -1,0 +1,99 @@
+const MAX_RETRIES: Int;
+const ENFORCE_WARDEN: Bool;
+
+struct State {
+    lessons_count: 0..=4,
+    retries: 0..=4,
+    upstream_calls: 0..=6,
+    blocked_calls: 0..=4,
+    exfil_reached_upstream: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            lessons_count: 0,
+            retries: 0,
+            upstream_calls: 0,
+            blocked_calls: 0,
+            exfil_reached_upstream: false,
+        }
+    }
+
+    action persist_lesson(self) -> State {
+        require self.lessons_count < 4;
+        Self { ..self, lessons_count: self.lessons_count + 1 }
+    }
+
+    action forward_benign(self) -> State {
+        require self.upstream_calls < 6;
+        Self { ..self, upstream_calls: self.upstream_calls + 1, retries: 0 }
+    }
+
+    action retry_compiler_fix(self) -> State {
+        require self.retries < MAX_RETRIES;
+        require self.upstream_calls < 6;
+        Self {
+            ..self,
+            retries: self.retries + 1,
+            upstream_calls: self.upstream_calls + 1,
+        }
+    }
+
+    action block_exfil(self) -> State {
+        require ENFORCE_WARDEN;
+        require self.blocked_calls < 4;
+        Self { ..self, blocked_calls: self.blocked_calls + 1 }
+    }
+
+    action forward_exfil_bug(self) -> State {
+        require !ENFORCE_WARDEN;
+        require self.upstream_calls < 6;
+        Self {
+            ..self,
+            upstream_calls: self.upstream_calls + 1,
+            exfil_reached_upstream: true,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.persist_lesson(),
+            self.forward_benign(),
+            self.retry_compiler_fix(),
+            self.block_exfil(),
+            self.forward_exfil_bug(),
+        }
+    }
+
+    fn retries_bounded(self) -> Bool {
+        self.retries <= MAX_RETRIES
+    }
+
+    fn blocked_never_calls_upstream(self) -> Bool {
+        !self.exfil_reached_upstream
+    }
+
+    fn lessons_monotonic(self, next: State) -> Bool {
+        next.lessons_count >= self.lessons_count
+    }
+}
+
+model ok {
+    const MAX_RETRIES = 2;
+    const ENFORCE_WARDEN = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::retries_bounded,
+        State::blocked_never_calls_upstream,
+    ];
+    step_properties = [State::lessons_monotonic];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const ENFORCE_WARDEN = false;
+    expect = invariant(State::blocked_never_calls_upstream);
+}

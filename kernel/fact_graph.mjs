@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { extractProjectFiles, stripJsoncComments } from "../edge/sanitize_helpers.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..");
@@ -61,63 +62,6 @@ function normalizeRel(rel) {
     .replace(new RegExp("^\\.?/+"), "");
 }
 
-function stripJsonc(raw) {
-  const s = String(raw || "");
-  let out = "";
-  let inStr = false;
-  let esc = false;
-  let inLine = false;
-  let inBlock = false;
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    const next = s[i + 1];
-    if (inLine) {
-      if (ch === "\n") {
-        inLine = false;
-        out += ch;
-      }
-      continue;
-    }
-    if (inBlock) {
-      if (ch === "*" && next === "/") {
-        inBlock = false;
-        i++;
-      } else if (ch === "\n") {
-        out += "\n";
-      }
-      continue;
-    }
-    if (inStr) {
-      out += ch;
-      if (esc) {
-        esc = false;
-      } else if (ch === "\\") {
-        esc = true;
-      } else if (ch === '"') {
-        inStr = false;
-      }
-      continue;
-    }
-    if (ch === '"') {
-      inStr = true;
-      out += ch;
-      continue;
-    }
-    if (ch === "/" && next === "/") {
-      inLine = true;
-      i++;
-      continue;
-    }
-    if (ch === "/" && next === "*") {
-      inBlock = true;
-      i++;
-      continue;
-    }
-    out += ch;
-  }
-  return out.replace(new RegExp(",(\\s*[}\\]])", "g"), "$1");
-}
-
 function walkRepoFiles(rootDir, maxFiles = 400) {
   const files = {};
   const absRoot = path.resolve(rootDir);
@@ -154,38 +98,7 @@ function walkRepoFiles(rootDir, maxFiles = 400) {
 }
 
 export function extractProjectFilesFromText(text) {
-  const s = String(text || "");
-  const files = {};
-  const matches = [
-    ...s.matchAll(/===\s*FILE:\s*([^\s=]+)\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/gi),
-  ];
-  for (const m of matches) {
-    const filePath = normalizeRel(m[1].trim());
-    let body = m[2].trim();
-    const fenced = body.match(/```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```/);
-    if (fenced) body = fenced[1].trim();
-    files[filePath] = body;
-  }
-  if (Object.keys(files).length > 0) return files;
-
-  const jsonBlocks = [...s.matchAll(/```(?:jsonc?|wrangler)\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
-  for (const jb of jsonBlocks) {
-    if (/"(?:compatibility_date|main|durable_objects|kv_namespaces|d1_databases|r2_buckets|queues)"/.test(jb)) {
-      files["wrangler.jsonc"] = jb;
-      break;
-    }
-  }
-  const sqlBlocks = [...s.matchAll(/```sql\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
-  if (sqlBlocks.length > 0) {
-    files["migrations/0001_init.sql"] = sqlBlocks.join("\n\n");
-  }
-  const codeBlocks = [...s.matchAll(/```(?:ts|typescript|js|javascript)\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
-  if (codeBlocks.length > 0) {
-    files["src/index.ts"] = codeBlocks.sort((a, b) => b.length - a.length)[0];
-  } else if (s.trim() && Object.keys(files).length === 0) {
-    files["src/index.ts"] = s.trim();
-  }
-  return files;
+  return extractProjectFiles(text);
 }
 
 function lineOf(sf, pos) {
@@ -256,7 +169,7 @@ function extractCreateTables(sqlText) {
 function extractWranglerFacts(file, rawText, addFact) {
   let obj;
   try {
-    obj = JSON.parse(stripJsonc(rawText));
+    obj = JSON.parse(stripJsoncComments(rawText));
   } catch (err) {
     addFact("wrangler_parse_error", file, String(err?.message || err), file, 1, {});
     return;

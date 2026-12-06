@@ -1,0 +1,98 @@
+const CHECK_CROSS_BOUNDARY: Bool;
+
+type Verdict = | Pending | Pass | Fail
+
+struct State {
+    binding_drift: Bool,
+    missing_do_migration: Bool,
+    missing_sql_table: Bool,
+    import_cycle: Bool,
+    verdict: Verdict,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            binding_drift: false,
+            missing_do_migration: false,
+            missing_sql_table: false,
+            import_cycle: false,
+            verdict: Pending,
+        }
+    }
+
+    action inject_binding_drift(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, binding_drift: true }
+    }
+
+    action inject_missing_do_migration(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, missing_do_migration: true }
+    }
+
+    action inject_missing_sql_table(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, missing_sql_table: true }
+    }
+
+    action inject_import_cycle(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, import_cycle: true }
+    }
+
+    action verify_strict(self) -> State {
+        require self.verdict == Pending;
+        require CHECK_CROSS_BOUNDARY;
+        let has_err = self.binding_drift || self.missing_do_migration || self.missing_sql_table || self.import_cycle;
+        Self { ..self, verdict: if has_err { Fail } else { Pass } }
+    }
+
+    action verify_blind_bug(self) -> State {
+        require self.verdict == Pending;
+        require !CHECK_CROSS_BOUNDARY;
+        Self { ..self, verdict: Pass }
+    }
+
+    action repair_all(self) -> State {
+        require self.verdict == Fail;
+        Self {
+            binding_drift: false,
+            missing_do_migration: false,
+            missing_sql_table: false,
+            import_cycle: false,
+            verdict: Pending,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.inject_binding_drift(),
+            self.inject_missing_do_migration(),
+            self.inject_missing_sql_table(),
+            self.inject_import_cycle(),
+            self.verify_strict(),
+            self.verify_blind_bug(),
+            self.repair_all(),
+        }
+    }
+
+    fn fail_closed_on_any_violation(self) -> Bool {
+        let has_err = self.binding_drift || self.missing_do_migration || self.missing_sql_table || self.import_cycle;
+        self.verdict == Pass ==> !has_err
+    }
+}
+
+model ok {
+    const CHECK_CROSS_BOUNDARY = true;
+    init = State::init;
+    next = State::next;
+    invariants = [State::fail_closed_on_any_violation];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const CHECK_CROSS_BOUNDARY = false;
+    expect = invariant(State::fail_closed_on_any_violation);
+}

@@ -22,12 +22,13 @@ export const DEFAULT_WORKERS_SEMGUARD_RULES = {
 };
 
 export function resolveSemguardBin(explicitBin = null) {
-  const candidates = [
-    explicitBin,
-    process.env.SEMGUARD_BIN,
-    path.resolve(".cache/semguard-local/semguard"),
-    "semguard",
-  ].filter(Boolean);
+  const candidates = explicitBin
+    ? [explicitBin]
+    : [
+        process.env.SEMGUARD_BIN,
+        path.resolve(".cache/semguard-local/semguard"),
+        "semguard",
+      ].filter(Boolean);
 
   for (const candidate of candidates) {
     if (candidate.includes("/") && !fs.existsSync(candidate)) continue;

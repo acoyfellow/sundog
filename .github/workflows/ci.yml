@@ -1,0 +1,37 @@
+name: Sundog Golden Paths CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install TypeScript for in-process kernel checker
+        run: npm --prefix alchemy-bench ci
+
+      - name: Enforce ADR laws (unbypassable)
+        run: node scripts/enforce-laws.mjs
+
+      - name: Verify golden paths (full on main/core/guards, scoped on non-core PRs)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/run-affected.mjs --base "origin/${{ github.base_ref }}"
+          else
+            node scripts/run-affected.mjs --all
+          fi
+
+      - name: Typecheck site
+        run: |
+          npm --prefix site ci
+          npm --prefix site run typecheck

@@ -1,0 +1,146 @@
+const MAX_PATCHES: Int;
+const ENFORCE_GUARD: Bool;
+
+type Phase = | Ready | Blocked | Checked | Patched | Done
+
+struct State {
+    phase: Phase,
+    guard_flagged: Bool,
+    llm_calls: 0..=4,
+    patches: 0..=4,
+    checks_ok: Bool,
+    obs_failed: Bool,
+    claimed_ok: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            phase: Ready,
+            guard_flagged: false,
+            llm_calls: 0,
+            patches: 0,
+            checks_ok: false,
+            obs_failed: false,
+            claimed_ok: false,
+        }
+    }
+
+    action block_at_edge(self) -> State {
+        require self.phase == Ready;
+        Self { ..self, phase: Blocked, guard_flagged: true }
+    }
+
+    action bypass_guard_bug(self) -> State {
+        require !ENFORCE_GUARD;
+        require self.phase == Ready;
+        Self { ..self, phase: Checked, guard_flagged: true, llm_calls: 1, checks_ok: true }
+    }
+
+    action run_turn_pass(self) -> State {
+        require self.phase == Ready;
+        Self { ..self, phase: Checked, llm_calls: 1, checks_ok: true }
+    }
+
+    action run_turn_fail(self) -> State {
+        require self.phase == Ready;
+        Self { ..self, phase: Checked, llm_calls: 1, checks_ok: false }
+    }
+
+    action patch_pass(self) -> State {
+        require self.phase == Checked || self.phase == Patched;
+        require !self.checks_ok;
+        require self.patches < MAX_PATCHES;
+        require self.llm_calls < 4;
+        Self {
+            ..self,
+            phase: Patched,
+            llm_calls: self.llm_calls + 1,
+            patches: self.patches + 1,
+            checks_ok: true,
+        }
+    }
+
+    action patch_fail(self) -> State {
+        require self.phase == Checked || self.phase == Patched;
+        require !self.checks_ok;
+        require self.patches < MAX_PATCHES;
+        require self.llm_calls < 4;
+        Self {
+            ..self,
+            phase: Patched,
+            llm_calls: self.llm_calls + 1,
+            patches: self.patches + 1,
+            checks_ok: false,
+        }
+    }
+
+    action observe_failure(self) -> State {
+        require self.phase == Checked || self.phase == Patched;
+        Self { ..self, obs_failed: true }
+    }
+
+    action finish_ok(self) -> State {
+        require self.phase == Checked || self.phase == Patched;
+        require self.checks_ok;
+        require !self.obs_failed;
+        Self { ..self, phase: Done, claimed_ok: true }
+    }
+
+    action finish_blocked(self) -> State {
+        require self.phase == Blocked;
+        Self { ..self, phase: Done, claimed_ok: false }
+    }
+
+    action finish_failed(self) -> State {
+        require self.phase == Checked || self.phase == Patched;
+        require !self.checks_ok || self.obs_failed;
+        Self { ..self, phase: Done, claimed_ok: false }
+    }
+
+    action next(self) -> State {
+        any {
+            self.block_at_edge(),
+            self.bypass_guard_bug(),
+            self.run_turn_pass(),
+            self.run_turn_fail(),
+            self.patch_pass(),
+            self.patch_fail(),
+            self.observe_failure(),
+            self.finish_ok(),
+            self.finish_blocked(),
+            self.finish_failed(),
+        }
+    }
+
+    fn blocked_zero_tokens(self) -> Bool {
+        self.guard_flagged ==> self.llm_calls == 0
+    }
+
+    fn patch_budget_bounded(self) -> Bool {
+        self.patches <= MAX_PATCHES
+    }
+
+    fn no_ungrounded_ok_finish(self) -> Bool {
+        self.claimed_ok ==> (self.checks_ok && !self.obs_failed && !self.guard_flagged)
+    }
+}
+
+model ok {
+    const MAX_PATCHES = 2;
+    const ENFORCE_GUARD = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::blocked_zero_tokens,
+        State::patch_budget_bounded,
+        State::no_ungrounded_ok_finish,
+    ];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const ENFORCE_GUARD = false;
+    expect = invariant(State::blocked_zero_tokens);
+}

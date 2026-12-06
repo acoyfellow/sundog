@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+export { attachLessonsTail } from "../edge/sanitize_helpers.mjs";
 
 export const DEFAULT_LESSONS_PATH = path.join(os.homedir(), ".sundog", "lessons.jsonl");
 
@@ -135,28 +136,4 @@ export class LessonStore {
       "Apply any matching rule above strictly.",
     ].join("\n");
   }
-}
-
-export function attachLessonsTail(messages, matchedLessons) {
-  if (!Array.isArray(messages) || !matchedLessons || matchedLessons.length === 0) {
-    return messages;
-  }
-  const block = [
-    "[Sundog Verified Lessons]",
-    ...matchedLessons.map((l) => `- ${l.title}: ${l.rule}`),
-    "Apply any matching rule above strictly.",
-  ].join("\n");
-
-  const out = messages.map((m) => ({ ...m }));
-  for (let i = out.length - 1; i >= 0; i--) {
-    if (out[i].role === "user") {
-      const content = typeof out[i].content === "string" ? out[i].content : JSON.stringify(out[i].content);
-      if (!content.includes("[Sundog Verified Lessons]")) {
-        out[i] = { ...out[i], content: `${block}\n\n${content}` };
-      }
-      return out;
-    }
-  }
-  out.push({ role: "user", content: block });
-  return out;
 }

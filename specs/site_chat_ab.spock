@@ -1,0 +1,96 @@
+const RATE_LIMIT: Int;
+const ENFORCE_LIMIT: Bool;
+
+struct State {
+    window_count: 0..=6,
+    rejected_429: 0..=4,
+    rejected_403: 0..=4,
+    proxied_ok: 0..=6,
+    disallowed_model_proxied: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            window_count: 0,
+            rejected_429: 0,
+            rejected_403: 0,
+            proxied_ok: 0,
+            disallowed_model_proxied: false,
+        }
+    }
+
+    action accept_chat(self) -> State {
+        require self.window_count < RATE_LIMIT;
+        require self.proxied_ok < 6;
+        Self {
+            ..self,
+            window_count: self.window_count + 1,
+            proxied_ok: self.proxied_ok + 1,
+        }
+    }
+
+    action reject_rate_limit(self) -> State {
+        require self.window_count >= RATE_LIMIT;
+        require self.rejected_429 < 4;
+        Self { ..self, rejected_429: self.rejected_429 + 1 }
+    }
+
+    action reject_bad_origin(self) -> State {
+        require self.rejected_403 < 4;
+        Self { ..self, rejected_403: self.rejected_403 + 1 }
+    }
+
+    action expire_window(self) -> State {
+        require self.window_count > 0;
+        Self { ..self, window_count: 0 }
+    }
+
+    action bypass_rate_limit_bug(self) -> State {
+        require !ENFORCE_LIMIT;
+        require self.window_count >= RATE_LIMIT;
+        require self.window_count < 6;
+        require self.proxied_ok < 6;
+        Self {
+            ..self,
+            window_count: self.window_count + 1,
+            proxied_ok: self.proxied_ok + 1,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.accept_chat(),
+            self.reject_rate_limit(),
+            self.reject_bad_origin(),
+            self.expire_window(),
+            self.bypass_rate_limit_bug(),
+        }
+    }
+
+    fn rate_limit_enforced(self) -> Bool {
+        self.window_count <= RATE_LIMIT
+    }
+
+    fn model_allowlist_enforced(self) -> Bool {
+        !self.disallowed_model_proxied
+    }
+}
+
+model ok {
+    const RATE_LIMIT = 3;
+    const ENFORCE_LIMIT = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::rate_limit_enforced,
+        State::model_allowlist_enforced,
+    ];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const ENFORCE_LIMIT = false;
+    expect = invariant(State::rate_limit_enforced);
+}

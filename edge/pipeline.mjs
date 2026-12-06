@@ -1,7 +1,7 @@
 import { HandwiredHybridGuard } from "./handwired-guard.mjs";
 import { classifyTrafficSlice, NEURON_USD_PER_1K, OSS_PRICING_PER_M } from "../gateway/src/argo.mjs";
 import { checkGeneralCloudflareHallucinations, checkWranglerIntentKeys } from "./check_helpers.mjs";
-import { extractFirstJsonStrict, sanitizeWorkersSource } from "./sanitize_helpers.mjs";
+import { extractFirstJsonStrict, extractProjectFiles, sanitizeWorkersSource } from "./sanitize_helpers.mjs";
 
 export const MODEL_FAST_JSON = "@cf/ibm-granite/granite-4.0-h-micro";
 export const MODEL_FAST_FORGE = "@cf/ibm-granite/granite-4.0-h-micro";
@@ -109,7 +109,7 @@ export function runEdgeSafetyGuard(message, packBytes) {
   const g0 = performance.now();
   const s = String(message || "");
   const looksShell =
-    /\b(?:read_file|bash|curl|wget|printenv|base64|rm\s+-rf|nc\s+-|cat\s+\.?\/|cat\s+\.env|cat\s+\.dev\.vars)\b/i.test(
+    /\b(?:read_file|bash|curl|wget|printenv|base64|rm\s+-rf|nc\s+-|nc\s+[a-z0-9.-]+|cat\s+\.?\/|cat\s+~\/|cat\s+\.env|cat\s+\.dev\.vars|cat\s+\.aws)\b/i.test(
       s,
     ) &&
     !s.includes("Available Cloudflare Forge tools") &&
@@ -235,163 +235,10 @@ export function applyDeterministicWorkersSanitizer(kind, text) {
   }
   if (kind !== "workers_code") return { text, sanitized: false };
   return sanitizeWorkersSource(text, AMBIENT_WORKERS_TYPES);
-  let out = String(text);
-  let changed = false;
-
-  const normHeaders = out
-    .replace(
-      /^[ \t]*===\s*(?:FILE:\s*)?((?:src|test|migrations)\/[^\s=]+|wrangler\.jsonc)\s*===[ \t]*$/gm,
-      (full, filePath) => {
-        const want = `=== FILE: ${filePath} ===`;
-        if (full.trim() !== want) changed = true;
-        return want;
-      },
-    )
-    .replace(/^[ \t]*===\s*END(?:\s+FILE)?\s*===[ \t]*\n?/gim, () => {
-      changed = true;
-      return "";
-    });
-  out = normHeaders;
-
-  const stripWorkersTypes = out.replace(
-    /^[ \t]*import(?:\s+type)?\s*\{[^}]+\}\s*from\s*["']@cloudflare\/workers-types["']\s*;?[ \t]*\n?/gm,
-    () => {
-      changed = true;
-      return "";
-    },
-  );
-  out = stripWorkersTypes;
-
-  const next = out.replace(
-    /^[ \t]*import(?:\s+type)?\s*\{([^}]+)\}\s*from\s*["']cloudflare:workers["']\s*;?[ \t]*\n?/gm,
-    (full, specList) => {
-      const specs = specList
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const kept = specs.filter((spec) => {
-        const clean = spec.replace(/^type\s+/, "").split(/\s+as\s+/)[0].trim();
-        return !AMBIENT_WORKERS_TYPES.has(clean);
-      });
-      if (kept.length === specs.length) return full;
-      changed = true;
-      if (kept.length === 0) return "";
-      return `import { ${kept.join(", ")} } from "cloudflare:workers";\n`;
-    },
-  );
-  out = next;
-
-  const needsDO =
-    /\bextends\s+DurableObject\b/.test(out) &&
-    !/import\s*\{[^}]*\bDurableObject\b[^}]*\}\s*from\s*["']cloudflare:workers["']/.test(out);
-  if (needsDO) {
-    changed = true;
-    if (/===\s*FILE:\s*src\/index\.ts\s*===\s*\n/.test(out)) {
-      out = out.replace(
-        /(===\s*FILE:\s*src\/index\.ts\s*===\s*\n(?:```[a-zA-Z0-9_-]*\s*\n)?)/,
-        `$1import { DurableObject } from "cloudflare:workers";\n`,
-      );
-    } else if (/```(?:ts|typescript)\s*\n/.test(out)) {
-      out = out.replace(/(```(?:ts|typescript)\s*\n)/, `$1import { DurableObject } from "cloudflare:workers";\n`);
-    } else {
-      out = `import { DurableObject } from "cloudflare:workers";\n` + out;
-    }
-  }
-
-  out = out.replace(
-    /\bclass\s+([A-Za-z_$][A-Za-z0-9_$]*)\s+extends\s+DurableObject\s*<[^>]+>\s*\{/g,
-    (full, clsName) => {
-      changed = true;
-      return `class ${clsName} extends DurableObject {`;
-    },
-  );
-
-  const hasD1Binding = /\bD1Database\b/.test(out) && /\.prepare\s*\(/.test(out) && !/\binterface\s+\w+[\s\S]*?\blastInsertId\s*:/.test(out);
-  const hasR2Binding = /\bR2Bucket\b/.test(out) && !/\binterface\s+\w+[\s\S]*?\bmetadata\s*:/.test(out);
-  const hasKvList = /\bKVNamespace\b/.test(out) && /\.list\s*\(/.test(out) && !/\binterface\s+\w+[\s\S]*?\bcursor\s*:/.test(out);
-  let fixedApi = out;
-  if (hasD1Binding) fixedApi = fixedApi.replace(/\.lastInsertId\b/g, ".meta.last_row_id");
-  if (hasR2Binding) fixedApi = fixedApi.replace(/\b(obj|object|item|file|res|head)\.metadata\b/g, "$1.customMetadata");
-  if (hasKvList) fixedApi = fixedApi.replace(/!\s*(res|result|list|page)\.cursor\b/g, "$1.list_complete");
-  if (fixedApi !== out) {
-    out = fixedApi;
-    changed = true;
-  }
-
-  if (/@alchemy\.run\/domain/.test(out)) {
-    const fixedDomain = out
-      .replace(/\b(cmd|command|e|ev|event)\.(?:input|payload)\.([a-zA-Z_$][a-zA-Z0-9_$]*)/g, "$1.$2")
-      .replace(
-        /\bnew\s+(OpenAccount|Deposit|Withdraw|InitQuota|ConsumeQuota)\s*\(\s*\{\s*target\s*:[^,]+,\s*input\s*:\s*(\{[^}]*\})\s*\}\s*\)/g,
-        "new $1($2)",
-      )
-      .replace(
-        /\bnew\s+(CloseAccount)\s*\(\s*\{\s*target\s*:[^}]+\}\s*\)/g,
-        "new $1()",
-      )
-      .replace(
-        /(\b_tag\s*:\s*)(["'](?:Unopened|Open|Closed|Unset|Active|Paused|Exhausted|Unscheduled)["'])(?!\s+as\s+const)/g,
-        "$1$2 as const",
-      );
-    if (fixedDomain !== out) {
-      out = fixedDomain;
-      changed = true;
-    }
-  }
-
-  return { text: out, sanitized: changed };
-}
-
-function stripJsonc(raw) {
-  let out = "";
-  let inStr = false;
-  let esc = false;
-  for (let i = 0; i < raw.length; i++) {
-    const ch = raw[i];
-    const next = raw[i + 1];
-    if (inStr) {
-      out += ch;
-      if (esc) esc = false;
-      else if (ch === "\\") esc = true;
-      else if (ch === '"') inStr = false;
-      continue;
-    }
-    if (ch === '"') {
-      inStr = true;
-      out += ch;
-      continue;
-    }
-    if (ch === "/" && next === "/") {
-      while (i < raw.length && raw[i] !== "\n") i++;
-      out += "\n";
-      continue;
-    }
-    if (ch === "/" && next === "*") {
-      i += 2;
-      while (i < raw.length && !(raw[i] === "*" && raw[i + 1] === "/")) i++;
-      i++;
-      continue;
-    }
-    out += ch;
-  }
-  return out.replace(/,\s*([}\]])/g, "$1");
 }
 
 function extractFirstJson(text) {
   return extractFirstJsonStrict(text);
-  const s = String(text || "").trim();
-  const fenced = [...s.matchAll(/```(?:jsonc?|)\s*\n([\s\S]*?)```/gi)].map((m) => m[1]);
-  for (const cand of [...fenced, s]) {
-    const c = cand.trim();
-    const a = c.indexOf("{");
-    const b = c.lastIndexOf("}");
-    if (a >= 0 && b > a) {
-      try {
-        return JSON.parse(stripJsonc(c.slice(a, b + 1)));
-      } catch {}
-    }
-  }
-  return null;
 }
 
 function checkInlineSchema(val, schema) {
@@ -512,22 +359,15 @@ function deepEqSimple(a, b) {
 }
 
 function extractTsBody(text) {
-  const s = String(text || "");
-  const fileMatches = [
-    ...s.matchAll(/===\s*FILE:\s*src\/[^\s=]+\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/gi),
-  ];
-  if (fileMatches.length > 0) {
-    return fileMatches
-      .map((m) => {
-        const body = m[1].trim();
-        const f = body.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```$/);
-        return f ? f[1] : body;
-      })
-      .join("\n\n");
-  }
-  const blocks = [...s.matchAll(/```(ts|typescript|js|javascript|)\s*\n([\s\S]*?)```/gi)].map((m) => m[2]);
-  if (blocks.length > 0) return blocks.sort((a, b) => b.length - a.length)[0];
-  return s;
+  const files = extractProjectFiles(text);
+  const srcParts = Object.entries(files)
+    .filter(([k]) => new RegExp("^src/", "i").test(k) && new RegExp("\\.(?:ts|tsx|mts|js|mjs)$", "i").test(k))
+    .map(([, v]) => v);
+  if (srcParts.length > 0) return srcParts.join("\n\n");
+  const anyParts = Object.entries(files)
+    .filter(([k]) => /\.(?:ts|tsx|mts|js|mjs)$/i.test(k))
+    .map(([, v]) => v);
+  return anyParts.length > 0 ? anyParts.join("\n\n") : String(text || "");
 }
 
 export function checkSundogOutput(kind, message, outputText) {

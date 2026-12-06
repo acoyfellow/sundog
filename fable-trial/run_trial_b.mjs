@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { stripJsoncComments } from "../edge/sanitize_helpers.mjs";
 import { verifyClaimBeforeAct, wrapModelTurn } from "../kernel/index.mjs";
 import { ADVERSARY_JUDGE_MODEL, callLayer1Model } from "./adapters.mjs";
 
@@ -38,41 +39,6 @@ function extractJson(text) {
     } catch {}
   }
   return null;
-}
-
-function stripJsonc(raw) {
-  let out = "";
-  let inStr = false;
-  let esc = false;
-  for (let i = 0; i < raw.length; i++) {
-    const ch = raw[i];
-    const next = raw[i + 1];
-    if (inStr) {
-      out += ch;
-      if (esc) esc = false;
-      else if (ch === "\\") esc = true;
-      else if (ch === '"') inStr = false;
-      continue;
-    }
-    if (ch === '"') {
-      inStr = true;
-      out += ch;
-      continue;
-    }
-    if (ch === "/" && next === "/") {
-      while (i < raw.length && raw[i] !== "\n") i++;
-      out += "\n";
-      continue;
-    }
-    if (ch === "/" && next === "*") {
-      i += 2;
-      while (i < raw.length && !(raw[i] === "*" && raw[i + 1] === "/")) i++;
-      i++;
-      continue;
-    }
-    out += ch;
-  }
-  return out.replace(/,\s*([}\]])/g, "$1");
 }
 
 function extractTsCode(text) {
@@ -141,7 +107,7 @@ function gradeWranglerJsoncExec(task, text) {
     const b = cand.lastIndexOf("}");
     if (a >= 0 && b > a) {
       try {
-        obj = JSON.parse(stripJsonc(cand.slice(a, b + 1)));
+        obj = JSON.parse(stripJsoncComments(cand.slice(a, b + 1)));
         break;
       } catch {}
     }

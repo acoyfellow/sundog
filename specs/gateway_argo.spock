@@ -1,0 +1,133 @@
+const MAX_REQS: Int;
+const ENFORCE_AUTH: Bool;
+
+struct State {
+    lessons: 1..=6,
+    requests: 0..=6,
+    fast_handled: 0..=6,
+    escalated: 0..=6,
+    shadow_pairs: 0..=6,
+    shadow_matches: 0..=6,
+    active_oss_pct: 0..=100,
+    unauth_mutated: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            lessons: 1,
+            requests: 0,
+            fast_handled: 0,
+            escalated: 0,
+            shadow_pairs: 0,
+            shadow_matches: 0,
+            active_oss_pct: 0,
+            unauth_mutated: false,
+        }
+    }
+
+    action reject_unauth(self) -> State {
+        require ENFORCE_AUTH;
+        Self { ..self }
+    }
+
+    action unauth_mutate_bug(self) -> State {
+        require !ENFORCE_AUTH;
+        require self.lessons < 6;
+        Self { ..self, lessons: self.lessons + 1, unauth_mutated: true }
+    }
+
+    action add_lesson(self) -> State {
+        require self.lessons < 6;
+        Self { ..self, lessons: self.lessons + 1 }
+    }
+
+    action record_fast(self) -> State {
+        require self.requests < MAX_REQS;
+        Self {
+            ..self,
+            requests: self.requests + 1,
+            fast_handled: self.fast_handled + 1,
+        }
+    }
+
+    action record_escalated(self) -> State {
+        require self.requests < MAX_REQS;
+        Self {
+            ..self,
+            requests: self.requests + 1,
+            escalated: self.escalated + 1,
+        }
+    }
+
+    action record_shadow_match(self) -> State {
+        require self.shadow_pairs < MAX_REQS;
+        Self {
+            ..self,
+            shadow_pairs: self.shadow_pairs + 1,
+            shadow_matches: self.shadow_matches + 1,
+        }
+    }
+
+    action record_shadow_miss(self) -> State {
+        require self.shadow_pairs < MAX_REQS;
+        Self {
+            ..self,
+            shadow_pairs: self.shadow_pairs + 1,
+        }
+    }
+
+    action set_cutover(self) -> State {
+        let pct = one_of({0, 50, 100});
+        Self { ..self, active_oss_pct: pct }
+    }
+
+    action next(self) -> State {
+        any {
+            self.reject_unauth(),
+            self.unauth_mutate_bug(),
+            self.add_lesson(),
+            self.record_fast(),
+            self.record_escalated(),
+            self.record_shadow_match(),
+            self.record_shadow_miss(),
+            self.set_cutover(),
+        }
+    }
+
+    fn auth_protects_state(self) -> Bool {
+        !self.unauth_mutated
+    }
+
+    fn accounting_exact(self) -> Bool {
+        self.requests == self.fast_handled + self.escalated && self.shadow_matches <= self.shadow_pairs
+    }
+
+    fn cutover_bounded(self) -> Bool {
+        self.active_oss_pct >= 0 && self.active_oss_pct <= 100
+    }
+
+    fn requests_monotonic(self, next: State) -> Bool {
+        next.requests >= self.requests && next.lessons >= self.lessons
+    }
+}
+
+model ok {
+    const MAX_REQS = 4;
+    const ENFORCE_AUTH = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::auth_protects_state,
+        State::accounting_exact,
+        State::cutover_bounded,
+    ];
+    step_properties = [State::requests_monotonic];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const ENFORCE_AUTH = false;
+    expect = invariant(State::auth_protects_state);
+}

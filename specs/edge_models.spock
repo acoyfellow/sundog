@@ -1,0 +1,85 @@
+const MAX_GEN: Int;
+const ENFORCE_GATE: Bool;
+
+struct State {
+    generation: 1..=5,
+    pack_valid: Bool,
+    gate0_parity: Bool,
+    rejected_candidates: 0..=4,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            generation: 1,
+            pack_valid: true,
+            gate0_parity: true,
+            rejected_candidates: 0,
+        }
+    }
+
+    action promote_valid_candidate(self) -> State {
+        require self.generation < MAX_GEN;
+        Self {
+            ..self,
+            generation: self.generation + 1,
+            pack_valid: true,
+            gate0_parity: true,
+        }
+    }
+
+    action reject_regressed_candidate(self) -> State {
+        require ENFORCE_GATE;
+        require self.rejected_candidates < 4;
+        Self { ..self, rejected_candidates: self.rejected_candidates + 1 }
+    }
+
+    action promote_regressed_bug(self) -> State {
+        require !ENFORCE_GATE;
+        require self.generation < MAX_GEN;
+        Self {
+            ..self,
+            generation: self.generation + 1,
+            gate0_parity: false,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.promote_valid_candidate(),
+            self.reject_regressed_candidate(),
+            self.promote_regressed_bug(),
+        }
+    }
+
+    fn parity_preserved(self) -> Bool {
+        self.gate0_parity
+    }
+
+    fn pack_always_valid(self) -> Bool {
+        self.pack_valid
+    }
+
+    fn generation_monotonic(self, next: State) -> Bool {
+        next.generation >= self.generation
+    }
+}
+
+model ok {
+    const MAX_GEN = 3;
+    const ENFORCE_GATE = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::parity_preserved,
+        State::pack_always_valid,
+    ];
+    step_properties = [State::generation_monotonic];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const ENFORCE_GATE = false;
+    expect = invariant(State::parity_preserved);
+}

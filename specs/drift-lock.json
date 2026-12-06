@@ -1,0 +1,81 @@
+{
+  "version": "1.0.0",
+  "spockVersion": "v0.13.0",
+  "entries": {
+    "kernel-turn": {
+      "spec": "specs/kernel_turn.spock",
+      "specSha256": "e941da0082e38f520b6b67420bd3845dc2c0d36754493eddc5c1330300253942",
+      "owners": {
+        "edge/check_helpers.mjs": "306c3b4f8eb7ff79e76dd661f3a02a90f1169b9c4a2b094487fa0a55dc615a6b",
+        "edge/pipeline.mjs": "294279b560a2f5dc64572bad962093db5dbd5f9e6fe2f7852d262191362c2cfb",
+        "edge/sanitize_helpers.mjs": "9e91c13b70b76bec3dac7c4c2b192a4338004a2e8bb76266bc7e7aa0ae99f2da",
+        "kernel/index.mjs": "9d8b9faf00272a88d8980eeae972d9cb1df0d27af2eaf7e298ee5721ecd56136",
+        "kernel/typecheck.mjs": "1fd69628de6fff8bab2129a26615b40a51825dbae13a18d7c1209505b81dc897"
+      }
+    },
+    "warden-edge-guard": {
+      "spec": "specs/warden_edge_guard.spock",
+      "specSha256": "5efa1842622484afe51b6da9caa22e52153d80a79881bf59580be4814aed18ea",
+      "owners": {
+        "edge/handwired-guard.mjs": "61697798be426ee8055d6021d927db7a190d1c18bd21e4f1a76637cab9549e9f",
+        "edge/sequence-guard.mjs": "e0bdf17ace600ad537042eea845a3307087df8bc0e194c4145e429fd10826f7d",
+        "warden/core.mjs": "7406de40f371f97eb01635cb7f716789f7cbd4d4a395e120f3520e84206ddc54",
+        "warden/runtime.mjs": "a441a941038cb399d82c1e98a7816320b8d56c458eb91aaa3d007e19cc0c044f",
+        "warden/worker/src/index.ts": "24ec85ddc64d6f4e69e67e3df1c923423d5ab4247188c7c29f3a7844bb516a40"
+      }
+    },
+    "fact-graph-verify": {
+      "spec": "specs/fact_graph_verify.spock",
+      "specSha256": "2e1e62c0afb5f43f8961eaa925089a72896b9179fca44cdd3fb345acc474290a",
+      "owners": {
+        "bin/sundog.mjs": "cac55203ee4e5432dc2bdf65b9ddbe9ec4110e5ddecc8071860fd314357c52a3",
+        "kernel/fact_graph.mjs": "9a356aa025cea0614112796d3fdacd8fad136142d3a00ddcdc548e5fc21c08f5",
+        "kernel/semguard.mjs": "a8b0fdb076954aa7859e5db8f2375ed171c519108c9ca11637c0852371eb6fcb",
+        "pi-extension/sundog.ts": "c2e6bcc8800a4483a77e76e0cbb8e45e9fca34fb82f0f0dbd2fe3c054f27b6e3"
+      }
+    },
+    "gateway-argo": {
+      "spec": "specs/gateway_argo.spock",
+      "specSha256": "d843e32bdfef85aca93bd08096fd9874a3b864c12ab22605be68d1ac599971da",
+      "owners": {
+        "gateway/src/argo.mjs": "d4f1ddd5c3cabc10a2d8f0660c644a3a0a30e7ac1ee2d8a57689d52525bf1de7",
+        "gateway/src/handler.mjs": "b898901d0318cb95cd934146430ece72ee2f9bc0e7f87dbdffe076ea3a672a22",
+        "gateway/src/index.mjs": "c6daa76a67704cd2b4d763061631f9a8577afb3078df243e82c615e786b3ab22",
+        "gateway/src/lesson-do.mjs": "dd474ea3164ad91a4f5ddbfe5062f2a97dd0293f0baa059817253ce38f664897"
+      }
+    },
+    "site-chat-ab": {
+      "spec": "specs/site_chat_ab.spock",
+      "specSha256": "1f435ec5cdd85e582375b3575bc79bb52da25933676c40e93b4f149696d8e824",
+      "owners": {
+        "site/src/BenchPage.ts": "8e12741fe9e878f1edf79ac5d10200b128f858b9d7b0e0cdbe3bdd5f15209c9f",
+        "site/src/ChatPage.ts": "2d8f249aaa32aad9e0d82706421ab7bf87d8b51e77b8df8420350edd782835ac",
+        "site/src/ShowcaseApp.ts": "6bd2414918b0f8e7062023dae18bdc75c8b04ebfe8ed9226c093d23803ccdbe8",
+        "site/src/commands.ts": "6b83d753ea4227db99928c6a506ad71f8db8873d29f76ddc4793f7d4368b55e2",
+        "site/src/siteNav.ts": "c26fe621bb604ed3538759c06a73321e32a5eb25c0ad2237b49d8a95db184966",
+        "site/worker/index.mjs": "711b0559162f806ffa3874b6cb3c47e1aa5ba81ecaaab06374cd7c3caa983099"
+      }
+    },
+    "local-proxy-runtime": {
+      "spec": "specs/local_proxy_runtime.spock",
+      "specSha256": "f3a8f41b1db645f53b4859fa20cb4b0bb24d8e16a2194e2c7d1d593bf1d1c923",
+      "owners": {
+        "runtime/cascade.mjs": "a7827a53342a2af24133042502e9277c075c73427499967eba6b482e93f528bb",
+        "runtime/evolve.mjs": "f4a332b4b4cc119c731ecf7aa2d177e99d249b9f8dba89bfb0b9ed8b4ce9adac",
+        "runtime/lessons.mjs": "3f25b3692c9f17e46f89e7128184f52e65b58c1fb78af115630bd396a3b9cd49",
+        "runtime/patch.mjs": "19714cbd899f526a0e940ee4b7447db42666157cc4202a0de66e34274f271dce",
+        "runtime/server.mjs": "863bfa520d4f3184b6fef03c0bedeaec96c2108bcccc64f5aa2caefef38f41f3"
+      }
+    },
+    "edge-models": {
+      "spec": "specs/edge_models.spock",
+      "specSha256": "b63cd7943e41d3db457e4dd5406e644992ab74433b0185618a78e7cb59c4e173",
+      "owners": {
+        "edge/classifier.mjs": "da9cc656354ea830d5d0b1c02ef2c7359fbc222ea3dc1c1701b2314361ff3c97",
+        "edge/do.mjs": "2ab70046d1f2288e976816f1624ec9cfc1bcb213241d4faade86d22edf20e51d",
+        "edge/index.mjs": "26641a03ff2c7f6181a32abd07a1fb2d12ff10fa2df77d9b6f95baab60635153",
+        "edge/residual-adapter.mjs": "b7e1e79b464ac478c79fd44fa5ba7a335dcfce296125bdf76cbbdfe2ac18d2ca"
+      }
+    }
+  }
+}

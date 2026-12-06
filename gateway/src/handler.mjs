@@ -1,3 +1,4 @@
+import { attachLessonsTail } from "../../edge/sanitize_helpers.mjs";
 import {
   buildWorkersAiPayload,
   classifyTrafficSlice,
@@ -13,25 +14,6 @@ import {
 const FAST_CORE = OSS_MODELS.fast;
 const STRONG_CORE = OSS_MODELS.strong;
 const REASONING_CORE = OSS_MODELS.reasoning;
-
-function attachLessonsTail(messages, matched) {
-  if (!matched.length) return messages;
-  const block = [
-    "[Sundog Verified Lessons]",
-    ...matched.map((l) => `- ${l.title}: ${l.rule}`),
-    "Apply any matching rule above strictly.",
-  ].join("\n");
-  const out = messages.map((m) => ({ ...m }));
-  for (let i = out.length - 1; i >= 0; i--) {
-    if (out[i].role === "user") {
-      const content = typeof out[i].content === "string" ? out[i].content : JSON.stringify(out[i].content);
-      out[i] = { ...out[i], content: `${block}\n\n${content}` };
-      return out;
-    }
-  }
-  out.push({ role: "user", content: block });
-  return out;
-}
 
 async function runCore(env, model, messages, maxTokens, temperature) {
   const payload = buildWorkersAiPayload(model, messages, maxTokens, temperature);

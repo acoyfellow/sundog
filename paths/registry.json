@@ -1,0 +1,226 @@
+{
+  "version": "1.0.0",
+  "corePaths": ["kernel-turn", "warden-edge-guard", "fact-graph-verify"],
+  "protectedGuards": [
+    "paths/registry.json",
+    "specs/drift-lock.json",
+    "scripts/ensure-spock.mjs",
+    "scripts/verify-drift-lock.mjs",
+    "scripts/run-affected.mjs",
+    "scripts/enforce-laws.mjs",
+    ".github/workflows/ci.yml",
+    "docs/adr/ADR-001-one-canonical-path.md",
+    "docs/adr/ADR-002-one-owner-per-concept.md",
+    "docs/adr/ADR-003-golden-paths-require-proofs.md",
+    "docs/adr/ADR-004-unbypassable-guards.md"
+  ],
+  "paths": [
+    {
+      "id": "kernel-turn",
+      "core": true,
+      "description": "Canonical 0.5 -> 1.0 -> 1.5 LLM turn wrapper with edge guard, routing, sanitizer, in-process tsc, Fact Graph, optional semguard, bounded surgical repair, and Claim-Before-Act verifier.",
+      "entryPoints": [
+        "kernel/index.mjs#wrapModelTurn",
+        "kernel/index.mjs#runLayer05",
+        "kernel/index.mjs#runLayer15",
+        "kernel/index.mjs#verifyClaimBeforeAct"
+      ],
+      "stateChanged": [
+        "SundogKernelMemory.lessons",
+        "SundogKernelMemory.receipts",
+        "Layer 1.5 bounded repair turns"
+      ],
+      "owners": [
+        "kernel/index.mjs",
+        "kernel/typecheck.mjs",
+        "edge/pipeline.mjs",
+        "edge/sanitize_helpers.mjs",
+        "edge/check_helpers.mjs"
+      ],
+      "spec": "specs/kernel_turn.spock",
+      "tests": [
+        "kernel/test/conformance.test.mjs",
+        "kernel/test/v097_hardening.test.mjs"
+      ],
+      "e2eTest": "test/golden_paths_e2e.test.mjs",
+      "fuzzTest": "test/fuzz_boundaries.test.mjs"
+    },
+    {
+      "id": "warden-edge-guard",
+      "core": true,
+      "description": "16.6 KB zero-float fixed-point safety guard with persistent secret taint, Durable Object SQLite ring buffer, and monotonic zero-false-denial self-training promotion gate.",
+      "entryPoints": [
+        "edge/pipeline.mjs#runEdgeSafetyGuard",
+        "warden/core.mjs#WardenStore",
+        "warden/worker/src/index.ts#WardenSessionDO"
+      ],
+      "stateChanged": [
+        "SQLite warden_weights",
+        "SQLite warden_state",
+        "SQLite warden_ringbuf",
+        "SQLite warden_learned",
+        "KV active_gen/active_pack"
+      ],
+      "owners": [
+        "warden/core.mjs",
+        "warden/runtime.mjs",
+        "warden/worker/src/index.ts",
+        "edge/handwired-guard.mjs",
+        "edge/sequence-guard.mjs"
+      ],
+      "spec": "specs/warden_edge_guard.spock",
+      "tests": [
+        "test/invariants.test.mjs",
+        "edge/test/handwired.test.mjs",
+        "warden/worker/test/worker.test.mjs",
+        "bench/cf-cli-bench/tests/safety.test.mjs"
+      ],
+      "e2eTest": "test/golden_paths_e2e.test.mjs",
+      "fuzzTest": "test/fuzz_boundaries.test.mjs"
+    },
+    {
+      "id": "fact-graph-verify",
+      "core": true,
+      "description": "Deterministic TypeScript AST + wrangler.jsonc + SQL Fact Graph builder, cross-boundary verifier, optional semguard Datalog runner, sundog check/graph/guard CLI, and Pi extension.",
+      "entryPoints": [
+        "kernel/fact_graph.mjs#buildFactGraph",
+        "kernel/fact_graph.mjs#verifyFactGraph",
+        "kernel/semguard.mjs#runSemguardCheck",
+        "bin/sundog.mjs",
+        "pi-extension/sundog.ts"
+      ],
+      "stateChanged": [
+        "Deterministic SHA-256 graphHash",
+        "Pi tool_call guard block",
+        "Pi tool_result inline verification output"
+      ],
+      "owners": [
+        "kernel/fact_graph.mjs",
+        "kernel/semguard.mjs",
+        "bin/sundog.mjs",
+        "pi-extension/sundog.ts"
+      ],
+      "spec": "specs/fact_graph_verify.spock",
+      "tests": [
+        "kernel/test/fact_graph.test.mjs",
+        "kernel/test/semguard.test.mjs"
+      ],
+      "e2eTest": "test/golden_paths_e2e.test.mjs",
+      "fuzzTest": "test/fuzz_boundaries.test.mjs"
+    },
+    {
+      "id": "gateway-argo",
+      "core": false,
+      "description": "Authenticated OpenAI-compatible Cloudflare edge gateway with LessonDO SQLite store, Argo slice classifier, shadow-diff distillation, and bounded cutover gate.",
+      "entryPoints": [
+        "gateway/src/handler.mjs#handleGatewayFetch",
+        "gateway/src/lesson-do.mjs#LessonDO",
+        "gateway/src/argo.mjs#classifyTrafficSlice"
+      ],
+      "stateChanged": [
+        "SQLite lessons",
+        "SQLite gateway_stats",
+        "SQLite argo_slices"
+      ],
+      "owners": [
+        "gateway/src/handler.mjs",
+        "gateway/src/lesson-do.mjs",
+        "gateway/src/argo.mjs",
+        "gateway/src/index.mjs"
+      ],
+      "spec": "specs/gateway_argo.spock",
+      "tests": [
+        "gateway/test/argo_worker.test.mjs",
+        "edge/test/argo.test.mjs"
+      ],
+      "e2eTest": "test/golden_paths_e2e.test.mjs",
+      "fuzzTest": "test/fuzz_boundaries.test.mjs"
+    },
+    {
+      "id": "site-chat-ab",
+      "core": false,
+      "description": "Public showcase Worker serving /api/chat A/B proxy (same-origin, allowlisted models, SQLite sliding-window rate limiter) and /api/warden/* lab routes.",
+      "entryPoints": [
+        "site/worker/index.mjs#fetch",
+        "site/worker/index.mjs#WardenLabDO",
+        "site/src/ChatPage.ts",
+        "site/src/ShowcaseApp.ts",
+        "site/src/BenchPage.ts"
+      ],
+      "stateChanged": [
+        "SQLite chat_rate",
+        "SQLite WardenStore lab tables"
+      ],
+      "owners": [
+        "site/worker/index.mjs",
+        "site/src/ChatPage.ts",
+        "site/src/ShowcaseApp.ts",
+        "site/src/BenchPage.ts",
+        "site/src/commands.ts",
+        "site/src/siteNav.ts"
+      ],
+      "spec": "specs/site_chat_ab.spock",
+      "tests": [
+        "test/golden_paths_e2e.test.mjs"
+      ],
+      "e2eTest": "test/golden_paths_e2e.test.mjs",
+      "fuzzTest": "test/fuzz_boundaries.test.mjs"
+    },
+    {
+      "id": "local-proxy-runtime",
+      "core": false,
+      "description": "Local OpenAI-compatible HTTP proxy (sundog serve) with Warden pre-check, JSONL LessonStore persistence, and bounded compiler-fix retries.",
+      "entryPoints": [
+        "runtime/server.mjs",
+        "runtime/lessons.mjs#LessonStore",
+        "runtime/patch.mjs",
+        "runtime/cascade.mjs",
+        "runtime/evolve.mjs"
+      ],
+      "stateChanged": [
+        "Local JSONL LessonStore file",
+        "In-memory Warden session taint"
+      ],
+      "owners": [
+        "runtime/server.mjs",
+        "runtime/lessons.mjs",
+        "runtime/patch.mjs",
+        "runtime/cascade.mjs",
+        "runtime/evolve.mjs"
+      ],
+      "spec": "specs/local_proxy_runtime.spock",
+      "tests": [
+        "test/golden_paths_e2e.test.mjs"
+      ],
+      "e2eTest": "test/golden_paths_e2e.test.mjs",
+      "fuzzTest": "test/fuzz_boundaries.test.mjs"
+    },
+    {
+      "id": "edge-models",
+      "core": false,
+      "description": "Kilobyte fixed-point INT8 EdgeClassifier, bitwise Gate-0 ResidualAdapter, and EdgeModelDO monotonic promotion persistence.",
+      "entryPoints": [
+        "edge/classifier.mjs#EdgeClassifier",
+        "edge/residual-adapter.mjs#ResidualAdapter",
+        "edge/do.mjs#EdgeModelDO"
+      ],
+      "stateChanged": [
+        "EdgeModelDO SQLite weight packs",
+        "EdgeModelDO generation counter"
+      ],
+      "owners": [
+        "edge/classifier.mjs",
+        "edge/residual-adapter.mjs",
+        "edge/do.mjs",
+        "edge/index.mjs"
+      ],
+      "spec": "specs/edge_models.spock",
+      "tests": [
+        "edge/test/edge.test.mjs",
+        "edge/test/residual.test.mjs"
+      ],
+      "e2eTest": "test/golden_paths_e2e.test.mjs",
+      "fuzzTest": "test/fuzz_boundaries.test.mjs"
+    }
+  ]
+}

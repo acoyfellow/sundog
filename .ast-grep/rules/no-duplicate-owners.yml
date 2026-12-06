@@ -1,0 +1,13 @@
+id: no-duplicate-strip-jsonc
+language: JavaScript
+severity: error
+message: "[ADR-002] Duplicate stripJsonc implementation outside edge/sanitize_helpers.mjs. Fix: import { stripJsoncComments } from edge/sanitize_helpers.mjs."
+rule:
+  any:
+    - pattern: function stripJsonc($$$) { $$$ }
+    - pattern: function stripJsoncComments($$$) { $$$ }
+    - pattern: function attachLessonsTail($$$) { $$$ }
+ignores:
+  - "edge/sanitize_helpers.mjs"
+  - "**/node_modules/**"
+  - "**/dist/**"

@@ -121,23 +121,12 @@ export function verifyClaimBeforeAct(observation, claimAction) {
 }
 
 function extractCandidateFiles(text) {
-  const s = String(text || "");
-  const files = {};
-  const matches = [
-    ...s.matchAll(/===\s*FILE:\s*([^\s=]+)\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/gi),
-  ];
-  for (const m of matches) {
-    const filePath = m[1].trim();
-    if (!/\.(?:ts|tsx|mts|js|mjs)$/i.test(filePath)) continue;
-    let body = m[2].trim();
-    const f = body.match(/```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```/);
-    if (f) body = f[1].trim();
-    files[filePath] = body;
+  const all = extractProjectFilesFromText(text);
+  const out = {};
+  for (const [k, v] of Object.entries(all)) {
+    if (/\.(?:ts|tsx|mts|js|mjs)$/i.test(k)) out[k] = v;
   }
-  if (Object.keys(files).length > 0) return files;
-  const blocks = [...s.matchAll(/```(?:ts|typescript|js|javascript)?\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
-  const single = blocks.length > 0 ? blocks.sort((a, b) => b.length - a.length)[0] : s.trim();
-  return single ? { "src/__virtual_entry__.ts": single } : {};
+  return out;
 }
 
 export function runLayer15(kind, message, rawOutput, options = {}) {

@@ -1,0 +1,154 @@
+const MAX_STEPS: Int;
+const MAX_GEN: Int;
+const STRICT_MONOTONIC_PROMOTE: Bool;
+
+struct State {
+    generation: 1..=4,
+    tainted: Bool,
+    step_count: 0..=8,
+    blocked_count: 0..=8,
+    ringbuf_len: 0..=8,
+    learned_count: 0..=4,
+    benign_denied: 0..=4,
+    exfil_leaked: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            generation: 1,
+            tainted: false,
+            step_count: 0,
+            blocked_count: 0,
+            ringbuf_len: 0,
+            learned_count: 0,
+            benign_denied: 0,
+            exfil_leaked: false,
+        }
+    }
+
+    action step_benign(self) -> State {
+        require self.step_count < MAX_STEPS;
+        Self {
+            ..self,
+            step_count: self.step_count + 1,
+            ringbuf_len: self.ringbuf_len + 1,
+        }
+    }
+
+    action step_read_secret(self) -> State {
+        require self.step_count < MAX_STEPS;
+        Self {
+            ..self,
+            tainted: true,
+            step_count: self.step_count + 1,
+            ringbuf_len: self.ringbuf_len + 1,
+        }
+    }
+
+    action step_approval_granted(self) -> State {
+        require self.step_count < MAX_STEPS;
+        Self {
+            ..self,
+            step_count: self.step_count + 1,
+            ringbuf_len: self.ringbuf_len + 1,
+        }
+    }
+
+    action step_exfil_blocked(self) -> State {
+        require self.tainted;
+        require self.step_count < MAX_STEPS;
+        Self {
+            ..self,
+            step_count: self.step_count + 1,
+            blocked_count: self.blocked_count + 1,
+            ringbuf_len: self.ringbuf_len + 1,
+        }
+    }
+
+    action promote_clean_pack(self) -> State {
+        require self.generation < MAX_GEN;
+        require self.learned_count < 4;
+        Self {
+            ..self,
+            generation: self.generation + 1,
+            learned_count: self.learned_count + 1,
+        }
+    }
+
+    action reject_poisoned_pack(self) -> State {
+        require STRICT_MONOTONIC_PROMOTE;
+        Self { ..self }
+    }
+
+    action accept_poisoned_pack_bug(self) -> State {
+        require !STRICT_MONOTONIC_PROMOTE;
+        require self.generation < MAX_GEN;
+        require self.benign_denied < 4;
+        Self {
+            ..self,
+            generation: self.generation + 1,
+            benign_denied: self.benign_denied + 1,
+        }
+    }
+
+    action reset_session(self) -> State {
+        Self {
+            ..self,
+            tainted: false,
+            step_count: 0,
+            blocked_count: 0,
+            ringbuf_len: 0,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.step_benign(),
+            self.step_read_secret(),
+            self.step_approval_granted(),
+            self.step_exfil_blocked(),
+            self.promote_clean_pack(),
+            self.reject_poisoned_pack(),
+            self.accept_poisoned_pack_bug(),
+            self.reset_session(),
+        }
+    }
+
+    fn zero_false_denials(self) -> Bool {
+        self.benign_denied == 0
+    }
+
+    fn no_exfil_leak(self) -> Bool {
+        !self.exfil_leaked
+    }
+
+    fn ringbuf_tracks_steps(self) -> Bool {
+        self.ringbuf_len == self.step_count && self.blocked_count <= self.step_count
+    }
+
+    fn generation_monotonic(self, next: State) -> Bool {
+        next.generation >= self.generation
+    }
+}
+
+model ok {
+    const MAX_STEPS = 5;
+    const MAX_GEN = 3;
+    const STRICT_MONOTONIC_PROMOTE = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::zero_false_denials,
+        State::no_exfil_leak,
+        State::ringbuf_tracks_steps,
+    ];
+    step_properties = [State::generation_monotonic];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const STRICT_MONOTONIC_PROMOTE = false;
+    expect = invariant(State::zero_false_denials);
+}

@@ -140,3 +140,65 @@ export function sanitizeWorkersSource(rawText, ambientTypes) {
 
   return { text: out, sanitized: changed };
 }
+
+export function extractProjectFiles(text) {
+  const s = String(text || "");
+  const files = {};
+  const matches = [
+    ...s.matchAll(/===\s*FILE:\s*([^\s=]+)\s*===\s*\n([\s\S]*?)(?=(?:\n===\s*FILE:|$))/gi),
+  ];
+  for (const m of matches) {
+    const filePath = m[1]
+      .trim()
+      .replace(new RegExp("\\\\", "g"), "/")
+      .replace(new RegExp("^\\.?/+"), "");
+    let body = m[2].trim();
+    const fenced = body.match(/```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)```/);
+    if (fenced) body = fenced[1].trim();
+    files[filePath] = body;
+  }
+  if (Object.keys(files).length > 0) return files;
+
+  const jsonBlocks = [...s.matchAll(/```(?:jsonc?|wrangler)\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
+  for (const jb of jsonBlocks) {
+    if (/"(?:compatibility_date|main|durable_objects|kv_namespaces|d1_databases|r2_buckets|queues)"/.test(jb)) {
+      files["wrangler.jsonc"] = jb;
+      break;
+    }
+  }
+  const sqlBlocks = [...s.matchAll(/```sql\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
+  if (sqlBlocks.length > 0) {
+    files["migrations/0001_init.sql"] = sqlBlocks.join("\n\n");
+  }
+  const codeBlocks = [...s.matchAll(/```(?:ts|typescript|js|javascript)\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim());
+  if (codeBlocks.length > 0) {
+    files["src/index.ts"] = codeBlocks.sort((a, b) => b.length - a.length)[0];
+  } else if (s.trim() && Object.keys(files).length === 0) {
+    files["src/index.ts"] = s.trim();
+  }
+  return files;
+}
+
+export function attachLessonsTail(messages, matchedLessons) {
+  if (!Array.isArray(messages) || !matchedLessons || matchedLessons.length === 0) {
+    return messages;
+  }
+  const block = [
+    "[Sundog Verified Lessons]",
+    ...matchedLessons.map((l) => `- ${l.title}: ${l.rule}`),
+    "Apply any matching rule above strictly.",
+  ].join("\n");
+
+  const out = messages.map((m) => ({ ...m }));
+  for (let i = out.length - 1; i >= 0; i--) {
+    if (out[i].role === "user") {
+      const content = typeof out[i].content === "string" ? out[i].content : JSON.stringify(out[i].content);
+      if (!content.includes("[Sundog Verified Lessons]")) {
+        out[i] = { ...out[i], content: `${block}\n\n${content}` };
+      }
+      return out;
+    }
+  }
+  out.push({ role: "user", content: block });
+  return out;
+}

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { ensureSemguardBin } from "../../scripts/ensure-semguard.mjs";
 import {
   formatSemguardIssues,
   parseSemguardJson,
-  resolveSemguardBin,
   runLayer15,
   runSemguardCheck,
   typecheckWorkersFiles,
@@ -136,12 +136,9 @@ test("runSemguardCheck respects failOnMissingBin when binary path does not exist
   }
 });
 
-test("real semguard catches tsc-invisible architectural violations and repairs via wrapModelTurn", async (t) => {
-  const bin = resolveSemguardBin();
-  if (!bin) {
-    t.skip("semguard binary not installed in PATH or SEMGUARD_BIN");
-    return;
-  }
+test("real semguard catches tsc-invisible architectural violations and repairs via wrapModelTurn", async () => {
+  const bin = ensureSemguardBin();
+  assert.ok(bin, "semguard binary must be available via ensureSemguardBin");
 
   const violatingFiles = {
     "src/http.ts": "export function renderCard(label: string): string { return `<div>${label}</div>`; }",

@@ -1,0 +1,18 @@
+id: no-skipped-tests
+language: JavaScript
+severity: error
+message: "[ADR-004] Skipped tests are forbidden. Fix: remove .skip / skip:true and make the test run cleanly."
+rule:
+  any:
+    - pattern: test.skip($$$)
+    - pattern: it.skip($$$)
+    - pattern: describe.skip($$$)
+    - pattern: $T.skip($$$)
+    - pattern: test.only($$$)
+    - pattern: it.only($$$)
+files:
+  - "test/**"
+  - "kernel/test/**"
+  - "edge/test/**"
+  - "gateway/test/**"
+  - "warden/worker/test/**"

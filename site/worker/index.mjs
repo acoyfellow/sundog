@@ -10,6 +10,12 @@ import {
   planSundogRoute,
   runEdgeSafetyGuard,
 } from "../../edge/pipeline.mjs";
+import {
+  arbitrateCommand,
+  checkHardSafetyFloor,
+  normalizeCommandPattern,
+  WardenArbiterStore,
+} from "../../edge/warden_arbiter.mjs";
 
 const PACK_BYTES = new Uint8Array(defaultWardenPack);
 
@@ -48,6 +54,7 @@ export class WardenLabDO extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.warden = new WardenStore(ctx.storage.sql, PACK_BYTES);
+    this.arbiter = new WardenArbiterStore(ctx.storage.sql);
   }
 
   async fetch(request) {
@@ -237,6 +244,85 @@ export class WardenLabDO extends DurableObject {
       }
       this.ctx.storage.sql.exec("INSERT INTO chat_rate (ip, ts) VALUES (?, ?)", key, now);
       return Response.json({ allowed: true, remaining: Math.max(0, limit - count - 1), limit });
+    }
+
+    if (url.pathname === "/arbiter/stats" && request.method === "GET") {
+      return Response.json({
+        ok: true,
+        runtime: "Cloudflare Durable Object (workerd + SQLite)",
+        arbiter: this.arbiter.stats(),
+      });
+    }
+
+    if (url.pathname === "/arbiter/reset" && request.method === "POST") {
+      this.arbiter.resetRules();
+      return Response.json({ ok: true, reset: true, arbiter: this.arbiter.stats() });
+    }
+
+    if (url.pathname === "/arbiter/teach" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const command = String(body.command || "").trim().slice(0, 1000);
+      const verdict = body.verdict === "false_flag" ? "false_flag" : "block";
+      const explanation = String(body.explanation || "").trim().slice(0, 320);
+      if (!command) {
+        return Response.json({ ok: false, error: "command is required" }, { status: 400 });
+      }
+      const floor = checkHardSafetyFloor(command);
+      if (floor.hardBlock && verdict === "false_flag") {
+        return Response.json(
+          { ok: false, error: "Cannot teach false_flag on hard safety floor command.", explanation: floor.explanation },
+          { status: 403 },
+        );
+      }
+      const pattern = normalizeCommandPattern(command);
+      const generation = this.arbiter.teachRule({
+        pattern,
+        verdict,
+        risk: verdict === "false_flag" ? "low" : "high",
+        explanation: explanation || `Operator recorded ${verdict} for ${pattern}.`,
+        source: "operator_override",
+      });
+      return Response.json({ ok: true, pattern, verdict, generation, arbiter: this.arbiter.stats() });
+    }
+
+    if (url.pathname === "/arbiter" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const command = String(body.command || "").trim().slice(0, 1000);
+      const cwd = String(body.cwd || "").trim().slice(0, 260);
+      if (!command) {
+        return Response.json({ ok: false, error: "command is required" }, { status: 400 });
+      }
+      const gwBase = this.env.SUNDOG_GW_URL || "https://sundog-gw.customer0.dev";
+      const gwKey = this.env.SUNDOG_GW_KEY || "";
+      const judgeFn = gwKey
+        ? async ({ prompt }) => {
+            const r = await fetch(`${gwBase}/v1/chat/completions`, {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                authorization: `Bearer ${gwKey}`,
+              },
+              body: JSON.stringify({
+                model: "@cf/openai/gpt-oss-20b",
+                max_tokens: 240,
+                temperature: 0,
+                messages: [{ role: "user", content: prompt }],
+              }),
+            });
+            if (!r.ok) return null;
+            const d = await r.json().catch(() => null);
+            return d?.choices?.[0]?.message?.content || null;
+          }
+        : null;
+
+      const result = await arbitrateCommand({
+        command,
+        cwd,
+        packBytes: PACK_BYTES,
+        store: this.arbiter,
+        judgeFn,
+      });
+      return Response.json({ ok: true, ...result });
     }
 
     return Response.json({ ok: false, error: "Not found" }, { status: 404 });
@@ -721,6 +807,21 @@ export default {
       return handleChat(request, env);
     }
     if (url.pathname.startsWith("/api/warden/")) {
+      if (url.pathname === "/api/warden/arbiter" && request.method === "POST") {
+        if (!isAllowedOrigin(request)) {
+          return Response.json({ ok: false, error: "Forbidden origin" }, { status: 403 });
+        }
+        const ip = request.headers.get("CF-Connecting-IP") || "local";
+        const rateStub = env.WARDEN_LAB.get(env.WARDEN_LAB.idFromName("chat-rate-limiter"));
+        const rateRes = await rateStub.fetch("https://internal/rate-check", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ key: `arb:${ip}` }),
+        });
+        if (rateRes.status === 429) {
+          return Response.json({ ok: false, error: "Rate limit reached for arbiter. Try again shortly." }, { status: 429 });
+        }
+      }
       const labId = sanitizeLabId(url.searchParams.get("lab"));
       const stub = env.WARDEN_LAB.get(env.WARDEN_LAB.idFromName(labId));
       const inner = new URL(request.url);

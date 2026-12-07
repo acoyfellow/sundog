@@ -13,6 +13,16 @@ Agent Harness (Pi / OpenCode / HTTP / MCP)
 │  • Claim-Before-Act state verifier (arXiv:2612.04357v1)      │
 │  • Prefix-cache-safe LessonDO rule injection                 │
 └──────────────────────────────────────────────────────────────┘
+   │ (on <1% flagged commands outside hard safety floor)
+   ▼
+┌──────────────────────────────────────────────────────────────┐
+│ LAYER 0.75 · PLAIN-ENGLISH LLM ARBITER & SELF-TRAINING       │
+│  • Hard safety floor: never bypasses rm -rf /, force-push,   │
+│    wrangler delete, or credential + outbound exfiltration    │
+│  • SQLite learned-rule cache (~/.sundog/warden.sqlite / DO)  │
+│  • Fast LLM judge decides false_flag vs block in plain text  │
+│  • Auto-learns safe patterns & operator overrides in SQLite  │
+└──────────────────────────────────────────────────────────────┘
    │
    ▼
 ┌──────────────────────────────────────────────────────────────┐
@@ -46,4 +56,5 @@ Agent Harness (Pi / OpenCode / HTTP / MCP)
 - `verifyClaimBeforeAct(observation, claimAction)` — Deterministic grounding gate that blocks blind autopilot (`finish` / `deploy` / `state_ok: true`) when the latest tool observation `o_t` contains an error, rollback, or non-zero exit code.
 - `runLayer15(kind, message, rawOutput)` — Applies the deterministic Workers TypeScript & `wrangler.jsonc` sanitizer, runs `checkSundogOutput`, and emits a targeted `patchPrompt` when violations remain.
 - `wrapModelTurn({ message, history, adapter, targetModel, memory, bypassLayer })` — End-to-end `.5 → 1.0 → 1.5` execution wrapper over any `adapter(request)` callback.
+- `arbitrateCommand({ command, cwd, store, judgeFn })` (`edge/warden_arbiter.mjs` / `@acoyfellow/sundog/edge/arbiter`) — Runs Layer 0.5 warm guard, enforces the unbypassable Hard Safety Floor, checks SQLite learned rules (`WardenArbiterStore`), and escalates only novel flags to a fast LLM judge that explains the exact risk in plain English and self-trains SQLite on `false_flag` verdicts or operator overrides. Live in `pi-extension/sundog.ts` (`~/.sundog/warden.sqlite`, `/sundog-warden`) and `POST /api/warden/arbiter` (`WardenLabDO`).
 - `SundogKernelMemory` — In-memory and Durable Object-compatible lesson store, receipt ledger, and shadow-failure distiller.

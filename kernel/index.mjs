@@ -12,6 +12,16 @@ import {
   runEdgeSafetyGuard,
   SUNDOG_LESSONS,
 } from "../edge/pipeline.mjs";
+import {
+  arbitrateCommand,
+  buildArbiterPrompt,
+  checkHardSafetyFloor,
+  explainDeterministicFallback,
+  inspectCommandFast,
+  normalizeCommandPattern,
+  parseArbiterJson,
+  WardenArbiterStore,
+} from "../edge/warden_arbiter.mjs";
 import { classifyTrafficSlice, distillShadowLesson } from "../gateway/src/argo.mjs";
 import { typecheckWorkersFiles, typecheckWorkersTs } from "./typecheck.mjs";
 import {
@@ -433,15 +443,22 @@ export async function wrapModelTurn({
 
 export {
   applyDeterministicWorkersSanitizer,
+  arbitrateCommand,
+  buildArbiterPrompt,
   buildPatchPrompt,
+  checkHardSafetyFloor,
   checkSundogOutput,
   classifyTrafficSlice,
   computeArmCostUsd,
   detectTaskKind,
+  explainDeterministicFallback,
+  inspectCommandFast,
   matchSundogLessons,
   MODEL_FAST_FORGE,
   MODEL_FAST_JSON,
   MODEL_STRONG,
+  normalizeCommandPattern,
+  parseArbiterJson,
   planSundogRoute,
   runEdgeSafetyGuard,
   buildFactGraph,
@@ -458,4 +475,5 @@ export {
   typecheckWorkersFiles,
   typecheckWorkersTs,
   verifyFactGraph,
+  WardenArbiterStore,
 };

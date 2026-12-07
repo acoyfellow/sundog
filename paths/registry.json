@@ -51,6 +51,7 @@
       "description": "16.6 KB zero-float fixed-point safety guard with persistent secret taint, Durable Object SQLite ring buffer, and monotonic zero-false-denial self-training promotion gate.",
       "entryPoints": [
         "edge/pipeline.mjs#runEdgeSafetyGuard",
+        "edge/warden_arbiter.mjs#arbitrateCommand",
         "warden/core.mjs#WardenStore",
         "warden/worker/src/index.ts#WardenSessionDO"
       ],
@@ -59,6 +60,8 @@
         "SQLite warden_state",
         "SQLite warden_ringbuf",
         "SQLite warden_learned",
+        "SQLite warden_arbiter_rules",
+        "SQLite warden_arbiter_events",
         "KV active_gen/active_pack"
       ],
       "owners": [
@@ -66,11 +69,13 @@
         "warden/runtime.mjs",
         "warden/worker/src/index.ts",
         "edge/handwired-guard.mjs",
-        "edge/sequence-guard.mjs"
+        "edge/sequence-guard.mjs",
+        "edge/warden_arbiter.mjs"
       ],
       "spec": "specs/warden_edge_guard.spock",
       "tests": [
         "test/invariants.test.mjs",
+        "test/warden_arbiter.test.mjs",
         "edge/test/handwired.test.mjs",
         "warden/worker/test/worker.test.mjs",
         "bench/cf-cli-bench/tests/safety.test.mjs"

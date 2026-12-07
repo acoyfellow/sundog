@@ -32,3 +32,13 @@ export {
   runMutantCourt,
   shrinkFailingJournal,
 } from "./handwired-guard.mjs";
+export {
+  arbitrateCommand,
+  buildArbiterPrompt,
+  checkHardSafetyFloor,
+  explainDeterministicFallback,
+  inspectCommandFast,
+  normalizeCommandPattern,
+  parseArbiterJson,
+  WardenArbiterStore,
+} from "./warden_arbiter.mjs";

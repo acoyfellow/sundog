@@ -10,6 +10,7 @@ Sundog is a **Model-Agnostic Guard & Verifier** (`Layer 0.5 / 1.5`) delivered as
 
 ```text
 Layer 0.5  Before the model   16.6 KB INT8 guard (9 µs, $0) · 2 KB slice router · Claim-Before-Act · verified lessons
+Layer 0.75 Flag arbiter       Hard safety floor · fast LLM false-flag judge with plain-English reason · SQLite self-training
 Layer 1.0  Any model          Workers AI (Granite, GPT-OSS, Gemma, GLM), local MLX LoRAs, or frontier SOTA
 Layer 1.5  After the model    Scoped AST sanitizer (0/10 false corruptions) · in-process tsc (9 ms) · 1-turn repair
 ```

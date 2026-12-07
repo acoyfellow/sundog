@@ -9,7 +9,7 @@
         "edge/check_helpers.mjs": "306c3b4f8eb7ff79e76dd661f3a02a90f1169b9c4a2b094487fa0a55dc615a6b",
         "edge/pipeline.mjs": "294279b560a2f5dc64572bad962093db5dbd5f9e6fe2f7852d262191362c2cfb",
         "edge/sanitize_helpers.mjs": "9e91c13b70b76bec3dac7c4c2b192a4338004a2e8bb76266bc7e7aa0ae99f2da",
-        "kernel/index.mjs": "9d8b9faf00272a88d8980eeae972d9cb1df0d27af2eaf7e298ee5721ecd56136",
+        "kernel/index.mjs": "dfc7a26a169f4a913dc609b1bc7e6d6ab6e3055c67b5c5f33e1deb37deeaf560",
         "kernel/typecheck.mjs": "1fd69628de6fff8bab2129a26615b40a51825dbae13a18d7c1209505b81dc897"
       }
     },
@@ -19,6 +19,7 @@
       "owners": {
         "edge/handwired-guard.mjs": "61697798be426ee8055d6021d927db7a190d1c18bd21e4f1a76637cab9549e9f",
         "edge/sequence-guard.mjs": "e0bdf17ace600ad537042eea845a3307087df8bc0e194c4145e429fd10826f7d",
+        "edge/warden_arbiter.mjs": "35dafe72c7b3665ddc469c1a70335f9bb03e312eb132c00052b8fc5a4689add6",
         "warden/core.mjs": "7406de40f371f97eb01635cb7f716789f7cbd4d4a395e120f3520e84206ddc54",
         "warden/runtime.mjs": "a441a941038cb399d82c1e98a7816320b8d56c458eb91aaa3d007e19cc0c044f",
         "warden/worker/src/index.ts": "24ec85ddc64d6f4e69e67e3df1c923423d5ab4247188c7c29f3a7844bb516a40"
@@ -31,7 +32,7 @@
         "bin/sundog.mjs": "cac55203ee4e5432dc2bdf65b9ddbe9ec4110e5ddecc8071860fd314357c52a3",
         "kernel/fact_graph.mjs": "9a356aa025cea0614112796d3fdacd8fad136142d3a00ddcdc548e5fc21c08f5",
         "kernel/semguard.mjs": "a8b0fdb076954aa7859e5db8f2375ed171c519108c9ca11637c0852371eb6fcb",
-        "pi-extension/sundog.ts": "c2e6bcc8800a4483a77e76e0cbb8e45e9fca34fb82f0f0dbd2fe3c054f27b6e3"
+        "pi-extension/sundog.ts": "ae87eb7eddc15d478ad0340f7155a6c45803fe3399ba7fd32651259beab3648c"
       }
     },
     "gateway-argo": {
@@ -53,7 +54,7 @@
         "site/src/ShowcaseApp.ts": "57d9f8424b1c44c31ab7ca2257ab2b20185231df2be23ee42945cc8e8d76abbb",
         "site/src/commands.ts": "6b83d753ea4227db99928c6a506ad71f8db8873d29f76ddc4793f7d4368b55e2",
         "site/src/siteNav.ts": "c26fe621bb604ed3538759c06a73321e32a5eb25c0ad2237b49d8a95db184966",
-        "site/worker/index.mjs": "711b0559162f806ffa3874b6cb3c47e1aa5ba81ecaaab06374cd7c3caa983099"
+        "site/worker/index.mjs": "4d3c099e9410595f410d922b7a6253c73e848ed393b82c46df094389402f689a"
       }
     },
     "local-proxy-runtime": {
@@ -73,7 +74,7 @@
       "owners": {
         "edge/classifier.mjs": "da9cc656354ea830d5d0b1c02ef2c7359fbc222ea3dc1c1701b2314361ff3c97",
         "edge/do.mjs": "2ab70046d1f2288e976816f1624ec9cfc1bcb213241d4faade86d22edf20e51d",
-        "edge/index.mjs": "26641a03ff2c7f6181a32abd07a1fb2d12ff10fa2df77d9b6f95baab60635153",
+        "edge/index.mjs": "30d26b17ea01d80b87c7f3998906597ea8799cbc55c7e0736ada3f2e6184cb8b",
         "edge/residual-adapter.mjs": "b7e1e79b464ac478c79fd44fa5ba7a335dcfce296125bdf76cbbdfe2ac18d2ca"
       }
     }

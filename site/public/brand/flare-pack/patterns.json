@@ -1,0 +1,86 @@
+[
+  {
+    "id": "01-overblown",
+    "name": "Overblown",
+    "note": "Two huge flares draw themselves in and out, out of step.",
+    "dark": false
+  },
+  {
+    "id": "02-inside",
+    "name": "Inside",
+    "note": "Close on one flare. It breathes and turns a few degrees.",
+    "dark": false
+  },
+  {
+    "id": "03-grid",
+    "name": "Grid",
+    "note": "A grid of flares. A ripple grows out from the centre.",
+    "dark": false
+  },
+  {
+    "id": "04-stagger",
+    "name": "Stagger",
+    "note": "Offset rows that turn slowly, each row the other way.",
+    "dark": false
+  },
+  {
+    "id": "05-comets",
+    "name": "Comets",
+    "note": "The full icon with its tail, drifting up and across.",
+    "dark": false
+  },
+  {
+    "id": "06-contours",
+    "name": "Contours",
+    "note": "Eight nested flares that draw in one after another.",
+    "dark": false
+  },
+  {
+    "id": "07-scatter",
+    "name": "Scatter",
+    "note": "Random sizes. Each one twinkles on its own clock.",
+    "dark": false
+  },
+  {
+    "id": "08-horizon",
+    "name": "Horizon",
+    "note": "Whole flares rising and settling on the bottom edge.",
+    "dark": false
+  },
+  {
+    "id": "09-burst",
+    "name": "Burst",
+    "note": "Comets pop out around a ring while the centre breathes.",
+    "dark": false
+  },
+  {
+    "id": "10-halftone",
+    "name": "Halftone",
+    "note": "Flares grow left to right, and a wave rolls through them.",
+    "dark": false
+  },
+  {
+    "id": "11-echo",
+    "name": "Echo",
+    "note": "One flare repeated along a path. Light runs up the trail.",
+    "dark": false
+  },
+  {
+    "id": "12-night-overblown",
+    "name": "Night, overblown",
+    "note": "Overblown on black. One huge flare draws in slowly.",
+    "dark": true
+  },
+  {
+    "id": "13-night-field",
+    "name": "Night field",
+    "note": "A star field on black. Every point twinkles on its own.",
+    "dark": true
+  },
+  {
+    "id": "14-night-contours",
+    "name": "Night contours",
+    "note": "Nested flares from the corner, each turning at its own speed.",
+    "dark": true
+  }
+]

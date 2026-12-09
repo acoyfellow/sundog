@@ -986,6 +986,23 @@ const ShowcaseAppBase = ShowcaseDef.make({
         { file: "sundog-icon-light.svg", desc: "180×180 warm paper app icon tile" }
       ]
 
+      const flarePack = [
+        { file: "01-overblown", name: "Overblown", dark: false },
+        { file: "02-inside", name: "Inside", dark: false },
+        { file: "03-grid", name: "Grid", dark: false },
+        { file: "04-stagger", name: "Stagger", dark: false },
+        { file: "05-comets", name: "Comets", dark: false },
+        { file: "06-contours", name: "Contours", dark: false },
+        { file: "07-scatter", name: "Scatter", dark: false },
+        { file: "08-horizon", name: "Horizon", dark: false },
+        { file: "09-burst", name: "Burst", dark: false },
+        { file: "10-halftone", name: "Halftone", dark: false },
+        { file: "11-echo", name: "Echo", dark: false },
+        { file: "12-night-overblown", name: "Night, overblown", dark: true },
+        { file: "13-night-field", name: "Night field", dark: true },
+        { file: "14-night-contours", name: "Night contours", dark: true }
+      ]
+
       return h.div.class("min-h-screen w-full overflow-x-clip bg-[#efefe9] text-[#171a1c]").children(
         SiteHeader(h, "brand"),
 
@@ -1019,6 +1036,30 @@ const ShowcaseAppBase = ShowcaseDef.make({
               h.div.class("bg-[#ffffff] border border-[#cfd2c9] p-8 min-h-[140px] grid place-items-center relative").children(
                 h.img.attr("src", "/brand/sundog-lockup-light.svg").attr("alt", "Lockup light").class("w-72 max-w-full h-auto"),
                 h.span.class("absolute left-3.5 bottom-2.5 font-mono text-[11px] text-[#70777e]").children("sundog-lockup-light.svg")
+              )
+            )
+          ),
+
+          h.section.class("py-10").children(
+            h.h2.class("text-[17px] font-semibold tracking-[-0.01em]").children("Flare pack"),
+            h.p.class("mt-1.5 text-sm text-[#52585e] max-w-[68ch] leading-[1.6] mb-6").children(
+              "Full-bleed animated backgrounds built from the flare. Each tile is one self-contained 1600 × 1000 SVG with its own motion: drawing in, twinkling, rippling, drifting, turning. Click a tile to open the file."
+            ),
+            h.div.class("grid grid-cols-1 sm:grid-cols-2 gap-4").children(
+              ...flarePack.map((p) =>
+                h.a
+                  .attr("href", `/brand/flare-pack/svg/${p.file}.svg`)
+                  .attr("target", "_blank")
+                  .class("block border border-[#cfd2c9] aspect-[16/10] relative overflow-hidden")
+                  .children(
+                    h.img
+                      .attr("src", `/brand/flare-pack/svg/${p.file}.svg`)
+                      .attr("alt", "")
+                      .class("absolute inset-0 w-full h-full object-cover"),
+                    h.span
+                      .class(`absolute left-3.5 bottom-2.5 font-mono text-[11px] ${p.dark ? "text-[#a0a7ad]" : "text-[#70777e]"}`)
+                      .children(`${p.file}.svg · ${p.name}`)
+                  )
               )
             )
           ),

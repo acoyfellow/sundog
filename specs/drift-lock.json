@@ -32,7 +32,7 @@
         "bin/sundog.mjs": "cac55203ee4e5432dc2bdf65b9ddbe9ec4110e5ddecc8071860fd314357c52a3",
         "kernel/fact_graph.mjs": "9a356aa025cea0614112796d3fdacd8fad136142d3a00ddcdc548e5fc21c08f5",
         "kernel/semguard.mjs": "a8b0fdb076954aa7859e5db8f2375ed171c519108c9ca11637c0852371eb6fcb",
-        "pi-extension/sundog.ts": "ae87eb7eddc15d478ad0340f7155a6c45803fe3399ba7fd32651259beab3648c"
+        "pi-extension/sundog.ts": "6de20ec40c905571efaee9ae1845ee2c4cd6e2ff0b2d8820f5e1c079454fa0b0"
       }
     },
     "gateway-argo": {

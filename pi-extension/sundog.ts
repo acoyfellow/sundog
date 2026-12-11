@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "@sinclair/typebox";
+import { PROMPT_COMMAND_LINES, PROMPT_LINE_CHARS, PROMPT_WHY_LINES, clampForPrompt } from "./prompt-clamp.ts";
 
 const REAL_FILE = fs.realpathSync(fileURLToPath(import.meta.url));
 const HERE = path.dirname(REAL_FILE);
@@ -275,7 +276,7 @@ export default function sundogExtension(pi: ExtensionAPI) {
       if (result.source === "llm_arbiter" || result.source === "heuristic_fallback") {
         if (ctx.hasUI) {
           ctx.ui.notify(
-            `Sundog Layer 0.75 allowed false flag (learned gen ${result.generation}, ${result.guardUs} us + ${result.judgeMs} ms): ${result.explanation}`,
+            `Sundog Layer 0.75 allowed false flag (learned gen ${result.generation}, ${result.guardUs} us + ${result.judgeMs} ms): ${clampForPrompt(result.explanation, PROMPT_WHY_LINES, PROMPT_LINE_CHARS)}`,
             "info",
           );
         }
@@ -296,10 +297,10 @@ export default function sundogExtension(pi: ExtensionAPI) {
     const promptText = [
       header,
       "",
-      `Why: ${result.explanation}`,
-      `Pattern: ${result.pattern}`,
+      `Why: ${clampForPrompt(result.explanation, PROMPT_WHY_LINES, PROMPT_LINE_CHARS)}`,
+      `Pattern: ${clampForPrompt(result.pattern, 1, PROMPT_LINE_CHARS)}`,
       "",
-      `Command: ${command}`,
+      `Command: ${clampForPrompt(command, PROMPT_COMMAND_LINES, PROMPT_LINE_CHARS)}`,
       "",
       "How should Sundog handle this?",
     ].join("\n");

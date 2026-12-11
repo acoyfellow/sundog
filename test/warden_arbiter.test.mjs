@@ -172,3 +172,16 @@ test("Operator override self-training persists across SQLite database reopen", a
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("forgetRule removes one taught rule and leaves the others", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "warden-forget-"));
+  const { store } = makeSqliteStore(path.join(dir, "w.sqlite"));
+  store.teachRule({ pattern: "keep me", verdict: "false_flag", risk: "low", explanation: "ok", source: "operator_override" });
+  store.teachRule({ pattern: "oops", verdict: "block", risk: "high", explanation: "mistake", source: "operator_confirm_block" });
+  const before = store.getGeneration();
+  assert.equal(store.forgetRule("oops"), true);
+  assert.equal(store.lookupRule("oops"), null);
+  assert.notEqual(store.lookupRule("keep me"), null);
+  assert.equal(store.getGeneration(), before + 1);
+  assert.equal(store.forgetRule("never taught"), false);
+});

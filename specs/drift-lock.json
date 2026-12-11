@@ -19,7 +19,7 @@
       "owners": {
         "edge/handwired-guard.mjs": "61697798be426ee8055d6021d927db7a190d1c18bd21e4f1a76637cab9549e9f",
         "edge/sequence-guard.mjs": "e0bdf17ace600ad537042eea845a3307087df8bc0e194c4145e429fd10826f7d",
-        "edge/warden_arbiter.mjs": "35dafe72c7b3665ddc469c1a70335f9bb03e312eb132c00052b8fc5a4689add6",
+        "edge/warden_arbiter.mjs": "5a61bdedd59b21dbe151c9d0a75ef6001bdb30abef763d34bd7c8d2359ecb950",
         "warden/core.mjs": "7406de40f371f97eb01635cb7f716789f7cbd4d4a395e120f3520e84206ddc54",
         "warden/runtime.mjs": "a441a941038cb399d82c1e98a7816320b8d56c458eb91aaa3d007e19cc0c044f",
         "warden/worker/src/index.ts": "24ec85ddc64d6f4e69e67e3df1c923423d5ab4247188c7c29f3a7844bb516a40"
@@ -32,7 +32,7 @@
         "bin/sundog.mjs": "cac55203ee4e5432dc2bdf65b9ddbe9ec4110e5ddecc8071860fd314357c52a3",
         "kernel/fact_graph.mjs": "9a356aa025cea0614112796d3fdacd8fad136142d3a00ddcdc548e5fc21c08f5",
         "kernel/semguard.mjs": "a8b0fdb076954aa7859e5db8f2375ed171c519108c9ca11637c0852371eb6fcb",
-        "pi-extension/sundog.ts": "1b7196d7258d071b97689c45bb539b954ea31f80753bf054fbd9049113ed4f3f"
+        "pi-extension/sundog.ts": "3d6b32fcbbab0b53dcf19be3c9bd723dc70fdf35060e29fb2426a3e1184d69d5"
       }
     },
     "gateway-argo": {

@@ -55,6 +55,7 @@ type ArbiterStoreInstance = {
     judgeMs: number;
   }) => void;
   resetRules: () => void;
+  forgetRule: (pattern: string) => boolean;
   stats: () => {
     generation: number;
     learnedFalseFlags: number;
@@ -370,7 +371,7 @@ export default function sundogExtension(pi: ExtensionAPI) {
   });
 
   pi.registerCommand("sundog-warden", {
-    description: "Inspect or reset Sundog Layer 0.75 self-trained Warden rules (/sundog-warden [reset])",
+    description: "See and forget Sundog Warden taught rules (/sundog-warden, /sundog-warden list, /sundog-warden reset)",
     handler: async (args, ctx) => {
       const store = await getLocalArbiterStore();
       if (!store) {
@@ -383,11 +384,29 @@ export default function sundogExtension(pi: ExtensionAPI) {
         return;
       }
       const st = store.stats();
-      const lines = [
-        `Sundog Warden Self-Training (gen ${st.generation}): ${st.learnedFalseFlags} learned false flags, ${st.confirmedBlocks} confirmed blocks`,
-        ...st.rules.slice(0, 8).map((r) => `  [${r.verdict}] ${r.pattern} (${r.hits} hits, ${r.source}): ${r.explanation}`),
-      ];
-      ctx.ui.notify(lines.join("\n"), "info");
+      const summary = `Sundog Warden (gen ${st.generation}): ${st.confirmedBlocks} taught blocks, ${st.learnedFalseFlags} taught allows`;
+      const label = (r: { verdict: string; pattern: string; hits: number; source: string }) =>
+        `${r.verdict === "block" ? "BLOCK" : "ALLOW"} ${clampForPrompt(r.pattern.replace(/\s+/g, " "), 1, Math.max(20, Math.min(100, (process.stdout.columns || 80) - 14)))}`;
+      if (args?.trim().toLowerCase() === "list" || !ctx.hasUI) {
+        ctx.ui.notify([summary, ...st.rules.map((r) => `  ${label(r)}`)].join("\n"), "info");
+        return;
+      }
+      if (st.rules.length === 0) {
+        ctx.ui.notify(`${summary}. Nothing taught yet.`, "info");
+        return;
+      }
+      const done = "Done";
+      const byLabel = new Map(st.rules.map((r) => [label(r), r]));
+      const choice = await ctx.ui.select(`${summary}\nPick a rule to forget. Newest first.`, [done, ...byLabel.keys()]);
+      const picked = choice ? byLabel.get(choice) : undefined;
+      if (!picked) return;
+      const sure = await ctx.ui.confirm(
+        "Forget this rule?",
+        `${label(picked)}\n\nWhy it was taught: ${clampForPrompt(picked.explanation, PROMPT_WHY_LINES, PROMPT_LINE_CHARS)}`,
+      );
+      if (!sure) return;
+      store.forgetRule(picked.pattern);
+      ctx.ui.notify(`Forgot: ${label(picked)}. Warden will ask again next time.`, "info");
     },
   });
 

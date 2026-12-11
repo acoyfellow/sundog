@@ -353,6 +353,14 @@ export class WardenArbiterStore {
     );
   }
 
+  forgetRule(pattern) {
+    const existed = this.lookupRule(pattern) !== null;
+    if (!existed) return false;
+    this.sql.exec("DELETE FROM warden_arbiter_rules WHERE pattern = ?", pattern);
+    this.sql.exec("UPDATE warden_arbiter_meta SET generation = generation + 1, updated_at = ? WHERE id = 1", Date.now());
+    return true;
+  }
+
   resetRules() {
     this.sql.exec("DELETE FROM warden_arbiter_rules");
     this.sql.exec("UPDATE warden_arbiter_meta SET generation = 1, updated_at = ? WHERE id = 1", Date.now());

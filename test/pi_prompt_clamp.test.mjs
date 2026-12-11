@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clampForPrompt } from "../pi-extension/prompt-clamp.ts";
+import { clampForPrompt } from "../pi-extension/prompt-clamp.mjs";
 
 test("short text is unchanged", () => {
   assert.equal(clampForPrompt("rm -rf build", 6, 160), "rm -rf build");

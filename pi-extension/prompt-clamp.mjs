@@ -2,7 +2,7 @@ export const PROMPT_COMMAND_LINES = 6;
 export const PROMPT_WHY_LINES = 3;
 export const PROMPT_LINE_CHARS = 160;
 
-export function clampForPrompt(text: string, maxLines: number, maxLineChars: number): string {
+export function clampForPrompt(text, maxLines, maxLineChars) {
   const lines = String(text).split("\n");
   const kept = lines
     .slice(0, maxLines)

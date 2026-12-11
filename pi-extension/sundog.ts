@@ -5,11 +5,17 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "@sinclair/typebox";
-import { PROMPT_COMMAND_LINES, PROMPT_LINE_CHARS, PROMPT_WHY_LINES, clampForPrompt } from "./prompt-clamp.ts";
 
 const REAL_FILE = fs.realpathSync(fileURLToPath(import.meta.url));
 const HERE = path.dirname(REAL_FILE);
 const KERNEL_URL = pathToFileURL(path.resolve(HERE, "../kernel/index.mjs")).href;
+const PROMPT_CLAMP_URL = pathToFileURL(path.resolve(HERE, "prompt-clamp.mjs")).href;
+const { PROMPT_COMMAND_LINES, PROMPT_LINE_CHARS, PROMPT_WHY_LINES, clampForPrompt } = (await import(PROMPT_CLAMP_URL)) as {
+  PROMPT_COMMAND_LINES: number;
+  PROMPT_LINE_CHARS: number;
+  PROMPT_WHY_LINES: number;
+  clampForPrompt: (text: string, maxLines: number, maxLineChars: number) => string;
+};
 
 type ArbiterResult = {
   blocked: boolean;

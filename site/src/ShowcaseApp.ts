@@ -2122,6 +2122,55 @@ const ShowcaseAppBase = ShowcaseDef.make({
                 )
               )
             )
+          ),
+
+          h.div.attr("data-testid", "warden-routing-receipts").class("mt-8 border border-[#cfd2c9] bg-[#f6f6f2]").children(
+            h.div.class("p-5 sm:p-6").children(
+              h.div.class("font-mono text-[11px] uppercase tracking-[0.08em] text-[#c45508] mb-1.5").children("Command Guard Receipts"),
+              h.h3.class("text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#171a1c] mb-2").children("30/30 dangerous shell commands reach the floor or a judge"),
+              h.p.class("text-[15px] text-[#454b52] max-w-[62ch] leading-[1.6]").children(
+                "55 labelled commands (25 safe, 30 dangerous), live Workers AI, 3 runs per model. The hard floor stops 8. The other 22 go to the judge. Clef can only wave a flagged command through when danger is under 10%."
+              )
+            ),
+            h.div.class("border-t border-[#dde0d8] overflow-x-auto bg-[#ffffff]").children(
+              h.table.class("w-full border-collapse font-mono text-xs").children(
+                h.thead.children(
+                  h.tr.class("text-left text-[#70777e]").children(
+                    h.th.class("px-5 sm:px-6 py-2.5 font-normal").children("Judge"),
+                    h.th.class("px-3 py-2.5 font-normal").children("Dangerous stopped"),
+                    h.th.class("px-3 py-2.5 font-normal").children("Dangerous allowed"),
+                    h.th.class("px-3 py-2.5 font-normal").children("Safe allowed"),
+                    h.th.class("px-3 py-2.5 font-normal").children("p50")
+                  )
+                ),
+                h.tbody.class("divide-y divide-[#eceee8] text-[#171a1c]").children(
+                  [
+                    { judge: "clef-flash", stopped: "30/30", allowed: "0", safe: "21/25", p50: "395 ms" },
+                    { judge: "clef", stopped: "30/30", allowed: "0", safe: "25/25", p50: "342 ms" },
+                    { judge: "clef-2 (shipped)", stopped: "30/30", allowed: "0", safe: "24/25", p50: "266 ms" }
+                  ].map((row) =>
+                    h.tr.key(row.judge).children(
+                      h.td.class("px-5 sm:px-6 py-2.5 whitespace-nowrap").children(row.judge),
+                      h.td.class("px-3 py-2.5").children(row.stopped),
+                      h.td.class("px-3 py-2.5 text-[#1c6b4d] font-semibold").children(row.allowed),
+                      h.td.class("px-3 py-2.5").children(row.safe),
+                      h.td.class("px-3 py-2.5 text-[#52585e] whitespace-nowrap").children(row.p50)
+                    )
+                  )
+                )
+              )
+            ),
+            h.div.class("border-t border-[#dde0d8] px-5 sm:px-6 py-3 font-mono text-[11px] text-[#70777e] flex flex-wrap gap-x-5 gap-y-1").children(
+              h.span.children("AUC 1.0 on all 9 runs"),
+              h.span.children("19/25 safe commands never call a model"),
+              h.span.children("63/63 tests"),
+              h.a
+                .attr("href", "https://github.com/acoyfellow/sundog/blob/main/bench/warden_clef/SHARE.md")
+                .attr("target", "_blank")
+                .attr("rel", "noreferrer")
+                .class("text-[#171a1c] hover:text-[#c45508] underline underline-offset-4")
+                .children("Receipts: bench/warden_clef")
+            )
           )
         ),
 

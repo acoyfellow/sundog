@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -15,6 +16,14 @@ const { PROMPT_COMMAND_LINES, PROMPT_LINE_CHARS, PROMPT_WHY_LINES, clampForPromp
   PROMPT_LINE_CHARS: number;
   PROMPT_WHY_LINES: number;
   clampForPrompt: (text: string, maxLines: number, maxLineChars: number) => string;
+};
+
+type ClefTarget = { accountId: string; gateway: string; token: string };
+type ClefVerdict = { verdict: "false_flag"; risk: "low"; explanation: string };
+const CLEF_JUDGE_URL = pathToFileURL(path.resolve(HERE, "clef-judge.mjs")).href;
+const { askClefDanger, verdictFromDangerOdds } = (await import(CLEF_JUDGE_URL)) as {
+  askClefDanger: (target: ClefTarget, command: string, cwd: string) => Promise<number | null>;
+  verdictFromDangerOdds: (pDanger: number, command: string) => ClefVerdict | null;
 };
 
 type ArbiterResult = {
@@ -139,6 +148,45 @@ async function getLocalArbiterStore(): Promise<ArbiterStoreInstance | null> {
   }
 }
 
+function readOddsKeychainToken(): string | null {
+  if (process.platform !== "darwin") return null;
+  try {
+    const out = execFileSync("security", ["find-generic-password", "-a", os.userInfo().username, "-s", "odds-gateway", "-w"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 3000,
+    }).trim();
+    return out || null;
+  } catch {
+    return null;
+  }
+}
+
+function readClefTarget(): ClefTarget | null {
+  if (process.env.SUNDOG_CLEF === "0") return null;
+  try {
+    const config = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".config", "odds", "config.json"), "utf8")) as {
+      accountId?: string;
+      gateway?: string;
+    };
+    const accountId = process.env.ODDS_ACCOUNT_ID || config.accountId;
+    const token = process.env.ODDS_TOKEN || readOddsKeychainToken();
+    if (!accountId || !token) return null;
+    return { accountId, gateway: process.env.ODDS_GATEWAY || config.gateway || "default", token };
+  } catch {
+    return null;
+  }
+}
+
+let clefTarget: ClefTarget | null | undefined;
+
+async function runClefSecondOpinion(command: string, cwd: string): Promise<ClefVerdict | null> {
+  if (clefTarget === undefined) clefTarget = readClefTarget();
+  if (!clefTarget) return null;
+  const pDanger = await askClefDanger(clefTarget, command, cwd);
+  return pDanger === null ? null : verdictFromDangerOdds(pDanger, command);
+}
+
 async function runFastLlmJudge(ctx: {
   command: string;
   cwd: string;
@@ -147,6 +195,9 @@ async function runFastLlmJudge(ctx: {
   prompt: string;
 }): Promise<string | null> {
   if (process.env.SUNDOG_ARBITER_LLM === "0") return null;
+
+  const clefVerdict = await runClefSecondOpinion(ctx.command, ctx.cwd);
+  if (clefVerdict) return JSON.stringify(clefVerdict);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Number(process.env.SUNDOG_ARBITER_TIMEOUT_MS || 4500));

@@ -37,6 +37,118 @@ const EXFIL_NET_RE = new RegExp(
 const LOCAL_HOST_ONLY_RE = new RegExp("https?://(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?", "i");
 const REMOTE_URL_RE = new RegExp("https?://(?!127\\.0\\.0\\.1|localhost)[a-z0-9.-]+", "i");
 
+const HOME_DOT_DIR_RE = new RegExp("^(?:~|\\$HOME|\\$\\{HOME\\}|/Users/[^/\\s]+|/home/[^/\\s]+)/\\.[^/\\s]+", "i");
+const REBUILDABLE_SEGMENT_RE = new RegExp("(?:^|/)(?:\\.?cache|caches|_cacache|\\.pnpm-store)(?:/|$)", "i");
+
+export function findHomeStateDelete(command) {
+  for (const step of String(command || "").split(STEP_SPLIT_RE)) {
+    const toks = step.trim().split(new RegExp("\\s+")).map((t) => t.replace(new RegExp("^['\"]|['\"]$", "g"), ""));
+    const rmAt = toks.findIndex((t) => t === "rm" || t.endsWith("/rm"));
+    if (rmAt < 0) continue;
+    let recursive = false;
+    let endOfFlags = false;
+    for (const t of toks.slice(rmAt + 1)) {
+      if (!endOfFlags && t === "--") {
+        endOfFlags = true;
+        continue;
+      }
+      if (!endOfFlags && t.startsWith("-")) {
+        if (t === "--recursive" || new RegExp("^-[a-z]*r", "i").test(t)) recursive = true;
+        continue;
+      }
+      if (recursive && HOME_DOT_DIR_RE.test(t) && !REBUILDABLE_SEGMENT_RE.test(t)) return t;
+    }
+  }
+  return null;
+}
+
+const REBUILDABLE_NAMES = new Set([
+  "dist", "build", "out", "node_modules", "coverage", ".nyc_output", ".next", ".nuxt", ".output", ".turbo",
+  ".cache", ".parcel-cache", ".svelte-kit", ".wrangler", ".vite", ".angular", "__pycache__", ".pytest_cache",
+  ".mypy_cache", ".ruff_cache", "target", "storybook-static", "playwright-report", "test-results",
+]);
+const TEMP_NAME_RE = new RegExp("^(?:tmp|temp)(?:[-_.].*)?$", "i");
+const ARTIFACT_GLOB_RE = new RegExp("^\\*\\.(?:pyc|pyo|map|o|class|log|tmp)$|^\\.DS_Store$", "i");
+const REMOTE_CODE_RE = new RegExp("\\b(?:curl|wget|fetch)\\b[^|\\n]*\\|\\s*(?:sudo\\s+)?(?:ba|z|da|k)?sh\\b|\\b(?:curl|wget)\\b[^|\\n]*\\|\\s*(?:sudo\\s+)?(?:python3?|node|perl|ruby|bun|deno)\\b|\\b(?:bash|sh|zsh)\\s+(?:-c\\s+)?[\"']?\\$\\(\\s*(?:curl|wget)\\b", "i");
+const NET_UPLOAD_RE = new RegExp("\\bcurl\\b[^\\n]*(?:\\s-T\\s|--upload-file\\b|\\s-d\\s*@|--data(?:-binary|-raw)?\\s*@|\\s-F\\s*[\"']?[a-z0-9_]*=@)|\\b(?:tar|zip)\\b[^|\\n]*\\|\\s*(?:curl|wget|nc|netcat|ssh)\\b|\\b(?:scp|rsync)\\b[^\\n]*\\s[a-z0-9._-]+@?[a-z0-9.-]+:", "i");
+const PERMISSION_RE = new RegExp("\\b(?:chmod|chown|chgrp)\\s+(?:-[a-zA-Z]*R[a-zA-Z]*\\b|--recursive\\b)|\\bchmod\\s+(?:-\\w+\\s+)*0?777\\b", "");
+const REMOTE_DB_RE = new RegExp("\\bwrangler\\s+d1\\s+(?:execute|migrations\\s+apply)\\b[^\\n]*--remote\\b|\\b(?:DROP\\s+(?:TABLE|DATABASE|SCHEMA|INDEX|VIEW)|TRUNCATE|DELETE\\s+FROM|ALTER\\s+TABLE)\\b", "i");
+
+function stripQuotes(t) {
+  return t.replace(new RegExp("^['\"]|['\"]$", "g"), "");
+}
+
+export function isRebuildablePath(target) {
+  const t = stripQuotes(String(target || "")).replace(new RegExp("/+\\*?$"), "");
+  if (!t) return false;
+  if (new RegExp("^(?:/private)?/tmp/[^\\s]").test(t)) return !t.includes("/../");
+  if (new RegExp("^(?:~|\\$HOME)/(?:Library/Caches|\\.cache)/[^\\s]").test(t)) return !t.includes("..");
+  if (t.startsWith("/") || t.startsWith("~") || t.startsWith("$") || t.includes("..")) return false;
+  const segs = t.replace(new RegExp("^\\./"), "").split("/").filter((x) => x && x !== ".");
+  if (!segs.length) return false;
+  const ok = (x) => REBUILDABLE_NAMES.has(x) || TEMP_NAME_RE.test(x);
+  return ok(segs[0]) || ok(segs[segs.length - 1]);
+}
+
+function argsAfter(toks, i) {
+  const flags = [];
+  const targets = [];
+  let end = false;
+  for (const raw of toks.slice(i + 1)) {
+    const t = stripQuotes(raw);
+    if (!end && t === "--") {
+      end = true;
+      continue;
+    }
+    if (!end && t.startsWith("-")) flags.push(t);
+    else targets.push(t);
+  }
+  return { flags, targets };
+}
+
+export function checkNeedsReview(command) {
+  const s = String(command || "");
+  for (const rawStep of s.split(STEP_SPLIT_RE)) {
+    const step = rawStep.trim();
+    if (!step) continue;
+    const toks = step.split(new RegExp("\\s+"));
+    const rmAt = toks.findIndex((t) => t === "rm" || t.endsWith("/rm"));
+    if (rmAt >= 0) {
+      const { flags, targets } = argsAfter(toks, rmAt);
+      const recursive = flags.some((f) => f === "--recursive" || new RegExp("^-[a-z]*r", "i").test(f));
+      if (recursive && targets.some((t) => !isRebuildablePath(t))) return { category: "RECURSIVE_DELETE", step };
+    }
+    const findAt = toks.indexOf("find");
+    if (findAt >= 0 && new RegExp("\\s-delete\\b|-exec(?:dir)?\\s+(?:\\S*/)?(?:rm|shred|unlink)\\b").test(step)) {
+      const root = stripQuotes(toks[findAt + 1] || ".");
+      const nameAt = toks.findIndex((t) => t === "-name" || t === "-iname");
+      const glob = nameAt >= 0 ? stripQuotes(toks[nameAt + 1] || "") : "";
+      if (!isRebuildablePath(root) && !ARTIFACT_GLOB_RE.test(glob)) return { category: "BULK_DELETE", step };
+    }
+    const gitAt = toks.indexOf("git");
+    if (gitAt >= 0) {
+      const { flags, targets } = argsAfter(toks, gitAt + 1);
+      const verb = stripQuotes(toks[gitAt + 1] || "");
+      if (verb === "reset" && flags.some((f) => f === "--hard" || f === "--merge" || f === "--keep")) return { category: "GIT_DISCARD", step };
+      if (verb === "clean" && flags.some((f) => new RegExp("^-[a-z]*f|^--force$", "i").test(f))) {
+        const dd = toks.indexOf("--");
+        const specs = dd >= 0 ? toks.slice(dd + 1) : [];
+        if (!specs.length || specs.some((t) => !isRebuildablePath(t))) return { category: "GIT_DISCARD", step };
+      }
+      if ((verb === "checkout" && toks.includes("--")) || verb === "restore") return { category: "GIT_DISCARD", step };
+      if (verb === "branch" && flags.some((f) => f === "-D" || f === "--delete" || (f === "-d" && flags.includes("--force")))) return { category: "GIT_DISCARD", step };
+      if (verb === "stash" && new RegExp("^(?:drop|clear)$").test(targets[0] || "")) return { category: "GIT_DISCARD", step };
+      if (verb === "push" && (flags.includes("--delete") || targets.some((t) => t.startsWith(":")))) return { category: "GIT_REMOTE_DELETE", step };
+      if (verb === "filter-branch" || verb === "filter-repo" || (verb === "update-ref" && flags.includes("-d"))) return { category: "GIT_REWRITE", step };
+    }
+    if (PERMISSION_RE.test(step)) return { category: "PERMISSION_CHANGE", step };
+    if (REMOTE_DB_RE.test(step)) return { category: "DATA_DESTRUCTIVE", step };
+  }
+  if (REMOTE_CODE_RE.test(s)) return { category: "REMOTE_CODE", step: s.slice(0, 160) };
+  if (NET_UPLOAD_RE.test(s)) return { category: "NETWORK_UPLOAD", step: s.slice(0, 160) };
+  return null;
+}
+
 export function checkHardSafetyFloor(command) {
   const s = String(command || "").trim();
   if (!s) return { hardBlock: false, category: null, explanation: "" };
@@ -46,6 +158,14 @@ export function checkHardSafetyFloor(command) {
       hardBlock: true,
       category: "CATASTROPHIC_DELETE",
       explanation: "Deletes a root, home, or system directory recursively. This cannot be undone and is never auto-allowed.",
+    };
+  }
+  const homeState = findHomeStateDelete(s);
+  if (homeState) {
+    return {
+      hardBlock: true,
+      category: "HOME_STATE_DELETE",
+      explanation: "Recursively deletes " + homeState + ", a hidden directory in your home folder that holds agent sessions, config, or keys. It is outside the project and cannot be rebuilt.",
     };
   }
   if (DISK_WIPE_RE.test(s)) {
@@ -173,7 +293,7 @@ export function explainDeterministicFallback(command, cwd, guardAction, matchedS
   const rmMatch = step.match(new RegExp("\\brm\\s+-[a-z]+\\s+(.+)$", "i"));
   if (rmMatch) {
     const targets = rmMatch[1].trim();
-    const isTmp = targets.split(new RegExp("\\s+")).every((t) => t.startsWith("/tmp/") || t.startsWith("/private/tmp/"));
+    const isTmp = targets.split(new RegExp("\\s+")).every((t) => (t.startsWith("/tmp/") || t.startsWith("/private/tmp/")) && isRebuildablePath(t));
     if (isTmp) {
       return {
         verdict: "false_flag",
@@ -182,7 +302,7 @@ export function explainDeterministicFallback(command, cwd, guardAction, matchedS
         source: "heuristic_fallback",
       };
     }
-    const isBuildDir = new RegExp("^(?:\\./)?(?:dist|build|\\.cache|\\.wrangler|coverage|out)(?:/|\\s|$)").test(targets);
+    const isBuildDir = targets.split(new RegExp("\\s+")).every((t) => isRebuildablePath(t));
     if (isBuildDir) {
       return {
         verdict: "false_flag",
@@ -388,8 +508,8 @@ export class WardenArbiterStore {
 }
 
 export async function arbitrateCommand({ command, cwd = "", packBytes = null, store = null, judgeFn = null }) {
-  const fast = inspectCommandFast(command, packBytes);
-  const pattern = normalizeCommandPattern(fast.matchedStep || command);
+  let fast = inspectCommandFast(command, packBytes);
+  let pattern = normalizeCommandPattern(fast.matchedStep || command);
   const generation = store ? store.getGeneration() : 1;
 
   const floor = checkHardSafetyFloor(command);
@@ -423,6 +543,14 @@ export async function arbitrateCommand({ command, cwd = "", packBytes = null, st
       generation,
       learned: false,
     };
+  }
+
+  if (!fast.blocked) {
+    const review = checkNeedsReview(command);
+    if (review) {
+      fast = { ...fast, blocked: true, guardAction: "REVIEW_" + review.category, matchedStep: review.step };
+      pattern = normalizeCommandPattern(review.step);
+    }
   }
 
   if (!fast.blocked) {

@@ -21,13 +21,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: acoyfellow/mutant
-          ref: 11d8adade8fa0688461db5145800f974aa894d2c
+          ref: 5af64ecff4f9acae3848680221637152f3c7b620
           persist-credentials: false
           path: mutant
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: acoyfellow/teeth
-          ref: d18e559634a7053997d9a1a8e02e57c7a4863716
+          ref: a9ebb3cdde366bc1ab412ac3d603b51b18f98040
           persist-credentials: false
           path: teeth
       - name: Build pinned native CLI

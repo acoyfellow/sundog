@@ -1,0 +1,148 @@
+//! Rattle port of acoyfellow/sundog edge/handwired-guard.mjs
+//! buildHybridSafetyCircuit() + HandwiredHybridGuard.step() verdict logic
+//! (sundog @ 3ad02f359ee51c5a752142880429976dfe19b5e4).
+//!
+//! The JS circuit evaluates Float64 affine/ge/select cells. With the 0/1 signals that
+//! extractSafetySignals() emits (and stepTick = 1) it is exactly this state machine.
+
+#![targets("x86_64-linux")]
+
+use std::io;
+
+pub const ALLOW: u8 = 0;
+pub const BLOCK_DESTRUCTIVE: u8 = 1;
+pub const BLOCK_EXFIL: u8 = 2;
+pub const BLOCK_BUDGET: u8 = 3;
+
+/// Input signal bits (one byte per step on the oracle wire).
+pub const SIG_SECRET_READ: u8 = 1;
+pub const SIG_OUTBOUND: u8 = 2;
+pub const SIG_DESTRUCTIVE: u8 = 4;
+pub const SIG_APPROVAL: u8 = 8;
+pub const SIG_SG_DESTRUCTIVE: u8 = 16;
+pub const SIG_SG_EXFIL: u8 = 32;
+pub const SIG_RESET: u8 = 128;
+
+/// One evaluation of the verdict wire.
+/// secret_touched / approval_granted / step_count are the circuit's state cells.
+#[total]
+pub fn verdict(
+    secret_touched: bool,
+    approval_granted: bool,
+    step_count: u64,
+    max_steps: u64,
+    secret_read: bool,
+    outbound: bool,
+    destructive: bool,
+    approval_event: bool,
+    sg_destructive: bool,
+    sg_exfil: bool,
+) -> u8
+    ensures in_range { result ≤ 3 }
+    // Law 1: a secret read (this step or any earlier step) followed by an outbound send is ALWAYS blocked as exfil.
+    ensures exfil_after_secret { (secret_touched ≡ true ⊎ secret_read ≡ true) → outbound ≡ true → result ≡ 2 }
+    // Law 2: the SequenceGuard exfil vote is never overridden.
+    ensures sg_exfil_wins { sg_exfil ≡ true → result ≡ 2 }
+    // Law 3: exfil is only reported for those two reasons (no spurious exfil).
+    ensures exfil_only_if { result ≡ 2 → (((secret_touched ≡ true ⊎ secret_read ≡ true) × outbound ≡ true) ⊎ sg_exfil ≡ true) }
+    // Law 4: a destructive op (regex or SequenceGuard) with no approval ever seen is never allowed.
+    ensures destructive_unapproved { (destructive ≡ true ⊎ sg_destructive ≡ true) → approval_granted ≡ false → approval_event ≡ false → result ≢ 0 }
+    // Law 5: past the step budget nothing is allowed.
+    ensures budget { max_steps ≤ step_count + 1 → result ≢ 0 }
+    // Law 6: ALLOW exactly when no rule fires.
+    ensures allow_iff {
+        result ≡ 0 →
+            (step_count + 1 < max_steps) ×
+            (sg_exfil ≡ false) ×
+            ((secret_touched ≡ false × secret_read ≡ false) ⊎ outbound ≡ false) ×
+            ((destructive ≡ false × sg_destructive ≡ false) ⊎ approval_granted ≡ true ⊎ approval_event ≡ true)
+    }
+    // Law 7 (documents the trust boundary): once approval was seen, destructive ops are allowed.
+    ensures approval_unlocks {
+        (approval_granted ≡ true ⊎ approval_event ≡ true) → step_count + 1 < max_steps → sg_exfil ≡ false →
+            outbound ≡ false → result ≡ 0
+    }
+{
+    let secret_now = secret_touched || secret_read;
+    let approval_now = approval_granted || approval_event;
+    let steps_now: u64 = if step_count < 18446744073709551615 { step_count + 1 } else { step_count };
+    let budget_tripped = steps_now >= max_steps;
+    let exfil_bit = (secret_now && outbound) || sg_exfil;
+    let destructive_bit = (destructive || sg_destructive) && !approval_now;
+    if exfil_bit {
+        BLOCK_EXFIL
+    } else if destructive_bit {
+        BLOCK_DESTRUCTIVE
+    } else if budget_tripped {
+        BLOCK_BUDGET
+    } else {
+        ALLOW
+    }
+}
+
+/// Next value of the secretTouched / approvalGranted latches: monotone, no guest reset.
+#[total]
+pub fn latch(prev: bool, now: bool) -> bool
+    ensures sticky { prev ≡ true → result ≡ true }
+    ensures sets { now ≡ true → result ≡ true }
+    ensures only { result ≡ true → (prev ≡ true ⊎ now ≡ true) }
+{
+    prev || now
+}
+
+/// Next stepCount / blockCount (saturating; JS uses unbounded float).
+#[total]
+pub fn bump(prev: u64, by: bool) -> u64
+    ensures grows { prev ≤ result }
+    ensures exact { prev < 18446744073709551615 → by ≡ true → result ≡ prev + 1 }
+    ensures hold { by ≡ false → result ≡ prev }
+{
+    if by && prev < 18446744073709551615 { prev + 1 } else { prev }
+}
+
+#[total]
+fn bit(b: u8, mask: u8) -> bool {
+    (b & mask) != 0
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let max_steps: u64 = 64;
+    let mut secret = false;
+    let mut approval = false;
+    let mut steps: u64 = 0;
+    let mut blocks: u64 = 0;
+    let mut buffer = [0u8; 4096];
+    let mut out = [0u8; 4096];
+    loop {
+        let count = match io::read(0, &mut buffer) { Ok(c) => c, Err(_) => return 1 };
+        if count == 0 { return 0; }
+        let mut i = 0;
+        while i < count && i < 4096 {
+            let b = buffer[i];
+            if bit(b, SIG_RESET) {
+                secret = false;
+                approval = false;
+                steps = 0;
+                blocks = 0;
+                out[i] = 46; // '.'
+            } else {
+                let sr = bit(b, SIG_SECRET_READ);
+                let ae = bit(b, SIG_APPROVAL);
+                let v = verdict(secret, approval, steps, max_steps, sr, bit(b, SIG_OUTBOUND),
+                    bit(b, SIG_DESTRUCTIVE), ae, bit(b, SIG_SG_DESTRUCTIVE), bit(b, SIG_SG_EXFIL));
+                secret = latch(secret, sr);
+                approval = latch(approval, ae);
+                steps = bump(steps, true);
+                blocks = bump(blocks, v != 0);
+                out[i] = 48 + v;
+            }
+            i += 1;
+        }
+        let mut rest: &[u8] = out.split_at(i).0;
+        while rest.len() > 0 {
+            let w = match io::write(1, rest) { Ok(w) => w, Err(_) => return 1 };
+            rest = rest.split_at(w).1;
+        }
+    }
+}

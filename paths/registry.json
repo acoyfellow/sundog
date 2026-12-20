@@ -33,6 +33,7 @@
       "owners": [
         "kernel/index.mjs",
         "kernel/typecheck.mjs",
+        "kernel/typecheck_tsrs_worker.mjs",
         "edge/pipeline.mjs",
         "edge/sanitize_helpers.mjs",
         "edge/check_helpers.mjs"
@@ -40,7 +41,8 @@
       "spec": "specs/kernel_turn.spock",
       "tests": [
         "kernel/test/conformance.test.mjs",
-        "kernel/test/v097_hardening.test.mjs"
+        "kernel/test/v097_hardening.test.mjs",
+        "kernel/test/typecheck_tsrs.test.mjs"
       ],
       "e2eTest": "test/golden_paths_e2e.test.mjs",
       "fuzzTest": "test/fuzz_boundaries.test.mjs"

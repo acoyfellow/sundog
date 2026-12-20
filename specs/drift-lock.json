@@ -10,7 +10,8 @@
         "edge/pipeline.mjs": "294279b560a2f5dc64572bad962093db5dbd5f9e6fe2f7852d262191362c2cfb",
         "edge/sanitize_helpers.mjs": "9e91c13b70b76bec3dac7c4c2b192a4338004a2e8bb76266bc7e7aa0ae99f2da",
         "kernel/index.mjs": "dfc7a26a169f4a913dc609b1bc7e6d6ab6e3055c67b5c5f33e1deb37deeaf560",
-        "kernel/typecheck.mjs": "1fd69628de6fff8bab2129a26615b40a51825dbae13a18d7c1209505b81dc897"
+        "kernel/typecheck.mjs": "db41a280c08016495ce4cb6fc434628bcd3d4374bb86b75d081205cdf9328e59",
+        "kernel/typecheck_tsrs_worker.mjs": "148fdcdc498a214372b1045ec3cf1c4a0d45a669d22343b11be764fd1206c7b0"
       }
     },
     "warden-edge-guard": {

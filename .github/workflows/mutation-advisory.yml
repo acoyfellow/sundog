@@ -1,60 +1,22 @@
 name: Mutation advisory
+
 on:
   pull_request:
     paths:
       - site/src/siteNav.ts
       - site/test/navigation.test.mjs
       - .github/workflows/mutation-advisory.yml
+
 permissions:
   contents: read
+
 jobs:
   pilot:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-          path: subject
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: acoyfellow/mutant
-          ref: 5af64ecff4f9acae3848680221637152f3c7b620
-          persist-credentials: false
-          path: mutant
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: acoyfellow/teeth
-          ref: a9ebb3cdde366bc1ab412ac3d603b51b18f98040
-          persist-credentials: false
-          path: teeth
-      - name: Build pinned native CLI
-        working-directory: mutant
-        run: cargo +stable build --locked -p mutant
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Measure fixed pilot file (including test-only changes)
-        shell: bash
-        run: |
-          set -euo pipefail
-          git -C subject rev-parse HEAD
-          git -C mutant rev-parse HEAD
-          git -C teeth rev-parse HEAD
-          scratch=$(mktemp -d)
-          rc=0
-          env -i PATH="$PATH" HOME="$scratch" TEETH_MUTANT="$PWD/mutant/target/debug/mutant" \
-            timeout 180s node teeth/bin/teeth.mjs check subject --files site/src/siteNav.ts \
-            --test 'node --experimental-strip-types --test site/test/navigation.test.mjs' --min 1 --timeout-ms 10000 --json > "$scratch/result.json" || rc=$?
-          echo "Teeth exit: $rc"
-          test "$rc" -le 2 || exit "$rc"
-          node - "$scratch/result.json" <<'JS'
-          const r = require(process.argv[2]);
-          const { killed, evaluated, survived, baselineRed, inconclusive, verdict } = r;
-          console.log(JSON.stringify({ killed, evaluated, survived, baselineRed, inconclusive: inconclusive.length, verdict: verdict.label }));
-          if (baselineRed || inconclusive.length || !evaluated) process.exit(2);
-          JS
-          git -C subject diff --exit-code --quiet HEAD --
-          exit "$rc"
+    uses: acoyfellow/firstlight/.github/workflows/verify.yml@main
+    with:
+      files: site/src/siteNav.ts
+      test-cmd: node --experimental-strip-types --test site/test/navigation.test.mjs
+      runtime: node
+      advisory: true
+      attest: true
+      ledger: sundog-sitenav-ci

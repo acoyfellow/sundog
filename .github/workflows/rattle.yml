@@ -1,0 +1,48 @@
+name: rattle-proof
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - edge/handwired-guard.mjs
+      - edge/test/handwired.test.mjs
+      - rattle/**
+      - .github/workflows/rattle.yml
+
+permissions:
+  contents: read
+
+jobs:
+  prove-and-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Rattle (pinned rattle-3237c1496)
+        run: |
+          curl -fsSL -o /tmp/rattle.tar.gz \
+            https://github.com/mikamika06/rattleup/releases/download/rattle-3237c1496/rattle-x86_64-linux.tar.gz
+          echo "fd8940895869c128ae6f43b01366ef292168f139a247633582601b729179fcca  /tmp/rattle.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/.rattle"
+          tar -xzf /tmp/rattle.tar.gz -C "$HOME/.rattle"
+          echo "$HOME/.rattle/bin" >> "$GITHUB_PATH"
+
+      - name: Prove and compile sundog_guard
+        run: rattle-run --proved -O3 --build-only -o /tmp/sundog_guard rattle/sundog_guard
+
+      - name: Run proof-teeth mutation checks
+        run: |
+          rattle/proof-teeth.sh rattle/sundog_guard \
+            's/let budget_tripped = steps_now >= max_steps;/let budget_tripped = steps_now > max_steps;/' \
+            's/let exfil_bit = (secret_now \&\& outbound) || sg_exfil;/let exfil_bit = secret_now \&\& outbound;/' \
+            's/let destructive_bit = (destructive || sg_destructive) \&\& !approval_now;/let destructive_bit = destructive \&\& !approval_now;/' \
+            's/let secret_now = secret_touched || secret_read;/let secret_now = secret_read;/' \
+            's/        BLOCK_EXFIL/        ALLOW/' \
+            's/        BLOCK_DESTRUCTIVE/        ALLOW/'
+
+      - name: Differential check against JS BranchlessCircuit
+        run: node rattle/diff.mjs /tmp/sundog_guard

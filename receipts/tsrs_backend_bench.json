@@ -1,0 +1,125 @@
+{
+  "node": "v22.23.4",
+  "corpusSize": 37,
+  "verdictAgree": 36,
+  "exactDiagnosticAgree": 31,
+  "verdictMismatches": [],
+  "diagnosticTextDiffs": [
+    {
+      "id": "alchemy-v096:task-02-domain-ledger-do",
+      "tsc": [
+        "src/domain/Ledger.story.test.ts: TS2307 (line 1:20): Cannot find module 'node:assert/strict' or its corresponding type declarations.",
+        "src/domain/Ledger.story.test.ts: TS2307 (line 2:22): Cannot find module 'node:test' or its corresponding type declarations."
+      ],
+      "tsrs": [
+        "src/domain/Ledger.story.test.ts: TS2591 (line 1:20): Cannot find name 'node:assert/strict'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.",
+        "src/domain/Ledger.story.test.ts: TS2591 (line 2:22): Cannot find name 'node:test'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+      ]
+    },
+    {
+      "id": "alchemy-v096:task-03-live-breakfix",
+      "tsc": [
+        "src/domain/Quota.story.test.ts: TS2307 (line 1:20): Cannot find module 'node:assert/strict' or its corresponding type declarations.",
+        "src/domain/Quota.story.test.ts: TS2307 (line 2:22): Cannot find module 'node:test' or its corresponding type declarations."
+      ],
+      "tsrs": [
+        "src/domain/Quota.story.test.ts: TS2591 (line 1:20): Cannot find name 'node:assert/strict'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.",
+        "src/domain/Quota.story.test.ts: TS2591 (line 2:22): Cannot find name 'node:test'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+      ]
+    },
+    {
+      "id": "alchemy-v096:task-10-domain-multi-aggregate",
+      "tsc": [
+        "src/domain/Commerce.story.test.ts: TS2307 (line 1:20): Cannot find module 'node:assert/strict' or its corresponding type declarations.",
+        "src/domain/Commerce.story.test.ts: TS2307 (line 2:22): Cannot find module 'node:test' or its corresponding type declarations."
+      ],
+      "tsrs": [
+        "src/domain/Commerce.story.test.ts: TS2591 (line 1:20): Cannot find name 'node:assert/strict'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.",
+        "src/domain/Commerce.story.test.ts: TS2591 (line 2:22): Cannot find name 'node:test'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+      ]
+    },
+    {
+      "id": "alchemy-v097:task-10-domain-multi-aggregate",
+      "tsc": [
+        "src/domain/Commerce.story.test.ts: TS2307 (line 1:20): Cannot find module 'node:assert/strict' or its corresponding type declarations.",
+        "src/domain/Commerce.story.test.ts: TS2307 (line 2:22): Cannot find module 'node:test' or its corresponding type declarations."
+      ],
+      "tsrs": [
+        "src/domain/Commerce.story.test.ts: TS2591 (line 1:20): Cannot find name 'node:assert/strict'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.",
+        "src/domain/Commerce.story.test.ts: TS2591 (line 2:22): Cannot find name 'node:test'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+      ]
+    },
+    {
+      "id": "neg-ts1005-syntax",
+      "tsc": [
+        "TS1138 (line 1:30): Parameter declaration expected.",
+        "TS1005 (line 1:39): ',' expected.",
+        "TS1005 (line 1:48): ',' expected.",
+        "TS1005 (line 1:59): ':' expected.",
+        "TS1128 (line 1:79): Declaration or statement expected.",
+        "TS2365 (line 1:16): Operator '>' cannot be applied to types '{ fetch(Promise: any, : any, Response: any): any; }' and '{ return: Response; }'.",
+        "TS7006 (line 1:32): Parameter 'Promise' implicitly has an 'any' type.",
+        "TS7006 (line 1:39): Parameter '(Missing)' implicitly has an 'any' type.",
+        "TS7006 (line 1:40): Parameter 'Response' implicitly has an 'any' type."
+      ],
+      "tsrs": [
+        "TS1138 (line 1:30): Parameter declaration expected.",
+        "TS1005 (line 1:39): ',' expected.",
+        "TS1005 (line 1:48): ',' expected.",
+        "TS1005 (line 1:59): ':' expected.",
+        "TS1128 (line 1:79): Declaration or statement expected."
+      ]
+    }
+  ],
+  "documentedDivergence": [
+    {
+      "id": "dom-global-divergence",
+      "tsc": [],
+      "tsrs": [
+        "TS2584 (line 1:63): Cannot find name 'document'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'."
+      ]
+    }
+  ],
+  "latencyMs": {
+    "tsc": {
+      "moduleImport": 2.34,
+      "firstCheckCold": 778.11,
+      "corpusPerCase": {
+        "n": 36,
+        "p50": 22.59,
+        "p95": 639.33,
+        "max": 3513.97
+      },
+      "warmSingleFile": {
+        "n": 20,
+        "p50": 3.61,
+        "p95": 8.33,
+        "max": 8.33
+      },
+      "processRssMB": 925
+    },
+    "tsrs": {
+      "moduleImport": 1.8,
+      "firstCheckCold": 187.5,
+      "corpusPerCase": {
+        "n": 36,
+        "p50": 36.6,
+        "p95": 1083.75,
+        "max": 1286.67
+      },
+      "warmSingleFile": {
+        "n": 20,
+        "p50": 22.23,
+        "p95": 33.28,
+        "max": 33.28
+      },
+      "processRssMB": 181.5
+    }
+  },
+  "installFootprintBytes": {
+    "typescript": 23625066,
+    "typescriptJsLoaded": 9112572,
+    "tsrsWasm": 10298541,
+    "tsrsWasmBinary": 10201598
+  }
+}

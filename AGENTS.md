@@ -15,7 +15,7 @@ Source of truth: [`paths/registry.json`](paths/registry.json).
 
 | Path ID | Core | Spec | Primary Owners |
 |---|---|---|---|
-| `kernel-turn` | yes | `specs/kernel_turn.spock` | `kernel/index.mjs`, `kernel/typecheck.mjs`, `edge/pipeline.mjs`, `edge/sanitize_helpers.mjs`, `edge/check_helpers.mjs` |
+| `kernel-turn` | yes | `specs/kernel_turn.spock` | `kernel/index.mjs`, `kernel/typecheck.mjs`, `kernel/typecheck_tsrs_worker.mjs`, `edge/pipeline.mjs`, `edge/sanitize_helpers.mjs`, `edge/check_helpers.mjs` |
 | `warden-edge-guard` | yes | `specs/warden_edge_guard.spock` | `warden/core.mjs`, `warden/runtime.mjs`, `warden/worker/src/index.ts`, `edge/handwired-guard.mjs`, `edge/sequence-guard.mjs` |
 | `fact-graph-verify` | yes | `specs/fact_graph_verify.spock` | `kernel/fact_graph.mjs`, `kernel/semguard.mjs`, `bin/sundog.mjs`, `pi-extension/sundog.ts` |
 | `gateway-argo` | no | `specs/gateway_argo.spock` | `gateway/src/handler.mjs`, `gateway/src/lesson-do.mjs`, `gateway/src/argo.mjs`, `gateway/src/index.mjs` |

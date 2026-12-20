@@ -63,7 +63,7 @@ node bench/verify_ablation_gate.mjs
 
 ## Repo Layout
 
-- `kernel/` — `.5 / 1.5` public API (`index.mjs`), in-process pre-warmed `tsc` (`typecheck.mjs`), conformance tests
+- `kernel/` — `.5 / 1.5` public API (`index.mjs`), in-process pre-warmed `tsc` (`typecheck.mjs`; opt-in `SUNDOG_TS_BACKEND=tsrs` Rust/WASM TS 7.1 backend, see `docs/tsrs-backend.md`), conformance tests
 - `edge/` — `HandwiredHybridGuard`, `EdgeClassifier`, `SequenceGuard`, `ResidualAdapter`, `EdgeModelDO`, `pipeline.mjs`
 - `gateway/` — Live OpenAI-compatible Cloudflare Worker + SQLite `LessonDO` (`sundog-gw.customer0.dev`)
 - `site/` — Showcase web app (`/`, `/chat`, `/bench`, `/lab/*`, `/brand`)

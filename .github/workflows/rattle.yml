@@ -28,7 +28,7 @@ jobs:
             https://github.com/mikamika06/rattleup/releases/download/rattle-3237c1496/rattle-x86_64-linux.tar.gz
           echo "fd8940895869c128ae6f43b01366ef292168f139a247633582601b729179fcca  /tmp/rattle.tar.gz" | sha256sum -c -
           mkdir -p "$HOME/.rattle"
-          tar -xzf /tmp/rattle.tar.gz -C "$HOME/.rattle"
+          tar -xzf /tmp/rattle.tar.gz -C "$HOME/.rattle" --strip-components=1
           echo "$HOME/.rattle/bin" >> "$GITHUB_PATH"
 
       - name: Prove and compile sundog_guard

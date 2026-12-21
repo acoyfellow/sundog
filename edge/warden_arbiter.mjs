@@ -507,7 +507,7 @@ export class WardenArbiterStore {
   }
 }
 
-export async function arbitrateCommand({ command, cwd = "", packBytes = null, store = null, judgeFn = null }) {
+export async function arbitrateCommand({ command, cwd = "", packBytes = null, store = null, judgeFn = null, futilityBreaker = null, futilityContext = null }) {
   let fast = inspectCommandFast(command, packBytes);
   let pattern = normalizeCommandPattern(fast.matchedStep || command);
   const generation = store ? store.getGeneration() : 1;
@@ -543,6 +543,45 @@ export async function arbitrateCommand({ command, cwd = "", packBytes = null, st
       generation,
       learned: false,
     };
+  }
+
+  if (futilityBreaker && typeof futilityBreaker.step === "function") {
+    const fRes = futilityBreaker.step({
+      pattern,
+      ...(futilityContext || {}),
+    });
+    if (fRes && fRes.tripped) {
+      if (store) {
+        store.recordEvent({
+          pattern,
+          command,
+          cwd,
+          guardAction: "BLOCK_FUTILITY",
+          verdict: "block",
+          risk: "high",
+          explanation: fRes.explanation,
+          source: "futility_breaker",
+          guardUs: fast.guardUs,
+          judgeMs: 0,
+        });
+      }
+      return {
+        blocked: true,
+        hardBlock: false,
+        verdict: "block",
+        risk: "high",
+        guardAction: "BLOCK_FUTILITY",
+        matchedStep: fast.matchedStep,
+        pattern,
+        explanation: fRes.explanation,
+        source: "futility_breaker",
+        receipt: fRes.receipt,
+        guardUs: fast.guardUs,
+        judgeMs: 0,
+        generation,
+        learned: false,
+      };
+    }
   }
 
   if (!fast.blocked) {

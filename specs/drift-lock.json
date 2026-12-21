@@ -20,7 +20,7 @@
       "owners": {
         "edge/handwired-guard.mjs": "61697798be426ee8055d6021d927db7a190d1c18bd21e4f1a76637cab9549e9f",
         "edge/sequence-guard.mjs": "e0bdf17ace600ad537042eea845a3307087df8bc0e194c4145e429fd10826f7d",
-        "edge/warden_arbiter.mjs": "983c05d754031aa46358cffdd063ec3fb72c18fca1c5be9ae115613d32390e4e",
+        "edge/warden_arbiter.mjs": "8592d0f28aa58727a9619fdc17105bdef9da659c8ca803d5b60e4ae054264277",
         "warden/core.mjs": "7406de40f371f97eb01635cb7f716789f7cbd4d4a395e120f3520e84206ddc54",
         "warden/runtime.mjs": "a441a941038cb399d82c1e98a7816320b8d56c458eb91aaa3d007e19cc0c044f",
         "warden/worker/src/index.ts": "24ec85ddc64d6f4e69e67e3df1c923423d5ab4247188c7c29f3a7844bb516a40"

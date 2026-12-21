@@ -1,0 +1,119 @@
+const MAX_STEPS: Int;
+const PLATEAU_LIMIT: Int;
+const ENFORCE_CYCLE_CHECK: Bool;
+
+struct State {
+    steps: 0..=8,
+    cur_hash: 0..=3,
+    prev_hash: 0..=3,
+    saw_change: Bool,
+    cycle_seen: Bool,
+    no_progress: 0..=6,
+    progress_only: Bool,
+    tripped: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            steps: 0,
+            cur_hash: 0,
+            prev_hash: 0,
+            saw_change: false,
+            cycle_seen: false,
+            no_progress: 0,
+            progress_only: true,
+            tripped: false,
+        }
+    }
+
+    action step_progress(self) -> State {
+        require self.steps < MAX_STEPS;
+        require !self.tripped;
+        let next_h = if self.cur_hash < 3 { self.cur_hash + 1 } else { 3 };
+        Self {
+            steps: self.steps + 1,
+            cur_hash: next_h,
+            prev_hash: self.cur_hash,
+            saw_change: next_h != self.cur_hash || self.saw_change,
+            cycle_seen: self.cycle_seen,
+            no_progress: 0,
+            progress_only: self.progress_only,
+            tripped: false,
+        }
+    }
+
+    action step_cycle(self) -> State {
+        require self.steps < MAX_STEPS;
+        require !self.tripped;
+        require self.saw_change;
+        Self {
+            steps: self.steps + 1,
+            cur_hash: self.prev_hash,
+            prev_hash: self.cur_hash,
+            saw_change: true,
+            cycle_seen: true,
+            no_progress: if self.no_progress < 6 { self.no_progress + 1 } else { 6 },
+            progress_only: false,
+            tripped: ENFORCE_CYCLE_CHECK,
+        }
+    }
+
+    action step_plateau(self) -> State {
+        require self.steps < MAX_STEPS;
+        require !self.tripped;
+        let np = if self.no_progress < 6 { self.no_progress + 1 } else { 6 };
+        Self {
+            steps: self.steps + 1,
+            cur_hash: self.cur_hash,
+            prev_hash: self.cur_hash,
+            saw_change: self.saw_change,
+            cycle_seen: self.cycle_seen,
+            no_progress: np,
+            progress_only: false,
+            tripped: np >= PLATEAU_LIMIT,
+        }
+    }
+
+    action idle(self) -> State {
+        require self.steps == MAX_STEPS || self.tripped;
+        Self { ..self }
+    }
+
+    action next(self) -> State {
+        any {
+            self.step_progress(),
+            self.step_cycle(),
+            self.step_plateau(),
+            self.idle(),
+        }
+    }
+
+    fn cycle_always_trips(self) -> Bool {
+        !self.cycle_seen || self.tripped
+    }
+
+    fn monotone_progress_never_trips(self) -> Bool {
+        !self.progress_only || !self.tripped
+    }
+}
+
+model ok {
+    const MAX_STEPS = 6;
+    const PLATEAU_LIMIT = 4;
+    const ENFORCE_CYCLE_CHECK = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::cycle_always_trips,
+        State::monotone_progress_never_trips,
+    ];
+    deadlock = false;
+}
+
+model broken {
+    ..ok;
+    const ENFORCE_CYCLE_CHECK = false;
+    expect = invariant(State::cycle_always_trips);
+}
+

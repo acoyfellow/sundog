@@ -11,6 +11,7 @@
     "./kernel": "./kernel/index.mjs",
     "./kernel/fact-graph": "./kernel/fact_graph.mjs",
     "./kernel/semguard": "./kernel/semguard.mjs",
+    "./kernel/s0-selfcheck": "./kernel/s0_selfcheck.mjs",
     "./edge": "./edge/index.mjs",
     "./edge/classifier": "./edge/classifier.mjs",
     "./edge/sequence-guard": "./edge/sequence-guard.mjs",
@@ -28,7 +29,7 @@
     "specs": "node scripts/verify-drift-lock.mjs",
     "check:affected": "node scripts/run-affected.mjs",
     "ci": "node scripts/enforce-laws.mjs && node scripts/verify-drift-lock.mjs && npm test",
-    "test": "node --test kernel/test/conformance.test.mjs kernel/test/v097_hardening.test.mjs kernel/test/typecheck_tsrs.test.mjs kernel/test/fact_graph.test.mjs kernel/test/semguard.test.mjs test/invariants.test.mjs test/golden_paths_e2e.test.mjs test/fuzz_boundaries.test.mjs test/warden_arbiter.test.mjs test/futility_breaker.test.mjs edge/test/edge.test.mjs edge/test/argo.test.mjs edge/test/handwired.test.mjs edge/test/residual.test.mjs gateway/test/argo_worker.test.mjs warden/worker/test/worker.test.mjs bench/cf-cli-bench/tests/safety.test.mjs",
+    "test": "node --test kernel/test/conformance.test.mjs kernel/test/v097_hardening.test.mjs kernel/test/typecheck_tsrs.test.mjs kernel/test/fact_graph.test.mjs kernel/test/semguard.test.mjs test/invariants.test.mjs test/golden_paths_e2e.test.mjs test/fuzz_boundaries.test.mjs test/warden_arbiter.test.mjs test/futility_breaker.test.mjs test/s0_selfcheck.test.mjs edge/test/edge.test.mjs edge/test/argo.test.mjs edge/test/handwired.test.mjs edge/test/residual.test.mjs gateway/test/argo_worker.test.mjs warden/worker/test/worker.test.mjs bench/cf-cli-bench/tests/safety.test.mjs",
     "serve": "node runtime/server.mjs",
     "verify": "python3 bench/verify_receipts.py",
     "bench:tsrs": "node bench/tsrs_backend_bench.mjs"

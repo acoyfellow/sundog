@@ -1,4 +1,5 @@
 import { attachLessonsTail } from "../../edge/sanitize_helpers.mjs";
+import { VerifiedRepairHarness } from "../../runtime/cascade.mjs";
 import {
   buildWorkersAiPayload,
   classifyTrafficSlice,
@@ -12,11 +13,12 @@ import {
 } from "./argo.mjs";
 
 const FAST_CORE = OSS_MODELS.fast;
+const VERIFIED_CORE = OSS_MODELS.verified;
 const STRONG_CORE = OSS_MODELS.strong;
 const REASONING_CORE = OSS_MODELS.reasoning;
 
-async function runCore(env, model, messages, maxTokens, temperature) {
-  const payload = buildWorkersAiPayload(model, messages, maxTokens, temperature);
+async function runCore(env, model, messages, maxTokens, temperature, opts = {}) {
+  const payload = buildWorkersAiPayload(model, messages, maxTokens, temperature, opts);
   const res = await env.AI.run(model, payload);
   if (typeof res === "string") return { content: res, reasoning: "", usage: {} };
   if (res?.choices?.[0]?.message) {
@@ -28,6 +30,67 @@ async function runCore(env, model, messages, maxTokens, temperature) {
     };
   }
   return { content: String(res?.response || JSON.stringify(res || {})), reasoning: "", usage: res?.usage || {} };
+}
+
+
+function extractJsonObject(text) {
+  const raw = String(text || "").trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\`\`\`\s*$/i, "").trim();
+  try {
+    const direct = JSON.parse(raw);
+    if (direct && typeof direct === "object" && !Array.isArray(direct)) return direct;
+  } catch {}
+  const first = raw.indexOf("{");
+  const last = raw.lastIndexOf("}");
+  if (first >= 0 && last > first) {
+    try {
+      const sliced = JSON.parse(raw.slice(first, last + 1));
+      if (sliced && typeof sliced === "object" && !Array.isArray(sliced)) return sliced;
+    } catch {}
+  }
+  return null;
+}
+
+function canonicalizeValue(v) {
+  if (Array.isArray(v)) return v.map(canonicalizeValue);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonicalizeValue(v[k])]));
+  }
+  return v;
+}
+
+function buildGatewayVerifier({ mode = "strict_json", requiredKeys = [], allowedTools = [] } = {}) {
+  return (res) => {
+    const text = String(res?.content || "").trim();
+    if (!text) return { ok: false, error: "empty_output" };
+
+    if (mode === "non_empty") {
+      return { ok: true, canonical: text };
+    }
+
+    const obj = extractJsonObject(text);
+    if (!obj) return { ok: false, error: "invalid_json_object" };
+
+    if (mode === "tool_call") {
+      const toolName = String(obj.tool || obj.name || "").trim();
+      if (!toolName) return { ok: false, error: "missing_tool_name" };
+      if (Array.isArray(allowedTools) && allowedTools.length > 0 && !allowedTools.includes(toolName)) {
+        return { ok: false, error: `disallowed_tool:${toolName}` };
+      }
+      const args = obj.args ?? obj.arguments;
+      if (args !== undefined && (typeof args !== "object" || args === null || Array.isArray(args))) {
+        return { ok: false, error: "tool_args_must_be_object" };
+      }
+      for (const k of requiredKeys) {
+        if (!(k in (args || {}))) return { ok: false, error: `missing_arg:${k}` };
+      }
+      return { ok: true, canonical: JSON.stringify(canonicalizeValue({ tool: toolName, args: args || {} })) };
+    }
+
+    for (const k of requiredKeys) {
+      if (!(k in obj)) return { ok: false, error: `missing_key:${k}` };
+    }
+    return { ok: true, canonical: JSON.stringify(canonicalizeValue(obj)) };
+  };
 }
 
 function isAuthorized(request, env) {
@@ -45,8 +108,10 @@ export async function handleGatewayFetch(request, env) {
       service: "sundog-gateway",
       version: "0.94.0",
       fastCore: FAST_CORE,
+      verifiedCore: VERIFIED_CORE,
       strongCore: STRONG_CORE,
       reasoningCore: REASONING_CORE,
+      hcVerifiedHarness: true,
       argoShadowRouter: true,
       tieredRouting: true,
       shadowDiffSelfHealing: true,
@@ -302,6 +367,77 @@ export async function handleGatewayFetch(request, env) {
           "x-sundog-core": usedModel,
           "x-sundog-escalated": String(escalated),
           "x-sundog-lessons": String(matched.length),
+        },
+      },
+    );
+  }
+
+  if (url.pathname === "/v1/verified" && request.method === "POST") {
+    const body = await request.json();
+    const baseMessages = Array.isArray(body?.messages) && body.messages.length
+      ? body.messages
+      : [{ role: "user", content: String(body?.prompt || "") }];
+    const mode = String(body?.mode || "strict_json");
+    const requiredKeys = Array.isArray(body?.requiredKeys) ? body.requiredKeys.map(String) : [];
+    const allowedTools = Array.isArray(body?.allowedTools) ? body.allowedTools.map(String) : [];
+    const model = String(body?.model || VERIFIED_CORE);
+    const maxTokens = Math.max(64, Math.min(4096, Number(body?.maxTokens || 512)));
+    const requireAgreement = body?.requireAgreement !== false;
+    const maxCandidates = Math.max(1, Math.min(5, Number(body?.maxCandidates ?? 4)));
+    const maxRepairHops = Math.max(0, Math.min(2, Number(body?.maxRepairHops ?? 1)));
+
+    let totalIn = 0;
+    let totalOut = 0;
+    const harness = new VerifiedRepairHarness({
+      model,
+      requireAgreement,
+      maxCandidates,
+      maxRepairHops,
+      callModel: async (m, input, opts) => {
+        const msgs = opts.repairHop > 0
+          ? [...baseMessages, { role: "user", content: String(input) }]
+          : baseMessages;
+        const r = await runCore(env, m, msgs, maxTokens, 0, { thinking: opts.thinking });
+        totalIn += Number(r.usage?.prompt_tokens || 0);
+        totalOut += Number(r.usage?.completion_tokens || 0);
+        return r;
+      },
+      verify: buildGatewayVerifier({ mode, requiredKeys, allowedTools }),
+    });
+
+    const out = await harness.run(String(baseMessages[baseMessages.length - 1]?.content || ""));
+    const parsed = mode === "non_empty" ? null : extractJsonObject(out.content);
+    const costUsd = Number(estimateWorkersAiCostUsd({ inTokens: totalIn, outTokens: totalOut, tier: "verified" }).toFixed(6));
+
+    return new Response(
+      JSON.stringify({
+        ok: out.ok,
+        verified: out.verified,
+        model: out.model,
+        mode,
+        content: out.content,
+        parsed,
+        canonical: out.canonical,
+        choice: out.choice,
+        calls: out.calls,
+        repairHops: out.repairHops,
+        errors: out.errors,
+        ms: out.ms,
+        usage: {
+          prompt_tokens: totalIn,
+          completion_tokens: totalOut,
+          cost_usd: costUsd,
+        },
+      }),
+      {
+        status: out.ok ? 200 : 422,
+        headers: {
+          "content-type": "application/json",
+          "x-sundog-tier": "verified",
+          "x-sundog-core": out.model,
+          "x-sundog-choice": out.choice,
+          "x-sundog-calls": String(out.calls),
+          "x-sundog-repairs": String(out.repairHops),
         },
       },
     );

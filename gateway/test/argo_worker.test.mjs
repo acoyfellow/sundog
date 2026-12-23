@@ -198,3 +198,57 @@ test("sundog-gateway cascades invalid JSON to reasoning tier via needsStructured
   assert.equal(body.escalated, true);
   assert.equal(body.grade.equivalent, true);
 });
+
+
+test("POST /v1/verified enforces auth and runs H-C VerifiedRepairHarness with 1-hop repair", async () => {
+  const stub = makeLessonDOStub();
+  let callCount = 0;
+  const env = {
+    SUNDOG_API_KEY: "test-key",
+    LESSON_DO: { idFromName: () => "id", get: () => stub },
+    AI: {
+      async run(model, payload) {
+        callCount += 1;
+        assert.equal(model, "@cf/qwen/qwen3-30b-a3b-fp8");
+        if (callCount === 1) {
+          assert.deepEqual(payload.chat_template_kwargs, { enable_thinking: false });
+          return { response: '{"status": "ok"}', usage: { prompt_tokens: 40, completion_tokens: 10 } };
+        }
+        return { response: '{"status": "ok", "severity": "high"}', usage: { prompt_tokens: 80, completion_tokens: 20 } };
+      },
+    },
+  };
+
+  const unauth = await worker.fetch(
+    new Request("https://sundog-gw.customer0.dev/v1/verified", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ prompt: "triage", requiredKeys: ["status", "severity"] }),
+    }),
+    env,
+  );
+  assert.equal(unauth.status, 401);
+
+  const okRes = await worker.fetch(
+    new Request("https://sundog-gw.customer0.dev/v1/verified", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer test-key" },
+      body: JSON.stringify({
+        prompt: "triage",
+        mode: "strict_json",
+        requiredKeys: ["status", "severity"],
+        requireAgreement: false,
+      }),
+    }),
+    env,
+  );
+  assert.equal(okRes.status, 200);
+  const body = await okRes.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.verified, true);
+  assert.equal(body.choice, "repair_verified");
+  assert.equal(body.calls, 2);
+  assert.equal(body.repairHops, 1);
+  assert.deepEqual(body.parsed, { status: "ok", severity: "high" });
+  assert.equal(okRes.headers.get("x-sundog-tier"), "verified");
+});

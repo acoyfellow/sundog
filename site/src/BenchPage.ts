@@ -554,6 +554,13 @@ export function mountBenchPage(root: HTMLElement): void {
               el("td", { class: "py-4 pl-5 pr-3 font-medium text-[#171a1c]" }, "Local MLX LoRA (Qwen3.5-35B-A3B)"),
               el("td", { class: "py-4 px-3 font-mono text-xs text-[#61676d] whitespace-nowrap" }, "19 MB"),
               el("td", { class: "py-4 pl-3 pr-5 font-mono text-xs sm:text-sm font-semibold text-[#14593f] text-right whitespace-nowrap" }, "18/18 blind builds · $0/task")
+            ),
+            el(
+              "tr",
+              {},
+              el("td", { class: "py-4 pl-5 pr-3 font-medium text-[#171a1c]" }, "H-C Verified Repair Harness (Qwen3-30B-A3B)"),
+              el("td", { class: "py-4 px-3 font-mono text-xs text-[#61676d] whitespace-nowrap" }, "3B active MoE"),
+              el("td", { class: "py-4 pl-3 pr-5 font-mono text-xs sm:text-sm font-semibold text-[#14593f] text-right whitespace-nowrap" }, "155/160 (96.9%) · +19/0 lost · 13.1% est. Opus cost")
             )
           )
         )
@@ -561,6 +568,7 @@ export function mountBenchPage(root: HTMLElement): void {
       el(
         "div",
         { class: "flex flex-wrap gap-5 pt-1" },
+        sourceLink("H-C verified harness receipt ↗", `${GH}/receipts/hc_verified_harness.json`),
         sourceLink("Warden self-train receipt ↗", `${GH}/receipts/warden_do_self_train.json`),
         sourceLink("Formal invariants test ↗", `${GH}/test/invariants.test.mjs`),
         sourceLink("Hugging Face weights ↗", "https://huggingface.co/acoyfellow/sundog")

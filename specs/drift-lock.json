@@ -41,7 +41,7 @@
       "specSha256": "d843e32bdfef85aca93bd08096fd9874a3b864c12ab22605be68d1ac599971da",
       "owners": {
         "gateway/src/argo.mjs": "6029aa4feb017e61d21f82178b6380fac0f76d29c7b32b2a13f8a044df03ccf4",
-        "gateway/src/handler.mjs": "b898901d0318cb95cd934146430ece72ee2f9bc0e7f87dbdffe076ea3a672a22",
+        "gateway/src/handler.mjs": "b680c03bbc5afbdabb8e5ca267c8eb4d37ad143e17cf69540f5a00e1bec1e942",
         "gateway/src/index.mjs": "c6daa76a67704cd2b4d763061631f9a8577afb3078df243e82c615e786b3ab22",
         "gateway/src/lesson-do.mjs": "dd474ea3164ad91a4f5ddbfe5062f2a97dd0293f0baa059817253ce38f664897"
       }

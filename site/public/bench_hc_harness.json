@@ -1,0 +1,136 @@
+{
+  "hypothesis": "H-C mid-tier + deterministic verifier/repair harness",
+  "verdict": "PROMOTE",
+  "gate": {
+    "harness>=120": true,
+    "harness>best_naked": true,
+    "cost<=15%": true
+  },
+  "model": {
+    "id": "mlx-community/Qwen3-30B-A3B-4bit",
+    "revision": "d388dead1515f5e085ef7a0431dd8fadf0886c57",
+    "where": "local MLX on work (Apple M4 Pro)"
+  },
+  "eval_sha256_before": "ac9d106050e4f7c6fc24d2b5a62321220284abd222b8e912fa38299bdacf735c",
+  "eval_sha256_after": "ac9d106050e4f7c6fc24d2b5a62321220284abd222b8e912fa38299bdacf735c",
+  "eval_unchanged": true,
+  "arms": {
+    "naked_plain": {
+      "passed": 95,
+      "by_category": {
+        "strict_json_v2": 28,
+        "tool_call_v2": 30,
+        "code_exec_v2": 27,
+        "math_logic_v2": 10
+      },
+      "calls": 160,
+      "calls_per_task": 1,
+      "in_tok": 27326,
+      "out_tok": 7616,
+      "usd_160": 0.003945,
+      "gpu_s_per_task": 0.43,
+      "cut_off": 0
+    },
+    "naked_think": {
+      "passed": 136,
+      "by_category": {
+        "strict_json_v2": 39,
+        "tool_call_v2": 34,
+        "code_exec_v2": 23,
+        "math_logic_v2": 40
+      },
+      "calls": 160,
+      "calls_per_task": 1,
+      "in_tok": 26686,
+      "out_tok": 164103,
+      "usd_160": 0.056335,
+      "gpu_s_per_task": 6.51,
+      "cut_off": 10
+    },
+    "harness": {
+      "passed": 155,
+      "by_category": {
+        "strict_json_v2": 40,
+        "tool_call_v2": 36,
+        "code_exec_v2": 39,
+        "math_logic_v2": 40
+      },
+      "calls": 490,
+      "calls_per_task": 3.062,
+      "in_tok": 82908,
+      "out_tok": 371938,
+      "usd_160": 0.128828,
+      "gpu_s_per_task": 14.5,
+      "cut_off": 25
+    }
+  },
+  "stronger_naked": "naked_think",
+  "harness_vs_stronger_naked": {
+    "gained": 19,
+    "lost": 0,
+    "p": 0.000003814697265625
+  },
+  "harness_vs_naked_plain": {
+    "gained": 60,
+    "lost": 0,
+    "p": 1.734723475976807e-18
+  },
+  "candidates_per_task": 2.812,
+  "final_choice": {
+    "agree2of2": 78,
+    "agree2of3": 54,
+    "fallback": 16,
+    "agree2of5": 4,
+    "agree2of4": 8
+  },
+  "repair_hops": 20,
+  "opus_ref_usd_160": 0.98109,
+  "cost_ratio_harness": 0.1313,
+  "cost_ratio_stronger_naked": 0.0574,
+  "stages": {
+    "plain": {
+      "calls": 160,
+      "gpu_wall_s": 69
+    },
+    "think": {
+      "calls": 160,
+      "gpu_wall_s": 1041
+    },
+    "inputs": {
+      "calls": 40,
+      "gpu_wall_s": 33
+    },
+    "program": {
+      "calls": 40,
+      "gpu_wall_s": 31
+    },
+    "sample1": {
+      "calls": 54,
+      "gpu_wall_s": 534
+    },
+    "sample2": {
+      "calls": 25,
+      "gpu_wall_s": 338
+    },
+    "repair": {
+      "calls": 20,
+      "gpu_wall_s": 299
+    }
+  },
+  "caveats": [
+    "Local 4-bit weights, not the hosted fp8 model. Dollar cost is measured tokens at the Workers AI list price, not a bill.",
+    "Opus was not run. Its cost is the token count of the plain pass at 15/75 per M; its accuracy on this set is unknown.",
+    "Harness reuses the greedy plain and thinking passes of the naked arms and is charged for each one it uses.",
+    "gpu_s_per_task is a token-weighted share of batched GPU time (batch 24), not single-request latency.",
+    "Signature is a SHA-256 seal, not a cryptographic key signature."
+  ],
+  "anti_cheat": "generation reads only system+messages; no tests, expected values, references or categories reach the harness; model code runs in sandbox-exec without network, writes or access to private/; raw outputs stay in private/runs_v2/hyp_c (0600)",
+  "heldout_runs": 1,
+  "prereg_sha256": "e3ed139c89f6d211c89b68558dc1d4a845f85955c8e0d445d3119540b28268b7",
+  "outputs_sha256": {
+    "naked_plain": "3e52e0913021cc32f305ebc6cdefddab845e797ec1ad4c8b15cb0aa67f0bd458",
+    "naked_think": "3ee1c9097aabf89f2c196a940907c4a12971281cc59317532f3e8e4dfe6343e5",
+    "harness": "fa7a7e7f676f46d5fb98bad82d53da56757f7f8de9e505e6611b2ca2c56b406d"
+  },
+  "timestamp": "2026-12-23T20:57:02Z"
+}

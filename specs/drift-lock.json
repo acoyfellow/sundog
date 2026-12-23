@@ -40,7 +40,7 @@
       "spec": "specs/gateway_argo.spock",
       "specSha256": "d843e32bdfef85aca93bd08096fd9874a3b864c12ab22605be68d1ac599971da",
       "owners": {
-        "gateway/src/argo.mjs": "d4f1ddd5c3cabc10a2d8f0660c644a3a0a30e7ac1ee2d8a57689d52525bf1de7",
+        "gateway/src/argo.mjs": "6029aa4feb017e61d21f82178b6380fac0f76d29c7b32b2a13f8a044df03ccf4",
         "gateway/src/handler.mjs": "b898901d0318cb95cd934146430ece72ee2f9bc0e7f87dbdffe076ea3a672a22",
         "gateway/src/index.mjs": "c6daa76a67704cd2b4d763061631f9a8577afb3078df243e82c615e786b3ab22",
         "gateway/src/lesson-do.mjs": "dd474ea3164ad91a4f5ddbfe5062f2a97dd0293f0baa059817253ce38f664897"
@@ -62,7 +62,7 @@
       "spec": "specs/local_proxy_runtime.spock",
       "specSha256": "f3a8f41b1db645f53b4859fa20cb4b0bb24d8e16a2194e2c7d1d593bf1d1c923",
       "owners": {
-        "runtime/cascade.mjs": "a7827a53342a2af24133042502e9277c075c73427499967eba6b482e93f528bb",
+        "runtime/cascade.mjs": "d118ef41c4774d57ee24a9d253c0b79953bc8dd54a748109a02a88f3b9118f95",
         "runtime/evolve.mjs": "f4a332b4b4cc119c731ecf7aa2d177e99d249b9f8dba89bfb0b9ed8b4ce9adac",
         "runtime/lessons.mjs": "3f25b3692c9f17e46f89e7128184f52e65b58c1fb78af115630bd396a3b9cd49",
         "runtime/patch.mjs": "19714cbd899f526a0e940ee4b7447db42666157cc4202a0de66e34274f271dce",

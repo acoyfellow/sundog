@@ -4,6 +4,7 @@ export const ARGO_SLICES = ["classification", "structured_json", "tool_call", "o
 
 export const OSS_MODELS = {
   fast: "@cf/ibm-granite/granite-4.0-h-micro",
+  verified: "@cf/qwen/qwen3-30b-a3b-fp8",
   strong: "@cf/openai/gpt-oss-20b",
   reasoning: "@cf/zai-org/glm-5.3",
 };
@@ -18,6 +19,8 @@ export const SOTA_PRICING_PER_M = {
 export const OSS_PRICING_PER_M = {
   fastInputUsd: 0.017,
   fastOutputUsd: 0.11,
+  verifiedInputUsd: 0.051,
+  verifiedOutputUsd: 0.34,
   strongInputUsd: 0.2,
   strongOutputUsd: 0.6,
   reasoningInputUsd: 0.35,
@@ -102,13 +105,15 @@ export function selectTierForSlice(slice) {
   return { tier: "fast", model: OSS_MODELS.fast, maxTokens: 220 };
 }
 
-export function buildWorkersAiPayload(model, messages, maxTokens = 512, temperature = 0) {
+export function buildWorkersAiPayload(model, messages, maxTokens = 512, temperature = 0, opts = {}) {
   const name = String(model || "");
   const isGlm5 = /glm-5/i.test(name);
   const isGptOss = /gpt-oss/i.test(name);
+  const isQwen3 = /qwen3/i.test(name);
   const isOtherReasoning = !isGlm5 && /(gemma-4|glm-|gpt-oss|deepseek|qwen3)/i.test(name);
   const rawMax = Number(maxTokens || 512);
-  const resolvedMax = isGlm5 || isOtherReasoning ? Math.max(rawMax, 1100) : rawMax;
+  const disableThinking = isQwen3 && opts?.thinking === false;
+  const resolvedMax = disableThinking ? rawMax : isGlm5 || isOtherReasoning ? Math.max(rawMax, 1100) : rawMax;
   const glmEffort = rawMax >= 4096 ? "high" : "low";
   return {
     messages,
@@ -116,7 +121,8 @@ export function buildWorkersAiPayload(model, messages, maxTokens = 512, temperat
     max_tokens: resolvedMax,
     ...(isGlm5 ? { reasoning_effort: glmEffort } : {}),
     ...(isGptOss ? { reasoning_effort: "low" } : {}),
-    ...(isOtherReasoning ? { reasoning: { effort: "low" } } : {}),
+    ...(isQwen3 && disableThinking ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+    ...(isOtherReasoning && !disableThinking ? { reasoning: { effort: opts?.thinking === true ? "medium" : "low" } } : {}),
   };
 }
 
@@ -344,6 +350,9 @@ export function estimateRequestCostUsd(inTokens, outTokens, tier = "sota") {
   }
   if (tier === "reasoning") {
     return (inTokens / 1e6) * OSS_PRICING_PER_M.reasoningInputUsd + (outTokens / 1e6) * OSS_PRICING_PER_M.reasoningOutputUsd;
+  }
+  if (tier === "verified") {
+    return (inTokens / 1e6) * OSS_PRICING_PER_M.verifiedInputUsd + (outTokens / 1e6) * OSS_PRICING_PER_M.verifiedOutputUsd;
   }
   if (tier === "strong") {
     return (inTokens / 1e6) * OSS_PRICING_PER_M.strongInputUsd + (outTokens / 1e6) * OSS_PRICING_PER_M.strongOutputUsd;

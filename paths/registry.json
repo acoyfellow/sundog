@@ -146,7 +146,7 @@
     {
       "id": "site-chat-ab",
       "core": false,
-      "description": "Public showcase Worker serving /api/chat A/B proxy (same-origin, allowlisted models, SQLite sliding-window rate limiter) and /api/warden/* lab routes.",
+      "description": "Public showcase Worker serving /api/chat A/B proxy (same-origin, allowlisted models, SQLite sliding-window rate limiter), /api/warden/* lab routes, and the read-only /api/cosm telemetry card.",
       "entryPoints": [
         "site/worker/index.mjs#fetch",
         "site/worker/index.mjs#WardenLabDO",
@@ -160,6 +160,7 @@
       ],
       "owners": [
         "site/worker/index.mjs",
+        "edge/cosm.mjs",
         "site/src/ChatPage.ts",
         "site/src/ShowcaseApp.ts",
         "site/src/BenchPage.ts",
@@ -168,6 +169,7 @@
       ],
       "spec": "specs/site_chat_ab.spock",
       "tests": [
+        "test/cosm.test.mjs",
         "test/golden_paths_e2e.test.mjs"
       ],
       "e2eTest": "test/golden_paths_e2e.test.mjs",

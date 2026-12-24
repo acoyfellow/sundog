@@ -50,12 +50,13 @@
       "spec": "specs/site_chat_ab.spock",
       "specSha256": "1f435ec5cdd85e582375b3575bc79bb52da25933676c40e93b4f149696d8e824",
       "owners": {
+        "edge/cosm.mjs": "4cf9bac37d68b96c76405ca2e442d156db892488c0c1e0e73bb8129f0f8573c8",
         "site/src/BenchPage.ts": "8fa26cd62bfb9e3cfe4bb7afd4681d111f38837c3e0e374120f707b740d35890",
         "site/src/ChatPage.ts": "2d8f249aaa32aad9e0d82706421ab7bf87d8b51e77b8df8420350edd782835ac",
         "site/src/ShowcaseApp.ts": "2c2099c58936d7b5eb27cf42404af68b4b9e9b507ef17cefca0023bf3c9e4a4f",
         "site/src/commands.ts": "6b83d753ea4227db99928c6a506ad71f8db8873d29f76ddc4793f7d4368b55e2",
         "site/src/siteNav.ts": "c26fe621bb604ed3538759c06a73321e32a5eb25c0ad2237b49d8a95db184966",
-        "site/worker/index.mjs": "4d3c099e9410595f410d922b7a6253c73e848ed393b82c46df094389402f689a"
+        "site/worker/index.mjs": "ba54e23002c92e1ea4ecc6fd7b6d11d4007bf6be972b04c79b2f1d1cacdad41c"
       }
     },
     "local-proxy-runtime": {

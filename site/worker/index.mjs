@@ -10,6 +10,7 @@ import {
   planSundogRoute,
   runEdgeSafetyGuard,
 } from "../../edge/pipeline.mjs";
+import { emitSundogCosm, emitSundogOsc9999 } from "../../edge/cosm.mjs";
 import {
   arbitrateCommand,
   checkHardSafetyFloor,
@@ -57,6 +58,26 @@ export class WardenLabDO extends DurableObject {
     this.arbiter = new WardenArbiterStore(ctx.storage.sql);
   }
 
+  telemetry() {
+    const { generation, stepCount, blockedCount } = this.warden.stats();
+    const last = this.warden.readRingbuf(1)[0];
+    // Workers freeze performance.now() during CPU work, so guard_us is only its 1us floor here. judge_ms spans real I/O.
+    const judgeMs = this.ctx.storage.sql
+      .exec("SELECT judge_ms FROM warden_arbiter_events WHERE judge_ms > 0 ORDER BY seq DESC LIMIT 64")
+      .toArray()
+      .map((r) => Number(r.judge_ms))
+      .sort((a, b) => a - b);
+    return {
+      verdict: last?.action,
+      pass: stepCount - blockedCount,
+      block: blockedCount,
+      p50Us: judgeMs.length ? judgeMs[Math.ceil(judgeMs.length / 2) - 1] * 1000 : undefined,
+      p50Of: "judge",
+      model: last?.route,
+      layer05: `gen ${generation}`,
+    };
+  }
+
   async fetch(request) {
     const url = new URL(request.url);
 
@@ -76,6 +97,21 @@ export class WardenLabDO extends DurableObject {
           name: f.name,
           steps: f.steps.map(stepText),
         })),
+      });
+    }
+
+    if (url.pathname === "/cosm") {
+      if (request.method !== "GET") {
+        return Response.json({ ok: false, error: "Method not allowed" }, { status: 405, headers: { allow: "GET" } });
+      }
+      const emit = url.searchParams.get("format") === "osc" ? emitSundogOsc9999 : emitSundogCosm;
+      return new Response(emit(this.telemetry()), {
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+          "access-control-allow-origin": "*",
+        },
       });
     }
 
@@ -805,6 +841,11 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") {
       return handleChat(request, env);
+    }
+    if (url.pathname === "/api/cosm") {
+      const stub = env.WARDEN_LAB.get(env.WARDEN_LAB.idFromName(sanitizeLabId(url.searchParams.get("lab"))));
+      url.pathname = "/cosm";
+      return stub.fetch(new Request(url.toString(), request));
     }
     if (url.pathname.startsWith("/api/warden/")) {
       if (url.pathname === "/api/warden/arbiter" && request.method === "POST") {

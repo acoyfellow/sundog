@@ -19,7 +19,7 @@ Source of truth: [`paths/registry.json`](paths/registry.json).
 | `warden-edge-guard` | yes | `specs/warden_edge_guard.spock` | `warden/core.mjs`, `warden/runtime.mjs`, `warden/worker/src/index.ts`, `edge/handwired-guard.mjs`, `edge/sequence-guard.mjs` |
 | `fact-graph-verify` | yes | `specs/fact_graph_verify.spock` | `kernel/fact_graph.mjs`, `kernel/semguard.mjs`, `bin/sundog.mjs`, `pi-extension/sundog.ts` |
 | `gateway-argo` | no | `specs/gateway_argo.spock` | `gateway/src/handler.mjs`, `gateway/src/lesson-do.mjs`, `gateway/src/argo.mjs`, `gateway/src/index.mjs` |
-| `site-chat-ab` | no | `specs/site_chat_ab.spock` | `site/worker/index.mjs`, `site/src/{ChatPage,ShowcaseApp,BenchPage,commands,siteNav}.ts` |
+| `site-chat-ab` | no | `specs/site_chat_ab.spock` | `site/worker/index.mjs`, `edge/cosm.mjs`, `site/src/{ChatPage,ShowcaseApp,BenchPage,commands,siteNav}.ts` |
 | `local-proxy-runtime` | no | `specs/local_proxy_runtime.spock` | `runtime/server.mjs`, `runtime/{lessons,patch,cascade,evolve}.mjs` |
 | `edge-models` | no | `specs/edge_models.spock` | `edge/{classifier,residual-adapter,do,index}.mjs` |
 
